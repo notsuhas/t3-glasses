@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
   <application>
     <service
       android:name="expo.modules.nativesystem.triggers.TalkTileService"
@@ -10,5 +12,9 @@
         <action android:name="android.service.quicksettings.action.QS_TILE" />
       </intent-filter>
     </service>
+
+    <receiver
+      android:name="expo.modules.nativesystem.keepalive.KeepAliveReceiver"
+      android:exported="false" />
   </application>
 </manifest>
