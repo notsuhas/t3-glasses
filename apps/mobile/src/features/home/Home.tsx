@@ -6,6 +6,7 @@ import {
   useReanimatedKeyboardAnimation,
 } from "react-native-keyboard-controller";
 import Animated, {
+  LinearTransition,
   useAnimatedProps,
   useAnimatedScrollHandler,
   useAnimatedStyle,
@@ -18,6 +19,7 @@ import { greeting } from "../../platform/clock.ts";
 import { user as sample } from "../../state/demo/data.ts";
 import { useSettings } from "../../state/preferences.ts";
 import { Orb } from "../../ui/art/Orb.tsx";
+import { motion } from "../../ui/motion/tokens.ts";
 import { useReduced } from "../../ui/motion/use-reduced.ts";
 import { Header } from "../../ui/navigation/Header.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
@@ -30,6 +32,7 @@ import { GlassesPill } from "./GlassesPill.tsx";
 
 const size = 146;
 const compact = 104;
+const reflow = LinearTransition.duration(motion.SMALL).easing(motion.EASE_OUT);
 
 const styles = StyleSheet.create({
   space: { flexGrow: 1, justifyContent: "center" },
@@ -43,10 +46,11 @@ export function Home() {
   const { t } = useTranslation();
   const setup = useSettings((state) => state.step < steps.length);
   const user = useSettings((state) => (state.demo ? sample : state.settings.assistant.userName));
-  const { top, bottom } = useSafeAreaInsets();
+  const { top, bottom, left, right } = useSafeAreaInsets();
   const inset = Math.max(bottom, 12);
   const { progress } = useReanimatedKeyboardAnimation();
   const reduced = useReduced();
+  const transition = reduced ? {} : { layout: reflow };
   const scroll = useSharedValue(0);
   const space = useSharedValue(size);
 
@@ -91,7 +95,7 @@ export function Home() {
   if (setup) return <Redirect href="/setup" />;
 
   return (
-    <View style={[layout.page, { paddingTop: top }]}>
+    <View style={[layout.page, { paddingTop: top, paddingLeft: left, paddingRight: right }]}>
       <Header menu end={<GlassesPill />} />
 
       <Animated.ScrollView
@@ -102,15 +106,23 @@ export function Home() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[layout.pad, styles.content]}
       >
-        <View style={styles.space} onLayout={(event) => space.set(event.nativeEvent.layout.height)}>
+        <Animated.View
+          {...transition}
+          style={styles.space}
+          onLayout={(event) => space.set(event.nativeEvent.layout.height)}
+        >
           <Animated.View style={[styles.orb, orb]} pointerEvents="none">
             <View ref={orbRef} collapsable={false} style={styles.orb}>
               <Orb size={size} />
             </View>
           </Animated.View>
-        </View>
+        </Animated.View>
 
-        <Animated.View style={[styles.sections, sections]} animatedProps={visibility}>
+        <Animated.View
+          {...transition}
+          style={[styles.sections, sections]}
+          animatedProps={visibility}
+        >
           <Text center kind="title" style={styles.greeting} accessibilityRole="header">
             {user ? t("common.greeting", { salutation: greeting(), user }) : greeting()}
           </Text>
