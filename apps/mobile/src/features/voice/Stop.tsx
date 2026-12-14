@@ -20,9 +20,13 @@ export function Stop(props: IStop) {
       <Pressable
         accessibilityRole="button"
         onPress={onPress}
-        style={[layout.row, { paddingHorizontal: 22, paddingVertical: 12, gap: 7 }]}
+        style={({ pressed }) => [
+          layout.row,
+          layout.center,
+          { paddingHorizontal: 20, minHeight: 48, gap: 7, opacity: pressed ? 0.62 : 1 },
+        ]}
       >
-        <Icon name="waveform" size={21} color={colors.red} />
+        <Icon name="stop.fill" size={15} color={colors.red} />
 
         <Text kind="reply" bold color={colors.red}>
           {t("voice.stop")}

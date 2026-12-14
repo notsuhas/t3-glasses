@@ -1,112 +1,208 @@
 import { useIsFocused, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
-import { View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { Presets } from "react-native-pulsar";
+import Animated from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useTranslation, optionLabel } from "../../i18n/setup.ts";
+import { optionLabel, useTranslation } from "../../i18n/setup.ts";
 import { schedule } from "../../platform/clock.ts";
 import { useDevice } from "../../state/native/device.ts";
 import { useSettings } from "../../state/preferences.ts";
-import { useThread } from "../../state/threads.ts";
 import { Orb } from "../../ui/art/Orb.tsx";
-import { Page } from "../../ui/navigation/Page.tsx";
+import { haptics, useHapticPattern } from "../../ui/motion/haptics.ts";
+import { back } from "../../ui/navigation/actions.ts";
+import { Icon } from "../../ui/primitives/Icon.tsx";
+import { IconButton } from "../../ui/primitives/IconButton.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
-import { colors } from "../../ui/theme/tokens.ts";
+import { colors, layout } from "../../ui/theme/tokens.ts";
 import { GlassesPill } from "../home/GlassesPill.tsx";
-import type { IThread } from "../thread/model.ts";
 import { Controls } from "./Controls.tsx";
-import { Dispatch } from "./Dispatch.tsx";
 import { Halo } from "./Halo.tsx";
-import { useSample } from "./use-sample.ts";
+import { LookPreview } from "./look/LookPreview.tsx";
+import { useLook } from "./look/use-look.ts";
+import type { useVoiceTransition } from "./motion/use-transition.ts";
+import { Conversation } from "./turn/Conversation.tsx";
+import type { TStage } from "./turn/stage.ts";
+import { useLevel } from "./turn/use-level.ts";
 
-type TStage = "listening" | "thinking" | "dispatched" | "speaking";
+const listenMs = 3700;
+const thinkMs = 1600;
+const orbSize = 215;
 
-const listenMs = 4200;
-const thinkMs = 2800;
+interface IVoice {
+  transition?: ReturnType<typeof useVoiceTransition>;
+}
 
-function useStage(thread: IThread | undefined, demo: boolean, initial: TStage, sample?: string) {
-  const [stage, setStage] = useState(initial);
-  const focused = useIsFocused();
+export function Voice(props: IVoice) {
+  const { transition } = props;
   const { t } = useTranslation();
-  const sent = stage === "dispatched";
+  const startFeedback = useHapticPattern("startTalking");
+  const stopFeedback = useHapticPattern("stopTalking");
+  const { top, bottom } = useSafeAreaInsets();
+  const { id, sample } = useLocalSearchParams<{ id?: string; sample?: string }>();
+  const focused = useIsFocused();
+  const demo = useSettings((state) => state.demo);
+  const [stage, setStage] = useState<TStage>(id || sample ? "speaking" : "listening");
+  const [muted, setMuted] = useState(false);
+  const { look, capture, clear } = useLook(demo);
+
+  const listening = stage === "listening";
   const speaking = stage === "speaking";
-  const reply = sample ?? thread?.summary ?? "";
+  const sent = stage === "dispatched";
+  const capturing = listening && focused && !demo && !muted;
+  const level = useLevel(capturing);
 
-  const captions = {
-    listening: !demo ? t("voice.capture") : thread?.prompt.replace(/\.$/, ""),
-    thinking: thread?.prompt,
-    speaking: reply,
-    dispatched: thread?.title,
-  };
-
-  useSample(focused && speaking, reply);
-
-  useEffect(() => {
-    if (!demo || !focused || sent || speaking) return;
-
-    const listening = stage === "listening";
-
-    return schedule(
-      () => setStage(listening ? "thinking" : "dispatched"),
-      listening ? listenMs : thinkMs,
-    );
-  }, [focused, stage, sent, speaking, demo, setStage]);
+  const stop = useCallback(() => {
+    setStage("stopped");
+    setMuted(false);
+    clear();
+  }, [clear]);
 
   useEffect(() => {
-    if (!focused || demo || stage !== "listening") return;
+    if (!capturing) return;
 
     useDevice.setState({ talking: true });
 
     return () => useDevice.setState({ talking: false });
-  }, [focused, demo, stage]);
+  }, [capturing]);
 
-  return { stage, setStage, sent, speaking, captions };
-}
+  useEffect(() => {
+    if (!focused || !demo || muted) return;
 
-export function Voice() {
-  const { t } = useTranslation();
+    if (stage === "listening") return schedule(() => setStage("thinking"), listenMs);
+    if (stage === "thinking") return schedule(() => setStage("dispatched"), thinkMs);
+  }, [focused, demo, stage, muted]);
 
-  const { id, sample } = useLocalSearchParams<{ id?: string; sample?: string }>();
-  const demo = useSettings((state) => state.demo);
-  const thread = useThread(id ?? (demo ? "login" : undefined));
+  useEffect(() => {
+    if (focused && listening) startFeedback();
+  }, [focused, listening, startFeedback]);
 
-  const { stage, setStage, sent, speaking, captions } = useStage(
-    thread,
-    demo,
-    id || sample ? "speaking" : "listening",
-    sample,
-  );
+  const listen = useCallback(() => {
+    clear();
+    setStage("listening");
+    setMuted(false);
+  }, [clear]);
 
-  const footer = <Controls sent={sent} speaking={speaking} listen={() => setStage("listening")} />;
+  const toggleMute = useCallback(() => {
+    Presets.System.selection();
+    setMuted((value) => !value);
+  }, []);
+
+  const stopFromControls = useCallback(() => {
+    stopFeedback();
+    stop();
+  }, [stop, stopFeedback]);
+
+  const close = useCallback(() => {
+    haptics.sheetCommit();
+    stop();
+    back();
+  }, [stop]);
+
+  const requestLook = useCallback(() => {
+    Presets.System.selection();
+    void capture();
+  }, [capture]);
 
   return (
-    <Halo>
-      <Page menu end={<GlassesPill />} footer={footer} content={{ paddingTop: 96, gap: 28 }}>
-        <View style={{ paddingBottom: 40 }}>
-          <Orb
-            size={215}
-            wave={stage === "listening" || speaking}
-            thinking={stage === "thinking"}
+    <View style={layout.grow}>
+      <Animated.View
+        pointerEvents="none"
+        style={[StyleSheet.absoluteFill, { backgroundColor: colors.paper }, transition?.chrome]}
+      />
+
+      <Halo>
+        <Animated.View
+          style={[
+            layout.row,
+            {
+              marginTop: top,
+              paddingHorizontal: 20,
+              minHeight: 60,
+              justifyContent: "space-between",
+            },
+            transition?.chrome,
+          ]}
+        >
+          <IconButton label={t("common.close")} name="xmark" onPress={close} />
+
+          <GlassesPill />
+        </Animated.View>
+
+        <ScrollView
+          style={layout.grow}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[
+            layout.pad,
+            { flexGrow: 1, gap: 20, paddingTop: 32, paddingBottom: 20 },
+          ]}
+        >
+          <View
+            ref={transition?.orbRef}
+            collapsable={false}
+            onLayout={transition?.placeOrb}
+            style={{ alignSelf: "center", width: orbSize, height: orbSize, zIndex: 1 }}
+          >
+            <Animated.View style={transition?.orb}>
+              <Orb size={orbSize} wave={listening || speaking} thinking={stage === "thinking"} />
+            </Animated.View>
+          </View>
+
+          <Animated.View style={[{ gap: 16 }, transition?.chrome]}>
+            <View style={[layout.row, layout.center, { gap: 6 }]}>
+              <Icon
+                name={
+                  sent ? "checkmark.circle.fill" : stage === "thinking" ? "sparkles" : "circle.fill"
+                }
+                size={sent || stage === "thinking" ? 15 : 7}
+                color={
+                  sent
+                    ? colors.ok
+                    : speaking
+                      ? colors.violet
+                      : listening && !muted
+                        ? colors.blue
+                        : colors.sub
+                }
+              />
+
+              <Text kind="caption" bold accessibilityLiveRegion="polite">
+                {muted
+                  ? t("voice.micMuted")
+                  : stage === "stopped"
+                    ? t("voice.stopped")
+                    : optionLabel(stage)}
+              </Text>
+            </View>
+
+            <Conversation
+              stage={stage}
+              demo={demo}
+              muted={muted}
+              focused={focused}
+              id={id}
+              sample={sample}
+              stop={stop}
+            />
+
+            {look && <LookPreview look={look} clear={clear} />}
+          </Animated.View>
+        </ScrollView>
+
+        <Animated.View style={[{ paddingBottom: Math.max(bottom, 12) + 8 }, transition?.chrome]}>
+          <Controls
+            stage={stage}
+            muted={muted}
+            level={level}
+            looking={look?.kind === "busy"}
+            listen={listen}
+            stop={stopFromControls}
+            mute={toggleMute}
+            look={requestLook}
           />
-        </View>
-
-        <Text kind="transcript">
-          {captions[stage]}
-          {stage === "listening" && (
-            <Text kind="transcript" color={colors.blue}>
-              │
-            </Text>
-          )}
-        </Text>
-
-        {sent && thread ? (
-          <Dispatch thread={thread} />
-        ) : (
-          <Text center color={colors.sub}>
-            {optionLabel(stage)}
-            {stage === "thinking" ? t("voice.value") : ""}
-          </Text>
-        )}
-      </Page>
-    </Halo>
+        </Animated.View>
+      </Halo>
+    </View>
   );
 }

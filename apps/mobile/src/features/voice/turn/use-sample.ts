@@ -1,13 +1,13 @@
 import { getAvailableVoicesAsync, speak, stop } from "expo-speech";
 import { useEffect } from "react";
 
-import { useSettings } from "../../state/preferences.ts";
+import { useSettings } from "../../../state/preferences.ts";
 
-export function useSample(active: boolean, reply: string) {
+export function useSample(active: boolean, reply: string, onEnd: () => void) {
   const { speed, voiceId: voice } = useSettings((state) => state.settings.speech);
 
   useEffect(() => {
-    if (!active) return;
+    if (!active || !reply) return;
 
     let cancelled = false;
 
@@ -17,7 +17,17 @@ export function useSample(active: boolean, reply: string) {
 
       if (cancelled) return;
 
-      speak(reply, { rate: Number(speed), ...(match ? { voice: match.identifier } : {}) });
+      function finish() {
+        if (!cancelled) onEnd();
+      }
+
+      speak(reply, {
+        rate: Number(speed),
+        ...(match ? { voice: match.identifier } : {}),
+        onDone: finish,
+        onStopped: finish,
+        onError: finish,
+      });
     }
 
     void play();
@@ -27,5 +37,5 @@ export function useSample(active: boolean, reply: string) {
 
       void stop();
     };
-  }, [active, reply, speed, voice]);
+  }, [active, reply, speed, voice, onEnd]);
 }
