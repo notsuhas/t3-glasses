@@ -2,6 +2,7 @@ import type { ExpoConfig } from "expo/config";
 
 import { BRAND } from "@repo/core/brand";
 import withGlasses from "@repo/native-glasses/app.plugin.ts";
+import withSystem from "@repo/native-system/app.plugin.ts";
 
 import { readLocalConfig } from "./config/local.ts";
 import english from "./locales/en.json" with { type: "json" };
@@ -52,17 +53,19 @@ const config: ExpoConfig = {
     "expo-status-bar",
     "expo-font",
     "expo-image",
-    ["expo-build-properties", { ios: { deploymentTarget: "26.0" } }],
+    ["expo-notifications", { enableRemoteNotifications: false }],
+    [
+      "expo-build-properties",
+      { ios: { deploymentTarget: "26.0" }, android: { minSdkVersion: 29 } },
+    ],
   ],
   experiments: { typedRoutes: true },
 };
 
-if (local.metaClientToken) {
+export default withSystem(
   withGlasses(config, {
     metaAppId: local.metaAppId,
     clientToken: local.metaClientToken,
     appLinkScheme: local.appLinkScheme,
-  });
-}
-
-export default config;
+  }),
+);

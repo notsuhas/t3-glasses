@@ -13,6 +13,7 @@
     "@repo/core": "workspace:*",
     "@repo/native-audio": "workspace:*",
     "@repo/native-glasses": "workspace:*",
+    "@repo/native-system": "workspace:*",
     "@repo/t3-client": "workspace:*",
     "@tanstack/react-query": "^5.108.7",
     "expo": "58.0.26",
