@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { config, row, shell } from "./fixture.ts";
 
-const { Approval } = await import("../features/approvals/Approval.tsx");
+const { Approval } = await import("../features/approvals/sheet/Approval.tsx");
 const { Sidebar } = await import("../features/drawer/Sidebar.tsx");
 const { Home } = await import("../features/home/Home.tsx");
 const { Picker } = await import("../features/picker/Picker.tsx");
