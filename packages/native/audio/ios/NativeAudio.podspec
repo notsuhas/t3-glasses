@@ -5,9 +5,9 @@ package = JSON.parse(File.read(File.join(__dir__, '..', 'package.json')))
 Pod::Spec.new do |s|
   s.name           = 'NativeAudio'
   s.version        = package['version']
-  s.summary        = 'Audio session owner and PCM plugin host for Jarvis'
+  s.summary        = 'Audio session owner and PCM plugin host'
   s.license        = 'MIT'
-  s.author         = 'Jarvis'
+  s.author         = 'repo'
   s.homepage       = 'https://github.com/'
   s.platforms      = { :ios => '26.0' }
   s.swift_version  = '5.9'

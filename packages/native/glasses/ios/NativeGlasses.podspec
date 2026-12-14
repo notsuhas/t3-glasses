@@ -2,15 +2,18 @@ require 'json'
 
 package = JSON.parse(File.read(File.join(__dir__, '..', 'package.json')))
 
-react_native = Pod::Executable.execute_command('node', ['-p', "require.resolve('react-native/package.json', { paths: [process.cwd()] })"]).strip
-require File.join(File.dirname(react_native), 'scripts/react_native_pods')
+unless defined?(spm_dependency)
+  app_root = Pod::Config.instance.installation_root.to_s
+  react_native = Pod::Executable.execute_command('node', ['-p', "require.resolve('react-native/package.json', { paths: ['#{app_root}'] })"]).strip
+  require File.join(File.dirname(react_native), 'scripts/react_native_pods')
+end
 
 Pod::Spec.new do |s|
   s.name           = 'NativeGlasses'
   s.version        = package['version']
-  s.summary        = 'Meta Wearables DAT 1.1 for Jarvis'
+  s.summary        = 'Meta Wearables DAT 1.1 as an Expo module'
   s.license        = 'MIT'
-  s.author         = 'Jarvis'
+  s.author         = 'repo'
   s.homepage       = 'https://github.com/facebook/meta-wearables-dat-ios'
   s.platforms      = { :ios => '26.0' }
   s.swift_version  = '5.9'
