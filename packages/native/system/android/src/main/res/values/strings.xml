@@ -1,0 +1,9 @@
+<resources>
+  <string name="native_system_talk">Talk</string>
+
+  <string name="native_system_look">Look</string>
+
+  <string name="native_system_stop">Stop speaking</string>
+
+  <string name="native_system_cancel">Cancel last run</string>
+</resources>

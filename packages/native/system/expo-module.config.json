@@ -1,0 +1,10 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "podspecPath": "ios/NativeSystem.podspec",
+    "modules": ["SystemModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.nativesystem.SystemModule"]
+  }
+}

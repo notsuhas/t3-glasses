@@ -153,6 +153,17 @@
         "expo": "*",
       },
     },
+    "packages/native/system": {
+      "name": "@repo/native-system",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@repo/core": "workspace:*",
+        "expo": "58.0.26",
+      },
+      "peerDependencies": {
+        "expo": "*",
+      },
+    },
     "packages/t3-client": {
       "name": "@repo/t3-client",
       "version": "0.0.0",
@@ -618,6 +629,8 @@
     "@repo/native-audio": ["@repo/native-audio@workspace:packages/native/audio"],
 
     "@repo/native-glasses": ["@repo/native-glasses@workspace:packages/native/glasses"],
+
+    "@repo/native-system": ["@repo/native-system@workspace:packages/native/system"],
 
     "@repo/t3-client": ["@repo/t3-client@workspace:packages/t3-client"],
 
