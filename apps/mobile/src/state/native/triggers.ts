@@ -12,30 +12,24 @@ import { useSession } from "../session.ts";
 import { useDevice } from "./device.ts";
 import { awaitWakeWord, hush } from "./speech.ts";
 
+function unavailable(signal: AbortSignal) {
+  if (!signal.aborted) useSession.getState().notify(t("glasses.audioUnavailable"));
+}
+
 function openVoice() {
   if (!useDevice.getState().talking) router.push("/voice");
 }
 
 // Cancel needs a confirmed run choice, which the voice turn doesn't make yet.
-function handleTrigger(kind: ITriggerEvent["kind"]) {
-  switch (kind) {
-    case "talk":
-    case "look":
-      return openVoice();
-    case "stop":
-      return hush();
-    case "cancel":
-      return;
-    default: {
-      const exhaustive: never = kind;
-
-      return exhaustive;
-    }
-  }
-}
+const actions: Record<ITriggerEvent["kind"], () => void> = {
+  talk: openVoice,
+  look: openVoice,
+  stop: hush,
+  cancel: () => undefined,
+};
 
 async function followTriggers(signal: AbortSignal) {
-  for await (const event of triggers.events(signal)) handleTrigger(event.kind);
+  for await (const event of triggers.events(signal)) actions[event.kind]();
 }
 
 export function useTriggers() {
@@ -64,20 +58,18 @@ export function useTriggers() {
     return () => controller.abort();
   }, []);
 
+  const listening = !!source && !talking;
+
   useEffect(() => {
-    if (!wakeWord || !source || talking) return;
+    if (!wakeWord || !listening) return;
 
     const controller = new AbortController();
     const options = { phrase, sensitivity, ...(modelId ? { modelId } : {}) };
 
-    const unavailable = () => {
-      if (!controller.signal.aborted) useSession.getState().notify(t("glasses.audioUnavailable"));
-    };
-
     void awaitWakeWord({ stt, wakeWord }, language, options, controller.signal, openVoice).catch(
-      unavailable,
+      () => unavailable(controller.signal),
     );
 
     return () => controller.abort();
-  }, [stt, wakeWord, source, talking, language, phrase, sensitivity, modelId]);
+  }, [stt, wakeWord, listening, language, phrase, sensitivity, modelId]);
 }
