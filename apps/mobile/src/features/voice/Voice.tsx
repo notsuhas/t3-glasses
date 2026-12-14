@@ -125,15 +125,19 @@ export function Voice(props: IVoice) {
         style={[StyleSheet.absoluteFill, { backgroundColor: colors.paper }, transition?.chrome]}
       />
 
-      {orbState !== "idle" && (
-        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, transition?.chrome]}>
+      <Animated.View
+        collapsable={false}
+        pointerEvents="none"
+        style={[StyleSheet.absoluteFill, transition?.chrome]}
+      >
+        {orbState !== "idle" && (
           <Animated.View entering={fadeIn} exiting={fadeOut} style={layout.grow}>
             <Halo state={orbState} {...meter}>
               {null}
             </Halo>
           </Animated.View>
-        </Animated.View>
-      )}
+        )}
+      </Animated.View>
 
       <Animated.View
         style={[
