@@ -19,11 +19,13 @@ function subscribe(notify: () => void) {
   listeners.add(notify);
 
   if (!subscription) {
-    subscription = AccessibilityInfo.addEventListener(motionEvent, update);
+    const listener = AccessibilityInfo.addEventListener(motionEvent, update);
+
+    subscription = listener;
 
     void AccessibilityInfo.isReduceMotionEnabled()
       .then((value) => {
-        if (subscription && current === undefined) update(value);
+        if (subscription === listener && current === undefined) update(value);
       })
       .catch(() => undefined);
   }

@@ -1,5 +1,6 @@
 import { useCallback, type ReactNode, type Ref } from "react";
 import {
+  I18nManager,
   type LayoutChangeEvent,
   type ScrollView,
   StyleSheet,
@@ -35,13 +36,14 @@ const styles = StyleSheet.create({
   canvas: { flexGrow: 1 },
   offset: { paddingTop: headerHeight },
   content: { ...layout.pad, flexGrow: 1, gap: space.xl, paddingTop: space.md },
-  chrome: { position: "absolute", top: 0, left: 0, right: 0 },
+  chrome: { zIndex: 1 },
+  underHeader: { marginTop: -headerHeight },
   edge: {
     ...StyleSheet.absoluteFill,
     bottom: -space.lg,
     backgroundImage: `linear-gradient(to bottom, ${colors.paper}, ${colors.chrome} 63%, ${colors.clear})`,
   },
-  title: { transformOrigin: "left center" },
+  title: { transformOrigin: I18nManager.isRTL ? "right center" : "left center" },
 });
 
 export function Page(props: IPage) {
@@ -86,7 +88,15 @@ export function Page(props: IPage) {
       style={[layout.page, { paddingTop: top, paddingLeft: left, paddingRight: right }]}
     >
       <View style={layout.grow}>
+        {!hideHeader && (
+          <View style={styles.chrome}>
+            <View style={styles.edge} pointerEvents="none" />
+            <Header {...header} titleStyle={expanded ? compact : header.titleStyle} />
+          </View>
+        )}
+
         <Animated.ScrollView
+          style={hideHeader ? undefined : styles.underHeader}
           ref={scrollRef}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
@@ -116,13 +126,6 @@ export function Page(props: IPage) {
             {children}
           </View>
         </Animated.ScrollView>
-
-        {!hideHeader && (
-          <View style={styles.chrome}>
-            <View style={styles.edge} pointerEvents="none" />
-            <Header {...header} titleStyle={expanded ? compact : header.titleStyle} />
-          </View>
-        )}
       </View>
 
       {footer && <View style={{ paddingBottom: inset }}>{footer}</View>}

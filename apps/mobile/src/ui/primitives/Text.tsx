@@ -1,3 +1,4 @@
+import { memo, useMemo } from "react";
 import { Text as Label, StyleSheet, type TextProps } from "react-native";
 
 import { colors } from "../theme/tokens.ts";
@@ -17,8 +18,10 @@ interface IText extends TextProps {
   center?: boolean;
 }
 
-export function Text(props: IText) {
+export const Text = memo(function Text(props: IText) {
   const { kind = "body", color, bold, center, style, ...rest } = props;
+
+  const tint = useMemo(() => (color ? { color } : undefined), [color]);
 
   return (
     <Label
@@ -26,11 +29,11 @@ export function Text(props: IText) {
       style={[
         fonts[kind],
         kind === "caption" || kind === "fine" ? styles.secondary : styles.primary,
-        color && { color },
+        tint,
         bold && styles.bold,
         center && styles.center,
         style,
       ]}
     />
   );
-}
+});
