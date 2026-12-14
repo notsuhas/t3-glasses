@@ -1,0 +1,53 @@
+import { useTranslation } from "../../../i18n/setup.ts";
+import { useState } from "react";
+import { View } from "react-native";
+import { back } from "../../../ui/navigation/actions.ts";
+import { Page } from "../../../ui/navigation/Page.tsx";
+import { Button } from "../../../ui/primitives/Button.tsx";
+import { Chip } from "../../../ui/primitives/Chip.tsx";
+import { Section } from "../../../ui/primitives/Section.tsx";
+import { Text } from "../../../ui/primitives/Text.tsx";
+import { layout } from "../../../ui/theme/tokens.ts";
+import { Field } from "../controls/Field.tsx";
+import { Secret } from "../controls/Secret.tsx";
+import { Routing } from "./Routing.tsx";
+
+export function Direct() {
+  const { t } = useTranslation();
+
+  const [tested, test] = useState(false);
+
+  return (
+    <Page
+      title={t("common.directModel")}
+      end={<Button label={t("common.save")} tone="link" onPress={back} />}
+    >
+      <View style={layout.wrap}>
+        {[t("brain.fast"), t("brain.privateProxy"), t("brain.noTools")].map((label) => (
+          <Chip key={label} label={label} tone="muted" />
+        ))}
+      </View>
+
+      <Section
+        title={t("brain.openaiCompatibleEndpoint")}
+        note={t("brain.onlyRequestsRoutedHereGoToThis")}
+      >
+        <Field label={t("brain.baseURL")} name="endpoint" initial={t("brain.httpsProxyLocalV1")} />
+
+        <Secret service="direct" />
+
+        <Field label={t("brain.model")} name="directModel" initial={t("brain.gpt54Mini")} />
+      </Section>
+
+      <Button tone="soft" label={t("brain.testConnection")} onPress={() => test(true)} />
+
+      {tested && (
+        <Text kind="caption" center>
+          {t("brain.previewModelRespondedIn310Ms")}
+        </Text>
+      )}
+
+      <Routing />
+    </Page>
+  );
+}

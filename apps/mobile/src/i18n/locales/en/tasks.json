@@ -1,0 +1,11 @@
+{
+  "tasks": "Tasks",
+  "runningNow": "Running now",
+  "finishedToday": "Finished today",
+  "earlier": "Earlier",
+  "cancelTitle": "Cancel {{title}}?",
+  "providerWillStopWorkingInProjectChanges": "{{provider}} will stop working in {{project}}. Changes already made will stay in your files.",
+  "runCancelledChangesAlreadyMadeAreStill": "Run cancelled. Changes already made are still in your files.",
+  "cancelRun": "Cancel run",
+  "keepRunning": "Keep running"
+}

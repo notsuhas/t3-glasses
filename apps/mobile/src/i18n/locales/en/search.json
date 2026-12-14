@@ -1,0 +1,11 @@
+{
+  "sayFirstOrSecond": "Say “first” or “second”",
+  "didYouMeanTheLoginTestIn": "Did you mean the login test in mobile-app or the redirect loop in web?",
+  "findAThread": "Find a thread",
+  "noMatchingThreads": "No matching threads",
+  "searchThreads": "Search threads",
+  "clear": "Clear",
+  "voiceSearch": "Voice search",
+  "project": "Project",
+  "period": "Period"
+}

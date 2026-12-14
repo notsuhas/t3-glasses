@@ -1,0 +1,8 @@
+{
+  "appleTeamId": "ABCDE12345",
+  "androidPackage": "com.example.assistant",
+  "bundleIdentifier": "com.example.assistant",
+  "metaAppId": "0",
+  "metaClientToken": "",
+  "appLinkScheme": "assistant"
+}

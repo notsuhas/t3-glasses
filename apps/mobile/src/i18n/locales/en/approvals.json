@@ -1,0 +1,16 @@
+{
+  "rmRfBuild": "rm -rf build",
+  "youDidntAnswerSoItsStillPending": "You didn’t answer, so it’s still pending in T3. Answer here or at your desk.",
+  "sayApproveOrDeny": "Say “approve” or “deny”",
+  "youDeniedThisCommandTheBuildFolder": "You denied this command. The build folder is unchanged.",
+  "allowThisCommand": "Allow this command?",
+  "stillWaitingForYou": "Still waiting for you",
+  "thisRequestIsNoLongerPending": "This request is no longer pending.",
+  "allowProvider": "Allow {{provider}}?",
+  "thisPermanentlyDeletesTheBuildFolderIn": "This permanently deletes the build folder in {{project}}. The next build will recreate it.",
+  "requestClosed": "Request closed",
+  "approvedRebuildingTheProject": "Approved. Rebuilding the project.",
+  "automaticallyDeclinedAfterTheApprovalTimeout": "Automatically declined after the approval timeout.",
+  "secondsLeft_one": "{{count}} second left",
+  "secondsLeft_other": "{{count}} seconds left"
+}

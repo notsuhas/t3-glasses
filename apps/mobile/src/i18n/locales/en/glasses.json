@@ -1,0 +1,17 @@
+{
+  "askAssistant": "Ask {{appName}}…",
+  "batteryCase": "{{battery}}　 Case",
+  "wakeWord": "Wake word",
+  "captureButton": "Capture button",
+  "camera": "Camera",
+  "onRequest": "On request",
+  "mic": "Mic",
+  "glassesSettings": "Glasses settings",
+  "pairGlasses": "Pair glasses",
+  "recentLooks": "Recent looks",
+  "connectGlasses": "Connect glasses",
+  "session": "Session",
+  "connectedHFPActive": "Connected · HFP active",
+  "usingIPhone": "Using iPhone",
+  "usingIPhoneAndroid": "Using phone"
+}

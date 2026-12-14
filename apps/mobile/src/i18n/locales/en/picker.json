@@ -1,0 +1,19 @@
+{
+  "useName": "Use {{name}}",
+  "getAFirstPassSooner": "Get a first pass sooner.",
+  "checkTheMainEdgeCases": "Check the main edge cases.",
+  "spendMoreTimeOnHardProblems": "Spend more time on hard problems.",
+  "model": "Model",
+  "effort": "Effort",
+  "switchingKeepsThisThreadT3HandsOver": "Switching keeps this thread. T3 hands over context.",
+  "fromHost": "From {{host}}",
+  "modelWithEffort": "{{model}} · {{effort}} effort",
+  "fastAnswersFromModel": "Fast answers from {{model}}.",
+  "withoutTools": "Without tools",
+  "fast": "Fast",
+  "busyExplanation": "{{provider}} is mid-run. I’ll switch to {{providerValue}} when it finishes, or stop it and switch now. The thread and its context stay.",
+  "orSayInterruptAndSwitch": "Or say “interrupt and switch”",
+  "busyRightNow": "Busy right now",
+  "switchWhenItFinishes": "Switch when it finishes",
+  "stopAndSwitchNow": "Stop and switch now"
+}

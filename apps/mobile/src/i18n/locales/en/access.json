@@ -1,0 +1,16 @@
+{
+  "allowFullAccessForProvider": "Allow full access for {{provider}}",
+  "allowFullAccess": "Allow full access?",
+  "providerCouldDeleteFilesRunCommandsAnd": "{{provider}} could delete files, run commands and change your system without asking. This applies to new launches on {{host}}.",
+  "faceIDIsntAvailableOnThisDevice": "Face ID isn’t available on this device.",
+  "faceIDIsntAvailableOnThisDeviceAndroid": "Biometrics aren’t available on this device.",
+  "faceIDDidntConfirmFullAccessIs": "Face ID didn’t confirm. Full access is off.",
+  "faceIDDidntConfirmFullAccessIsAndroid": "Biometrics didn’t confirm. Full access is off.",
+  "couldntStartFaceIDFullAccessIs": "Couldn’t start Face ID. Full access is off.",
+  "couldntStartFaceIDFullAccessIsAndroid": "Couldn’t start biometrics. Full access is off.",
+  "confirmWithFaceIDToTurnOn": "Confirm with Face ID to turn on dangerous mode.",
+  "confirmWithFaceIDToTurnOnAndroid": "Confirm with biometrics to turn on dangerous mode.",
+  "continueWithFaceID": "Continue with Face ID",
+  "continueWithFaceIDAndroid": "Continue with biometrics",
+  "keepCurrentMode": "Keep current mode"
+}

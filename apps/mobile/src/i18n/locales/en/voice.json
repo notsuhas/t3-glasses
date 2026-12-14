@@ -1,0 +1,13 @@
+{
+  "openThread": "Open thread",
+  "stop": "Stop",
+  "usingYourIPhoneMic": "Using your iPhone mic",
+  "usingYourIPhoneMicAndroid": "Using your phone mic",
+  "usingYourGlassesMic": "Using your glasses mic",
+  "doubleTapToStopSpeech": "Double tap to stop speech.",
+  "illLetYouKnowWhenItsDone": "I’ll let you know when it’s done.",
+  "askSomethingElse": "Ask something else",
+  "listenAgain": "Listen again",
+  "providerIsFixingTheLoginTestIn": "{{provider}} is fixing the login test in mobile-app.",
+  "value": "…"
+}

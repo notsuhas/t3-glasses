@@ -1,0 +1,15 @@
+{
+  "hostConnected": "{{host}} · Connected",
+  "profiles": "Profiles",
+  "assistant": "Assistant",
+  "brain": "Brain",
+  "threads": "Threads",
+  "voiceSpeech": "Voice & speech",
+  "triggers": "Triggers",
+  "realtime": "Realtime",
+  "connection": "Connection",
+  "notifications": "Notifications",
+  "privacyData": "Privacy & data",
+  "developer": "Developer",
+  "about": "About"
+}
