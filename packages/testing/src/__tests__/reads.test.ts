@@ -10,7 +10,7 @@ function setup() {
   return { t3, client: createT3Client(t3.options), lastRequest: t3.lastRequest };
 }
 
-describe("reads and uploads", () => {
+describe("search", () => {
   test("search skips queries T3 would refuse", async () => {
     const { t3, client, lastRequest } = setup();
 
@@ -39,7 +39,9 @@ describe("reads and uploads", () => {
     expect(lastRequest()?.payload).toEqual({ query: "flaky test", limit: 5 });
     client.close();
   });
+});
 
+describe("uploads", () => {
   test("upload mints a signed URL and posts the bytes to it", async () => {
     const { t3, client, lastRequest } = setup();
     const bytes = new Uint8Array([1, 2, 3]);

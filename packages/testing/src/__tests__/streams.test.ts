@@ -71,7 +71,9 @@ describe("thread stream", () => {
 
     client.close();
   });
+});
 
+describe("thread stream recovery", () => {
   test("resumes from the last sequence after the socket drops", async () => {
     const t3 = createFakeT3();
     const items: TThreadItem[] = [];

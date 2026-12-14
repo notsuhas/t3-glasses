@@ -13,7 +13,7 @@ import {
 
 const GET_CONFIG = "server.getConfig";
 
-describe("connection", () => {
+describe("connecting", () => {
   test("connects with a fresh ticket and parses config tolerantly", async () => {
     const t3 = createFakeT3();
 
@@ -65,7 +65,9 @@ describe("connection", () => {
     await drain();
     expect(t3.server.connections).toHaveLength(0);
   });
+});
 
+describe("timeouts", () => {
   test("a call while T3 is down gives up after the request timeout", async () => {
     const t3 = createFakeT3();
 
@@ -107,7 +109,9 @@ describe("connection", () => {
 
     client.close();
   });
+});
 
+describe("heartbeat", () => {
   test("a server that stops answering pings is reconnected with backoff", async () => {
     const t3 = createFakeT3();
     const states: TConnectionState["kind"][] = [];

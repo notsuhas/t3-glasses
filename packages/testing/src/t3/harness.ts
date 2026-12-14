@@ -1,7 +1,8 @@
 import type { IT3ClientOptions } from "@repo/t3-client";
 
+import type { IClientFrame } from "./connection.ts";
 import { createFakeFetch, type IFakeFetch } from "./fetch.ts";
-import { createFakeSocketServer, type IClientFrame, type IFakeSocketServer } from "./server.ts";
+import { createFakeSocketServer, type IFakeSocketServer } from "./server.ts";
 import { createManualTimers, type IManualTimers } from "./timers.ts";
 
 export const FAKE_T3 = {
