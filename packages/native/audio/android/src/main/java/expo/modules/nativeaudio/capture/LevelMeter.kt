@@ -1,11 +1,11 @@
 package expo.modules.nativeaudio.capture
 
-import expo.modules.nativeaudio.host.PcmFrame
+import expo.modules.nativeaudio.host.PcmHost
 import expo.modules.nativeaudio.support.AudioEmitter
 import expo.modules.nativeaudio.support.AudioEvent
 import kotlin.math.sqrt
 
-// Emits one RMS level per window of samples so JS can run the HFP silence check.
+// Emits one RMS level per 20 ms window for the orb and the HFP silence check.
 internal class LevelMeter(
     private val source: String,
 ) {
@@ -13,17 +13,22 @@ internal class LevelMeter(
 
     private var frames = 0
 
-    fun add(frame: PcmFrame) {
-        for (sample in frame.samples) {
-            val value = sample.toDouble() / Short.MAX_VALUE
+    fun add(
+        samples: ShortArray,
+        offset: Int,
+        count: Int,
+    ) {
+        for (index in offset until offset + count) {
+            val value = samples[index].toDouble() / Short.MAX_VALUE
 
             sumOfSquares += value * value
+            frames += 1
+
+            if (frames == WINDOW_FRAMES) emit()
         }
+    }
 
-        frames += frame.samples.size
-
-        if (frames < WINDOW_FRAMES) return
-
+    private fun emit() {
         val rms = sqrt(sumOfSquares / frames)
 
         sumOfSquares = 0.0
@@ -31,7 +36,7 @@ internal class LevelMeter(
         AudioEmitter.emit(AudioEvent.CAPTURE_LEVEL, mapOf("rms" to rms, "source" to source))
     }
 
-    private companion object {
-        const val WINDOW_FRAMES = 3_200
+    companion object {
+        const val WINDOW_FRAMES = PcmHost.SAMPLE_RATE / 50
     }
 }

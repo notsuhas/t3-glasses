@@ -61,7 +61,7 @@ internal class CaptureLoop(
                 .setBufferSizeInBytes(
                     maxOf(
                         minimum,
-                        READ_FRAMES * 8,
+                        DELIVER_FRAMES * 8,
                     ),
                 ).build()
 
@@ -108,10 +108,13 @@ internal class CaptureLoop(
 
         val recorder = record ?: return
         val meter = LevelMeter(options.source.value)
-        val buffer = ShortArray(READ_FRAMES)
+        val buffer = ShortArray(DELIVER_FRAMES)
+        var filled = 0
 
+        // Reads one level window at a time but hands consumers the same ~60 ms frames as before.
         while (running) {
-            val count = recorder.read(buffer, 0, READ_FRAMES, AudioRecord.READ_BLOCKING)
+            val wanted = minOf(LevelMeter.WINDOW_FRAMES, DELIVER_FRAMES - filled)
+            val count = recorder.read(buffer, filled, wanted, AudioRecord.READ_BLOCKING)
 
             if (count == AudioRecord.ERROR_DEAD_OBJECT) {
                 AudioRuntime.mainHandler.post { SessionObserver.captureReset() }
@@ -121,15 +124,18 @@ internal class CaptureLoop(
 
             if (count <= 0) continue
 
-            val frame = PcmFrame(buffer.copyOf(count), System.nanoTime(), options.source.value)
+            meter.add(buffer, filled, count)
+            filled += count
 
-            meter.add(frame)
-            PcmHost.deliver(frame)
+            if (filled < DELIVER_FRAMES) continue
+
+            PcmHost.deliver(PcmFrame(buffer.copyOf(filled), System.nanoTime(), options.source.value))
+            filled = 0
         }
     }
 
     private companion object {
-        const val READ_FRAMES = 1_024
+        const val DELIVER_FRAMES = LevelMeter.WINDOW_FRAMES * 3
 
         const val JOIN_TIMEOUT_MS = 500L
     }

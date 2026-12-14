@@ -36,7 +36,8 @@ describe("deriveMicCheck", () => {
     [[], "pending"],
     [[0, 0.0001], "pending"],
     [[0, 0.05], "ok"],
-    [Array.from({ length: 10 }, () => 0), "silent"],
+    [Array.from({ length: 99 }, () => 0), "pending"],
+    [Array.from({ length: 100 }, () => 0), "silent"],
   ])("%j → %s", (levels, expected) => {
     expect(deriveMicCheck(levels)).toBe(expected);
   });

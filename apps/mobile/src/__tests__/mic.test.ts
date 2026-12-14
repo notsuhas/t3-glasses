@@ -12,17 +12,17 @@ test("the HFP check starts again on route changes and only falls back for sustai
   try {
     sample?.({ source: "glasses", rms: 0.1 });
 
-    for (let i = 0; i < 10; i++) sample?.({ source: "glasses", rms: 0 });
+    for (let i = 0; i < 100; i++) sample?.({ source: "glasses", rms: 0 });
 
     expect(useDevice.getState().silent).toBe(false);
 
     listeners.get("onRouteChange")?.({});
 
-    for (let i = 0; i < 10; i++) sample?.({ source: "phone", rms: 0 });
+    for (let i = 0; i < 100; i++) sample?.({ source: "phone", rms: 0 });
 
     expect(useDevice.getState().silent).toBe(false);
 
-    for (let i = 0; i < 10; i++) sample?.({ source: "glasses", rms: 0 });
+    for (let i = 0; i < 100; i++) sample?.({ source: "glasses", rms: 0 });
 
     expect(useDevice.getState().silent).toBe(true);
   } finally {

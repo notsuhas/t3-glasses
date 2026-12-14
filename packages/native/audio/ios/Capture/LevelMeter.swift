@@ -1,8 +1,8 @@
 import Foundation
 
-// Emits one RMS level per window of samples so JS can run the HFP silence check.
+// Emits one RMS level per 20 ms window for the orb and the HFP silence check.
 final class LevelMeter: @unchecked Sendable {
-  private static let windowFrames = 3200
+  private static let windowFrames = 320
 
   private let source: String
 
@@ -19,12 +19,15 @@ final class LevelMeter: @unchecked Sendable {
       let value = Double(sample) / Double(Int16.max)
 
       sumOfSquares += value * value
+      frames += 1
+
+      if frames == Self.windowFrames {
+        emit()
+      }
     }
+  }
 
-    frames += frame.samples.count
-
-    guard frames >= Self.windowFrames else { return }
-
+  private func emit() {
     let rms = (sumOfSquares / Double(frames)).squareRoot()
 
     sumOfSquares = 0
