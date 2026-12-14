@@ -206,7 +206,7 @@ T3 has no per-thread instructions field, so the text is visible in T3 at the top
 - "New chat" / "start over" / "new task: …"
 - "Find the thread where I was talking about …" / "go back to the … thread"
 - "Which thread am I in?" / "what's running?"
-- "In \<project\>, …" (cross-project launch, Face ID by default)
+- "In \<project\>, …" (cross-project launch, spoken confirmation by default)
 - "Switch to \<agent or model\>" / "switch to \<profile\>"
 - "Approve" / "deny" / "cancel that"
 
@@ -231,7 +231,7 @@ A T3 project (name is a setting) for glasses threads. First-run setup creates it
 ### Permissions
 
 - Launch mode is a setting chosen from the provider's `supportedRuntimeModes`. Default: `auto` where supported, else the closest supported mode, shown in settings (never a silent fallback).
-- **Dangerous mode** (`full-access`) and **cross-project launches** need Face ID on the phone; voice alone can't enable them.
+- **Dangerous mode** (`full-access`) is switched on only in the app, behind a confirm sheet; voice can't enable it. **Cross-project launches** ask for a spoken "yes" first (setting).
 - Approvals are read out and answered by voice ("approve", "deny") or on screen. Unanswered requests stay pending in T3 by default (answer later at the desk). An auto-decline timeout is an opt-in setting.
 
 ## 8. Phone app
@@ -367,7 +367,7 @@ Copied from envden:
 
 **D7. Idle-gap thread policy** (10 min from last run activity), voice commands, other policies as settings.
 
-**D8. Permissions are T3 runtime modes**, chosen from what the provider supports; full-access and cross-project behind Face ID; unanswered approvals stay pending. *Replaced:* `auto` hard-coded with a 15 s auto-decline.
+**D8. Permissions are T3 runtime modes**, chosen from what the provider supports; full-access only from the app, cross-project confirmed by voice; unanswered approvals stay pending. *Replaced:* `auto` hard-coded with a 15 s auto-decline.
 
 **D9. Envden's toolchain and rules.**
 
@@ -379,7 +379,7 @@ Copied from envden:
 
 ## 14. Risks
 
-1. **The T3 Glasses token is remote code execution.** `operate` can launch `full-access` threads anywhere, and voice has no speaker check. Mitigation: pairing with narrow scopes, TTL setting, Keychain, Face ID for full-access and cross-project, realtime `ask_t3` runs in the default mode. Upstream ask: per-session mode/project ceiling.
+1. **The T3 Glasses token is remote code execution.** `operate` can launch `full-access` threads anywhere, and voice has no speaker check. Mitigation: pairing with narrow scopes, TTL setting, Keychain, full-access only from the app, cross-project confirmation, realtime `ask_t3` runs in the default mode. Upstream ask: per-session mode/project ceiling.
 2. **T3 protocol changes.** Mitigation: D2, version shown on connect, recorded unknown-kind fixtures.
 3. **"Always there" may not hold.** Mitigation: spike S0 before any app code.
 4. **Glasses mic all day** degrades other audio and battery. Mitigation: listening mode is a setting with the trade-off shown; S0 measures it.

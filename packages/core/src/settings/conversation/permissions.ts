@@ -7,5 +7,5 @@ export const permissionsSchema = z.object({
   dangerousMode: z.boolean().default(false),
   approvalTimeoutSeconds: z.number().int().positive().default(DEFAULT_APPROVAL_TIMEOUT_SECONDS),
   unansweredApprovals: z.enum(["stay-pending", "decline"]).default("stay-pending"),
-  crossProjectFaceId: z.boolean().default(true),
+  confirmCrossProject: z.boolean().default(true),
 });

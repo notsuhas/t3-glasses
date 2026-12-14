@@ -25,7 +25,7 @@ Talk to Claude Code, Codex, OpenCode or any model through your Meta glasses. Ful
 | Brain | T3: first ready agent and model, in the home project |
 | Voice | phone's system voice |
 | Camera | one frame, only on an explicit "look at this" |
-| Permissions | T3 `auto` where supported; full-access and other projects need Face ID |
+| Permissions | T3 `auto` where supported; full-access is switched on in the app, not by voice; other projects ask "yes?" first |
 | Realtime voice | off (needs a key) |
 
 ## Threads
