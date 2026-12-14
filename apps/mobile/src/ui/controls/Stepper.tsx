@@ -1,5 +1,8 @@
-import { Host, Stepper as NativeStepper } from "@expo/ui/swift-ui";
+import { Host } from "@expo/ui";
+import { Stepper as NativeStepper } from "@expo/ui/swift-ui";
 import { labelsHidden } from "@expo/ui/swift-ui/modifiers";
+
+const modifiers = [labelsHidden()];
 
 interface IStepper {
   label: string;
@@ -15,7 +18,7 @@ export default function Stepper(props: IStepper) {
 
   return (
     <Host colorScheme="dark" matchContents>
-      <NativeStepper {...range} label={label} modifiers={[labelsHidden()]} />
+      <NativeStepper {...range} label={label} modifiers={modifiers} />
     </Host>
   );
 }
