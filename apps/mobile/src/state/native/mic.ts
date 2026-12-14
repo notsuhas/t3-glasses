@@ -46,18 +46,24 @@ export function monitor() {
 
 export function useMic() {
   const { active } = useWearable();
-  const { settings, demo, micEnabled } = useSettings();
+
+  const [listeningMode, micSource, demo, micEnabled] = useSettings(
+    useShallow((state) => [
+      state.settings.speech.listeningMode,
+      state.settings.glasses.micSource,
+      state.demo,
+      state.micEnabled,
+    ]),
+  );
 
   const [talking, silent, voiceMuted] = useDevice(
     useShallow((state) => [state.talking, state.silent, state.voiceMuted]),
   );
 
-  const { listeningMode } = settings.speech;
-
   const plan = deriveMicPlan({
     listening: listeningMode === "on-demand" ? "onDemand" : listeningMode,
     turnActive: talking,
-    glassesConnected: !!active && settings.glasses.micSource !== "phone",
+    glassesConnected: !!active && micSource !== "phone",
     glassesMicSilent: silent,
   });
 

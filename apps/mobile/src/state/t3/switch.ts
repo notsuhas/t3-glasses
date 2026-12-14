@@ -31,7 +31,8 @@ export function applyPending(api: IT3Client, threadId: string) {
 
 export function useSwitch(thread: IThread | undefined) {
   const { api } = useT3();
-  const { demo, set } = useSettings();
+  const demo = useSettings((state) => state.demo);
+  const set = useSettings((state) => state.set);
   const [saving, save] = useState(false);
 
   function saveDefault(selection: ISelection) {

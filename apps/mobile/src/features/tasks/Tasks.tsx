@@ -47,6 +47,7 @@ export function Tasks() {
     <View style={[layout.page, { paddingTop: top, paddingLeft: left, paddingRight: right }]}>
       <View style={layout.grow}>
         <LegendList
+          recycleItems={false}
           data={history}
           extraData={todayCount}
           keyExtractor={key}

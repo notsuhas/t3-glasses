@@ -26,13 +26,14 @@ function dispatchMode(target: Extract<TThreadTarget, { kind: "existing" }>): TDi
 
 export function useDispatch() {
   const { api, shell } = useT3();
-  const { settings } = useSettings();
   const { selected } = useLaunchMode();
   const { provider, model } = useAgent();
-  const { source, variables } = useTemplate();
+  const variables = useTemplate();
 
   return async (prompt: string, look: boolean, id?: string) => {
     if (!api) throw new AppError("t3_unreachable", "Offline");
+
+    const { settings } = useSettings.getState();
 
     const target = targetFor(
       shell,
@@ -63,7 +64,7 @@ export function useDispatch() {
 
     if (!selected) return;
 
-    const header = renderInstructions(source, {
+    const header = renderInstructions(settings.assistant.globalInstructions, {
       ...variables,
       project: settings.brain.project,
       runtime_mode: selected,

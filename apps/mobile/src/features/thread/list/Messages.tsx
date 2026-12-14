@@ -47,6 +47,7 @@ export function Messages(props: IMessages) {
   return (
     <SeenContext value={seen}>
       <KeyboardAwareLegendList
+        recycleItems={false}
         ref={ref}
         data={rows}
         keyExtractor={keyOf}

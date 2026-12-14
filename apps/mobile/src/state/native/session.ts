@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { stop } from "expo-speech";
 import { useEffect } from "react";
+import { useShallow } from "zustand/react/shallow";
 
 import { deriveInputSources, deriveSessionNeed } from "@repo/core/glasses";
 import { createPressDebouncer, glasses, type TInputSource } from "@repo/native-glasses";
@@ -11,11 +12,17 @@ import { useDevice, useWearable, wearableError } from "./device.ts";
 
 export function useGlassesSession() {
   const { active, session } = useWearable();
-  const { settings } = useSettings();
   const lookInProgress = useDevice((state) => state.looking);
-  const needed = deriveSessionNeed(settings, { lookInProgress });
+  const needed = useSettings((state) => deriveSessionNeed(state.settings, { lookInProgress }));
+
+  const [captureButton, touchpadDoubleTap] = useSettings(
+    useShallow((state) => [
+      state.settings.triggers.captureButton,
+      state.settings.triggers.touchpadDoubleTap,
+    ]),
+  );
+
   const id = active?.deviceId;
-  const { captureButton, touchpadDoubleTap } = settings.triggers;
 
   useEffect(() => {
     if (!id || !needed) return;

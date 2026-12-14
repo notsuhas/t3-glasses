@@ -85,6 +85,7 @@ export function Search() {
       </Text>
 
       <AnimatedLegendList
+        recycleItems={false}
         ref={list}
         style={layout.grow}
         contentContainerStyle={[styles.list, { paddingBottom: bottom + 12 }]}
