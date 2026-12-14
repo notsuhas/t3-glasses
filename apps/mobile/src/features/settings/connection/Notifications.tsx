@@ -4,9 +4,9 @@ import { useTranslation } from "../../../i18n/setup.ts";
 import { Orb } from "../../../ui/art/Orb.tsx";
 import { Press } from "../../../ui/motion/Press.tsx";
 import { Page } from "../../../ui/navigation/Page.tsx";
-import { Button } from "../../../ui/primitives/Button.tsx";
+import { Icon } from "../../../ui/primitives/Icon.tsx";
 import { Text } from "../../../ui/primitives/Text.tsx";
-import { layout } from "../../../ui/theme/tokens.ts";
+import { colors, layout } from "../../../ui/theme/tokens.ts";
 import { usePreference } from "../controls/preference.ts";
 import { Select } from "../controls/Select.tsx";
 import { Toggle } from "../controls/Toggle.tsx";
@@ -53,28 +53,29 @@ export function Notifications() {
           detail={t("connection.getOneRecapOfCompletedAndOpen")}
         />
 
-        <Select
-          inline
-          {...dailySummaryTime}
-          title={t("connection.deliveryTime")}
-          note={t("connection.usesYourLocalTime")}
-          options={["18:00", "08:00", "12:00", "21:00"]}
-        />
+        {dailySummary.value && (
+          <Select
+            inline
+            {...dailySummaryTime}
+            title={t("connection.deliveryTime")}
+            note={t("connection.usesYourLocalTime")}
+            options={["18:00", "08:00", "12:00", "21:00"]}
+          />
+        )}
       </Section>
 
-      <Section
-        title={t("connection.example")}
-        flat
-        action={<Button tone="link" label={t("connection.lockScreen")} onPress={showLock} />}
-      >
+      <Section title={t("connection.example")} flat>
         <Press
-          accessibilityLabel={t("connection.lockScreen")}
+          accessibilityLabel={t("connection.claudeCodeFinishedTheLoginFixTwo")}
+          accessibilityHint={t("connection.previewOnTheLockScreen")}
           style={[layout.panel, layout.row]}
           onPress={showLock}
         >
           <Orb size={40} />
 
           <Text style={layout.grow}>{t("connection.claudeCodeFinishedTheLoginFixTwo")}</Text>
+
+          <Icon name="chevron.right" size={14} color={colors.sub} />
         </Press>
       </Section>
     </Page>

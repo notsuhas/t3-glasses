@@ -45,7 +45,7 @@
   "deliveryTime": "Delivery time",
   "usesYourLocalTime": "Uses your local time.",
   "example": "Example",
-  "lockScreen": "Lock screen",
+  "previewOnTheLockScreen": "Previews it on the lock screen.",
   "scanPairingQR": "Scan pairing QR",
   "showTheCodeOnYourComputer": "Show the code on your computer.",
   "useTheLinkYouCopiedFromT3": "Use the link you copied from T3.",
