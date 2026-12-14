@@ -1,12 +1,13 @@
 import { useState } from "react";
-import { Pressable } from "react-native";
+import { View } from "react-native";
 
-import { optionLabel, t } from "../../../i18n/setup.ts";
-import { Icon } from "../../../ui/primitives/Icon.tsx";
+import { optionLabel, useTranslation } from "../../../i18n/setup.ts";
 import { Text } from "../../../ui/primitives/Text.tsx";
-import { layout, colors } from "../../../ui/theme/tokens.ts";
-import { Bubble } from "../Bubble.tsx";
+import { colors, layout } from "../../../ui/theme/tokens.ts";
+import { Menu } from "../actions/Menu.tsx";
+import { Bubble } from "../list/Bubble.tsx";
 import type { IThread } from "../model.ts";
+import { Disclosure } from "./Disclosure.tsx";
 
 interface ITranscript {
   thread: IThread;
@@ -14,21 +15,20 @@ interface ITranscript {
 
 export function Transcript(props: ITranscript) {
   const { thread } = props;
+  const { t } = useTranslation();
   const [thinking, setThinking] = useState(false);
 
   return (
-    <>
+    <View style={[layout.stack, { gap: 18 }]}>
       <Bubble message={thread.prompt} attachment={thread.attachment} />
 
-      <Pressable style={layout.row} onPress={() => setThinking(!thinking)}>
-        <Icon name="sparkles" size={19} color={colors.violet} />
-
-        <Text kind="caption">{t(thinking ? "thread.hideThinking" : "thread.showThinking")}</Text>
-
-        <Icon name={thinking ? "chevron.down" : "chevron.right"} size={14} color={colors.sub} />
-      </Pressable>
-
-      {thinking && (
+      <Disclosure
+        icon="sparkles"
+        tint={colors.violet}
+        label={t(thinking ? "thread.hideThinking" : "thread.showThinking")}
+        open={thinking}
+        onToggle={() => setThinking(!thinking)}
+      >
         <Text kind="caption">
           {thread.snippet ??
             t("thread.providerWithEffort", {
@@ -37,11 +37,11 @@ export function Transcript(props: ITranscript) {
               effort: optionLabel(thread.effort),
             })}
         </Text>
-      )}
+      </Disclosure>
 
-      <Text kind="reply" selectable>
-        {thread.summary}
-      </Text>
-    </>
+      <Menu text={thread.summary}>
+        <Text kind="reply">{thread.summary}</Text>
+      </Menu>
+    </View>
   );
 }

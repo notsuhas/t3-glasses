@@ -1,16 +1,36 @@
-import { Pressable, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import Animated from "react-native-reanimated";
 
-import { useTranslation, optionLabel } from "../../../i18n/setup.ts";
-import { loginResult, completedReply } from "../../../state/demo/data.ts";
+import { optionLabel, useTranslation } from "../../../i18n/setup.ts";
+import { completedReply, loginResult } from "../../../state/demo/data.ts";
 import { saveThread } from "../../../state/threads.ts";
+import { Press } from "../../../ui/motion/Press.tsx";
+import { motion } from "../../../ui/motion/tokens.ts";
 import { Icon } from "../../../ui/primitives/Icon.tsx";
 import { Text } from "../../../ui/primitives/Text.tsx";
 import { colors, layout } from "../../../ui/theme/tokens.ts";
 import { finish, type IThread } from "../model.ts";
+import { easeOut, type TAnimatedStyle } from "../motion.ts";
 
 interface IProgress {
   thread: IThread;
 }
+
+const SAMPLE_DONE = 0.4;
+
+const styles = StyleSheet.create({
+  track: { height: 5, borderRadius: 3, backgroundColor: colors.fog, overflow: "hidden" },
+});
+
+const fill = {
+  ...StyleSheet.absoluteFill,
+  backgroundColor: colors.blue,
+  transformOrigin: "left",
+  transitionProperty: "transform",
+  transitionDuration: motion.ENTER * 2,
+  transitionTimingFunction: easeOut,
+  transform: [{ scaleX: SAMPLE_DONE }],
+} satisfies TAnimatedStyle;
 
 export function Progress(props: IProgress) {
   const { thread } = props;
@@ -28,7 +48,7 @@ export function Progress(props: IProgress) {
   }
 
   return (
-    <Pressable
+    <Press
       accessibilityLabel={t("thread.finishPreviewRun")}
       onPress={complete}
       style={layout.panel}
@@ -45,13 +65,13 @@ export function Progress(props: IProgress) {
         {login && <Text kind="caption">{t("thread.sampleProgress")}</Text>}
       </View>
 
-      <View style={{ height: 5, backgroundColor: colors.fog, borderRadius: 4 }}>
-        <View style={{ width: "40%", height: 5, backgroundColor: colors.blue }} />
+      <View style={styles.track}>
+        <Animated.View style={fill} />
       </View>
 
       <Text kind="code">
         {login ? t("thread.testOutput") : t("thread.running")}
-        <Text color={colors.blue}>│</Text>
+        <Text color={colors.blue}> ▍</Text>
       </Text>
 
       {thread.pending && (
@@ -61,6 +81,6 @@ export function Progress(props: IProgress) {
           })}
         </Text>
       )}
-    </Pressable>
+    </Press>
   );
 }
