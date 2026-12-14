@@ -20,23 +20,25 @@ function openGlasses() {
 export function GlassesPill() {
   const { t } = useTranslation();
   const { active, glasses } = useWearable();
+  const known = active?.batteryLevel != null;
+  const status = known ? glasses.battery : t("home.connected");
+
+  const label = known
+    ? t("home.battery", { name: glasses.name, level: status })
+    : t("home.connectedTo", { name: glasses.name });
 
   return (
     <Glass interactive>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={
-          active
-            ? t("home.battery", { name: glasses.name, level: glasses.battery })
-            : t("home.pairGlasses")
-        }
+        accessibilityLabel={active ? label : t("home.pairGlasses")}
         onPress={openGlasses}
         style={[layout.row, styles.pill]}
       >
         <Icon name="eyeglasses" size={22} />
 
         <Text kind="caption" color={colors.ink} style={styles.value}>
-          {active ? glasses.battery : t("home.pair")}
+          {active ? status : t("home.pair")}
         </Text>
       </Pressable>
     </Glass>

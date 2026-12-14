@@ -2,6 +2,7 @@ import { useWindowDimensions } from "react-native";
 import Animated, { FadeIn, Keyframe } from "react-native-reanimated";
 
 import { useTranslation } from "../../../i18n/setup.ts";
+import { useSettings } from "../../../state/preferences.ts";
 import { Orb } from "../../../ui/art/Orb.tsx";
 import { motion } from "../../../ui/motion/tokens.ts";
 import { useReduced } from "../../../ui/motion/use-reduced.ts";
@@ -21,6 +22,7 @@ export function Done() {
   const { advance } = useFlowApi();
   const { height } = useWindowDimensions();
   const reduced = useReduced();
+  const wakePhrase = useSettings((state) => state.settings.assistant.wakePhrase);
 
   useActions({ label: t("onboarding.start"), onPress: advance });
 
@@ -35,7 +37,7 @@ export function Done() {
         </Animated.View>
       }
       title={t("onboarding.youreReady")}
-      body={t("onboarding.readyBody", { wakePhrase: t("common.wakePhrase") })}
+      body={t("onboarding.readyBody", { wakePhrase })}
     />
   );
 }

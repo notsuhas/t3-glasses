@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
 export const Mode = memo(function Mode(props: IMode) {
   const { id, provider, model, effort } = props;
   const { t } = useTranslation();
-  const label = `${optionLabel(provider)} · ${model}`;
+  const agent = optionLabel(provider);
   const detail = effort ? ` · ${optionLabel(effort)}` : "";
 
   return (
@@ -40,14 +40,14 @@ export const Mode = memo(function Mode(props: IMode) {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t("thread.allAgentsModels")}
-        accessibilityValue={{ text: label + detail }}
+        accessibilityValue={{ text: `${agent} · ${model}${detail}` }}
         onPress={() => router.push({ pathname: "/picker", params: { id: id ?? "" } })}
         style={styles.press}
       >
         <LayoutAnimationConfig skipEntering>
-          <Animated.View key={label + detail} entering={appear} exiting={leave}>
+          <Animated.View key={model + detail} entering={appear} exiting={leave}>
             <Text numberOfLines={1} style={styles.label}>
-              {label}
+              {model}
               <Text color={colors.sub} style={styles.label}>
                 {detail}
               </Text>

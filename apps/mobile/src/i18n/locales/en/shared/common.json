@@ -1,6 +1,5 @@
 {
   "appName": "{{appName}}",
-  "wakePhrase": "Hey {{appName}}",
   "skip": "Skip",
   "connected": "Connected",
   "continue": "Continue",

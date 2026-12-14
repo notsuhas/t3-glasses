@@ -115,14 +115,14 @@ export function Composer(props: IComposer) {
           />
         </Animated.View>
 
-        <View style={layout.grow} />
-
         <Mode
           id={thread?.id}
           provider={selection.provider}
           model={selection.model}
           effort={selection.effort}
         />
+
+        <View style={layout.grow} />
 
         <IconButton name="mic" label={t("thread.listen")} onPress={listen} />
 

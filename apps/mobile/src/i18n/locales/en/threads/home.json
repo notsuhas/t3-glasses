@@ -4,6 +4,8 @@
   "runningNow": "Running now",
   "pickUpWhereYouLeftOff": "Pick up where you left off",
   "pair": "Pair",
+  "connected": "Connected",
+  "connectedTo": "{{name}}, connected",
   "pairGlasses": "Pair glasses",
   "battery": "{{name}}, battery {{level}}"
 }

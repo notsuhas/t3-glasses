@@ -13,7 +13,7 @@ export function lossAction(info: ISocketClose, opened: boolean): TLossAction {
 }
 
 export function mismatchError(): AppError {
-  return new AppError("t3_protocol_mismatch", "T3 needs a newer Jarvis");
+  return new AppError("t3_protocol_mismatch", "This T3 server needs a newer app version");
 }
 
 export function isFatal(error: unknown): error is AppError {
