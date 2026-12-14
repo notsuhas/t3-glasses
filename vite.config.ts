@@ -49,7 +49,13 @@ export default defineConfig({
       groups: [["builtin", "external"], "internal", ["parent", "sibling", "index"]],
       newlinesBetween: true,
     },
-    ignorePatterns: ["docs/**", "**/*.md", "apps/mobile/ios/**", "apps/mobile/android/**"],
+    ignorePatterns: [
+      "docs/**",
+      "**/*.md",
+      "apps/mobile/ios/**",
+      "apps/mobile/android/**",
+      "apps/mobile/pods/**",
+    ],
   },
   lint: {
     plugins: ["typescript", "unicorn", "import"],
