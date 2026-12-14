@@ -20,9 +20,35 @@ const explanations: Record<string, string> = {
   auto: t("brain.letT3DecideWhenToAsk"),
 };
 
-export function Permissions() {
+function Approvals() {
   const unansweredApprovals = usePreference("permissions", "unansweredApprovals");
   const approvalTimeoutSeconds = usePreference("permissions", "approvalTimeoutSeconds");
+
+  return (
+    <>
+      <Select
+        {...unansweredApprovals}
+        title={t("brain.ifYouDontAnswer")}
+        options={["stay-pending", "decline"]}
+      />
+
+      {unansweredApprovals.value === "decline" && (
+        <Section>
+          <Amount
+            label={t("brain.autoDeclineAfter")}
+            {...approvalTimeoutSeconds}
+            min={15}
+            max={300}
+            step={15}
+            unit={t("brain.s")}
+          />
+        </Section>
+      )}
+    </>
+  );
+}
+
+export function Permissions() {
   const confirmCrossProject = usePreference("permissions", "confirmCrossProject");
   const { provider } = useAgent();
   const set = useSettings((state) => state.set);
@@ -69,24 +95,7 @@ export function Permissions() {
         <Text>{t("brain.directModelsHaveNoToolsOrLaunch")}</Text>
       )}
 
-      <Select
-        {...unansweredApprovals}
-        title={t("brain.ifYouDontAnswer")}
-        options={["stay-pending", "decline"]}
-      />
-
-      {unansweredApprovals.value === "decline" && (
-        <Section>
-          <Amount
-            label={t("brain.autoDeclineAfter")}
-            {...approvalTimeoutSeconds}
-            min={15}
-            max={300}
-            step={15}
-            unit={t("brain.s")}
-          />
-        </Section>
-      )}
+      <Approvals />
 
       <Section title={t("access.confirmations")}>
         <Toggle
