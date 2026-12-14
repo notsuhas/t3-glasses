@@ -1,13 +1,13 @@
 import { router } from "expo-router";
 import { memo } from "react";
 import { StyleSheet, View } from "react-native";
-import Animated, { FadeIn, FadeOut, LinearTransition } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { shallow } from "zustand/shallow";
 
 import { useTranslation } from "../../i18n/setup.ts";
+import { fadeIn, fadeOut } from "../../ui/motion/presets.ts";
 import { Press } from "../../ui/motion/Press.tsx";
-import { motion } from "../../ui/motion/tokens.ts";
-import { useReduced } from "../../ui/motion/use-reduced.ts";
+import { useReflow } from "../../ui/motion/use-reflow.ts";
 import { openThread } from "../../ui/navigation/actions.ts";
 import { Button } from "../../ui/primitives/Button.tsx";
 import { Icon } from "../../ui/primitives/Icon.tsx";
@@ -15,10 +15,6 @@ import { Section } from "../../ui/primitives/Section.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
 import { colors, layout } from "../../ui/theme/tokens.ts";
 import type { IThread } from "../thread/model.ts";
-
-const enter = FadeIn.duration(motion.SMALL).easing(motion.EASE_OUT);
-const exit = FadeOut.duration(motion.SMALL).easing(motion.EASE_OUT);
-const move = LinearTransition.duration(motion.SMALL).easing(motion.EASE_OUT);
 
 const styles = StyleSheet.create({
   stack: { gap: 20 },
@@ -42,11 +38,11 @@ export const Cards = memo(
   function Cards(props: ICards) {
     const { t } = useTranslation();
     const { running, recent } = props;
-    const transition = useReduced() ? {} : { layout: move };
+    const transition = useReflow();
 
     if (!running.length && !recent.length)
       return (
-        <Animated.View entering={enter} exiting={exit} style={styles.empty}>
+        <Animated.View entering={fadeIn} exiting={fadeOut} style={styles.empty}>
           <Text center kind="reply" color={colors.sub}>
             {t("home.start")}
           </Text>
@@ -56,7 +52,7 @@ export const Cards = memo(
     return (
       <View style={styles.stack}>
         {running.length > 0 && (
-          <Animated.View entering={enter} exiting={exit} {...transition}>
+          <Animated.View entering={fadeIn} exiting={fadeOut} {...transition}>
             <Section
               title={t("home.runningNow")}
               flat
@@ -67,8 +63,8 @@ export const Cards = memo(
                   <Animated.View
                     key={task.id}
                     style={layout.grow}
-                    entering={enter}
-                    exiting={exit}
+                    entering={fadeIn}
+                    exiting={fadeOut}
                     {...transition}
                   >
                     <Press onPress={() => openThread(task.id)} style={[layout.panel, styles.task]}>
@@ -92,10 +88,10 @@ export const Cards = memo(
         )}
 
         {recent.length > 0 && (
-          <Animated.View entering={enter} exiting={exit} {...transition}>
+          <Animated.View entering={fadeIn} exiting={fadeOut} {...transition}>
             <Section title={t("home.pickUpWhereYouLeftOff")} flat>
               {recent.map((item) => (
-                <Animated.View key={item.id} entering={enter} exiting={exit} {...transition}>
+                <Animated.View key={item.id} entering={fadeIn} exiting={fadeOut} {...transition}>
                   <Press
                     accessibilityLabel={t("home.continueTitle", {
                       title: item.title,

@@ -1,11 +1,11 @@
 import { router } from "expo-router";
 import { memo } from "react";
 import { StyleSheet, View } from "react-native";
-import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 
 import { optionLabel, useTranslation } from "../../i18n/setup.ts";
+import { fadeIn, fadeOut } from "../../ui/motion/presets.ts";
 import { Press } from "../../ui/motion/Press.tsx";
-import { motion } from "../../ui/motion/tokens.ts";
 import { openThread } from "../../ui/navigation/actions.ts";
 import { Chip } from "../../ui/primitives/Chip.tsx";
 import { Icon } from "../../ui/primitives/Icon.tsx";
@@ -17,9 +17,6 @@ import { Activity } from "./Activity.tsx";
 interface ITaskRow {
   thread: IThread;
 }
-
-const enter = FadeIn.duration(motion.SMALL).easing(motion.EASE_OUT);
-const exit = FadeOut.duration(motion.SMALL).easing(motion.EASE_OUT);
 
 const styles = StyleSheet.create({
   row: { gap: space.sm, paddingVertical: space.md },
@@ -70,7 +67,7 @@ export const TaskRow = memo(function TaskRow(props: ITaskRow) {
 
       <Animated.View
         key={status}
-        {...(running || approval ? { entering: enter, exiting: exit } : {})}
+        {...(running || approval ? { entering: fadeIn, exiting: fadeOut } : {})}
         style={styles.status}
       >
         {approval ? (

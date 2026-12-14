@@ -1,14 +1,15 @@
 import { useIsFocused, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import Animated, { FadeIn, FadeOut, LinearTransition } from "react-native-reanimated";
+import Animated, { FadeOut } from "react-native-reanimated";
 
 import { useTranslation } from "../../i18n/setup.ts";
 import { useSettings } from "../../state/preferences.ts";
 import { Orb } from "../../ui/art/Orb.tsx";
+import { fadeIn } from "../../ui/motion/presets.ts";
 import { Press } from "../../ui/motion/Press.tsx";
 import { motion } from "../../ui/motion/tokens.ts";
-import { useReduced } from "../../ui/motion/use-reduced.ts";
+import { useReflow } from "../../ui/motion/use-reflow.ts";
 import { openThread } from "../../ui/navigation/actions.ts";
 import { Page } from "../../ui/navigation/Page.tsx";
 import { Button } from "../../ui/primitives/Button.tsx";
@@ -21,9 +22,7 @@ import { useSample } from "../voice/turn/use-sample.ts";
 import { Empty } from "./Empty.tsx";
 import { useResults } from "./use-results.ts";
 
-const enter = FadeIn.duration(motion.SMALL).easing(motion.EASE_OUT);
 const exit = FadeOut.duration(motion.EXIT).easing(motion.EASE_OUT);
-const move = LinearTransition.duration(motion.SMALL).easing(motion.EASE_OUT);
 
 const styles = StyleSheet.create({
   page: { paddingTop: 32, gap: 28 },
@@ -46,7 +45,7 @@ export function Choose() {
   const focused = useIsFocused();
   const [speech, setSpeech] = useState("");
   const stop = useCallback(() => setSpeech(""), []);
-  const transition = useReduced() ? {} : { layout: move };
+  const transition = useReflow();
 
   useSample(focused && !!speech, speech, stop);
 
@@ -78,7 +77,7 @@ export function Choose() {
         footer={
           (choices.length > 0 || !!speech) && (
             <View style={layout.center}>
-              <Animated.View key={speech ? "stop" : "read"} entering={enter} exiting={exit}>
+              <Animated.View key={speech ? "stop" : "read"} entering={fadeIn} exiting={exit}>
                 {speech ? (
                   <Stop onPress={stop} />
                 ) : (
@@ -106,7 +105,7 @@ export function Choose() {
 
             <View style={layout.stack}>
               {choices.map((item, index) => (
-                <Animated.View key={item.id} entering={enter} exiting={exit} {...transition}>
+                <Animated.View key={item.id} entering={fadeIn} exiting={exit} {...transition}>
                   <Press style={[layout.row, styles.choice]} onPress={() => select(item.id)}>
                     <View style={[layout.center, styles.number]}>
                       <Text bold color={colors.blue}>

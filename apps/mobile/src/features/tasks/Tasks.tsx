@@ -2,13 +2,13 @@ import { LegendList } from "@legendapp/list/react-native";
 import { router } from "expo-router";
 import { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
-import Animated, { FadeIn, FadeOut, LinearTransition } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTranslation } from "../../i18n/setup.ts";
 import { useThreads } from "../../state/threads.ts";
-import { motion } from "../../ui/motion/tokens.ts";
-import { useReduced } from "../../ui/motion/use-reduced.ts";
+import { fadeIn, fadeOut } from "../../ui/motion/presets.ts";
+import { useReflow } from "../../ui/motion/use-reflow.ts";
 import { Header, headerHeight } from "../../ui/navigation/Header.tsx";
 import { IconButton } from "../../ui/primitives/IconButton.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
@@ -16,10 +16,6 @@ import { colors, layout, space } from "../../ui/theme/tokens.ts";
 import type { IThread } from "../thread/model.ts";
 import { deriveTaskGroups } from "./groups.ts";
 import { TaskRow } from "./TaskRow.tsx";
-
-const enter = FadeIn.duration(motion.SMALL).easing(motion.EASE_OUT);
-const exit = FadeOut.duration(motion.SMALL).easing(motion.EASE_OUT);
-const move = LinearTransition.duration(motion.SMALL).easing(motion.EASE_OUT);
 
 const styles = StyleSheet.create({
   chrome: { position: "absolute", top: 0, left: 0, right: 0 },
@@ -40,7 +36,7 @@ export function Tasks() {
   const { t } = useTranslation();
   const threads = useThreads();
   const { top, bottom, left, right } = useSafeAreaInsets();
-  const reduced = useReduced();
+  const transition = useReflow();
   const { active, history, todayCount } = useMemo(() => deriveTaskGroups(threads), [threads]);
 
   return (
@@ -59,24 +55,19 @@ export function Tasks() {
           ListHeaderComponent={
             <View collapsable={false}>
               {active.length > 0 && (
-                <Animated.View entering={enter} exiting={exit}>
+                <Animated.View entering={fadeIn} exiting={fadeOut}>
                   <Text kind="section" accessibilityRole="header" style={styles.heading}>
                     {t("tasks.runningNow")}
                   </Text>
                 </Animated.View>
               )}
               {active.map((thread) => (
-                <Animated.View
-                  key={thread.id}
-                  entering={enter}
-                  exiting={exit}
-                  {...(reduced ? {} : { layout: move })}
-                >
+                <Animated.View key={thread.id} entering={fadeIn} exiting={fadeOut} {...transition}>
                   <TaskRow thread={thread} />
                 </Animated.View>
               ))}
               {!history.length && !active.length && (
-                <Animated.View entering={enter} style={styles.empty}>
+                <Animated.View entering={fadeIn} style={styles.empty}>
                   <Text center kind="section">
                     {t("tasks.empty")}
                   </Text>
