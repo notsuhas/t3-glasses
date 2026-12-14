@@ -1,0 +1,23 @@
+{
+  "name": "@repo/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./announcement": "./src/announcement/index.ts",
+    "./brand": "./src/brand/index.ts",
+    "./brand.json": "./src/brand/brand.json",
+    "./errors": "./src/errors/index.ts",
+    "./glasses": "./src/glasses/index.ts",
+    "./instructions": "./src/instructions/index.ts",
+    "./run": "./src/run/index.ts",
+    "./settings": "./src/settings/index.ts",
+    "./slots": "./src/slots/index.ts",
+    "./speech": "./src/speech/index.ts",
+    "./thread": "./src/thread/index.ts",
+    "./turn": "./src/turn/index.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}
