@@ -5,7 +5,7 @@ import { motion } from "./tokens.ts";
 import { useReduced } from "./use-reduced.ts";
 
 const pressIn = { duration: motion.PRESS, easing: motion.EASE_OUT };
-const release = { duration: motion.PRESS_RELEASE, easing: motion.EASE_OUT };
+const release = { duration: motion.PRESS_RELEASE, easing: motion.EASE_SETTLE };
 
 export function usePress(row: boolean, disabled = false) {
   const reduced = useReduced();

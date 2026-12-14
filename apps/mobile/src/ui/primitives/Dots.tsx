@@ -5,7 +5,8 @@ import { useSharedValue, withTiming } from "react-native-reanimated";
 import { useTranslation } from "../../i18n/setup.ts";
 import { motion } from "../motion/tokens.ts";
 import { useReduced } from "../motion/use-reduced.ts";
-import { Dot, dot } from "./dots/Dot.tsx";
+import { Dot } from "./dots/Dot.tsx";
+import { dot } from "./dots/geometry.ts";
 
 interface IDots {
   count: number;
