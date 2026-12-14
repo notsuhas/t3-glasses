@@ -130,7 +130,10 @@ await mock.module("@legendapp/list/keyboard", () =>
 await mock.module("@shopify/react-native-skia", () => stub("@shopify/react-native-skia"));
 
 await mock.module("react-native-pulsar", () =>
-  stub("react-native-pulsar", { Presets: namespace({ System: namespace() }) }),
+  stub("react-native-pulsar", {
+    Presets: namespace({ System: namespace() }),
+    Settings: namespace(),
+  }),
 );
 
 await mock.module("@expo/ui", () =>
@@ -141,6 +144,15 @@ await mock.module("@expo/ui", () =>
     Picker: Object.assign(component("Picker"), { Item: empty }),
   }),
 );
+
+for (const source of [
+  "@expo/ui/swift-ui",
+  "@expo/ui/swift-ui/modifiers",
+  "@expo/ui/jetpack-compose",
+  "@expo/ui/jetpack-compose/modifiers",
+]) {
+  await mock.module(source, () => stub(source));
+}
 
 await mock.module("@expo/ui/community/segmented-control", () =>
   stub("@expo/ui/community/segmented-control", { SegmentedControl: empty }),
