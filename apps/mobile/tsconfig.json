@@ -3,6 +3,6 @@
   "compilerOptions": {
     "jsx": "react-jsx"
   },
-  "include": ["app", "src", "config", "app.config.ts"],
+  "include": ["app", "src", "config", "app.config.ts", ".expo/types/**/*.ts", "expo-env.d.ts"],
   "exclude": ["node_modules", "ios", "android", ".expo"]
 }
