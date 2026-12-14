@@ -1,8 +1,8 @@
-import { router } from "expo-router";
 import type { ComponentProps, ReactNode } from "react";
 import { I18nManager, StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 
+import { openSidebar } from "../../features/shell/controller.ts";
 import { useTranslation } from "../../i18n/setup.ts";
 import { Group } from "../glass/Group.tsx";
 import { IconButton } from "../primitives/IconButton.tsx";
@@ -35,11 +35,7 @@ export function Header(props: IHeader) {
   return (
     <Group style={styles.bar}>
       {menu ? (
-        <IconButton
-          name="line.3.horizontal"
-          label={t("common.menu")}
-          onPress={() => router.push("/drawer")}
-        />
+        <IconButton name="line.3.horizontal" label={t("common.menu")} onPress={openSidebar} />
       ) : (
         <IconButton name={chevron} label={t("common.back")} onPress={onBack} />
       )}

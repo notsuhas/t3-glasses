@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { config, row, shell } from "./fixture.ts";
 
 const { Approval } = await import("../features/approvals/Approval.tsx");
-const { Drawer } = await import("../features/drawer/Drawer.tsx");
+const { Sidebar } = await import("../features/drawer/Sidebar.tsx");
 const { Home } = await import("../features/home/Home.tsx");
 const { Picker } = await import("../features/picker/Picker.tsx");
 const { Effort } = await import("../features/picker/Effort.tsx");
@@ -77,10 +77,10 @@ test("live thread and approval sharing a demo id never render the sample command
   );
 });
 
-test("the shell feeds the drawer, tasks and search without demo rows", () => {
+test("the shell feeds the sidebar, tasks and search without demo rows", () => {
   for (const page of [
     <Choose key="choose" />,
-    <Drawer key="drawer" />,
+    <Sidebar key="sidebar" />,
     <Tasks key="tasks" />,
     <Search key="search" />,
   ]) {

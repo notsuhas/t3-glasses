@@ -1,5 +1,9 @@
 {
   "hostConnected": "{{host}} · Connected",
   "tasks": "Tasks",
-  "closeDrawer": "Close drawer"
+  "close": "Close sidebar",
+  "noThreads": "Threads you start show up here.",
+  "running": "Running",
+  "attention": "Needs approval",
+  "runningCount": "{{count}} running"
 }
