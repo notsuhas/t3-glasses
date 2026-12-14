@@ -41,31 +41,32 @@ function threadWithinIdleGap(
   return nowMs - activity <= idleGapMinutes * MILLISECONDS_PER_MINUTE ? current : undefined;
 }
 
-function policyThread(
+type TPolicy = NonNullable<IThreadPolicy["policy"]>;
+
+type TPolicyPicker = (
+  state: IThreadTargetState,
+  settings: IThreadPolicy,
+) => IThreadActivity | undefined;
+
+const POLICY_PICKERS: Record<TPolicy, TPolicyPicker> = {
+  "idle-gap": (state, settings) => threadWithinIdleGap(state, settings.idleGapMinutes),
+  "always-new": () => undefined,
+  "one-per-day": ({ daily, localDay }) => (daily?.localDay === localDay ? daily : undefined),
+  pinned: ({ pinned }, { pinnedThreadId }) =>
+    pinned?.threadId === pinnedThreadId ? pinned : undefined,
+  "follow-t3": ({ mostRecent }) => mostRecent,
+};
+
+function candidateThread(
+  intent: TThreadIntent,
   state: IThreadTargetState,
   settings: IThreadPolicy,
 ): IThreadActivity | undefined {
-  const { daily, localDay, pinned, mostRecent } = state;
+  if (intent.kind === "continue-thread") return intent.thread;
 
-  const { policy = "idle-gap", idleGapMinutes, pinnedThreadId } = settings;
+  if (state.current?.activeRunId) return state.current;
 
-  switch (policy) {
-    case "idle-gap":
-      return threadWithinIdleGap(state, idleGapMinutes);
-    case "always-new":
-      return undefined;
-    case "one-per-day":
-      return daily?.localDay === localDay ? daily : undefined;
-    case "pinned":
-      return pinned?.threadId === pinnedThreadId ? pinned : undefined;
-    case "follow-t3":
-      return mostRecent;
-    default: {
-      const exhaustive: never = policy;
-
-      return exhaustive;
-    }
-  }
+  return POLICY_PICKERS[settings.policy ?? "idle-gap"](state, settings);
 }
 
 function existingTarget(
@@ -97,19 +98,14 @@ export function deriveThreadTarget(
   state: IThreadTargetState,
   settings: IThreadPolicy = {},
 ): TThreadTarget {
-  const { current, homeProjectId } = state;
+  const { homeProjectId } = state;
   const { midRunSpeech = "steer" } = settings;
 
   if (intent.kind === "new-thread") {
     return { kind: "new", projectId: intent.projectId ?? homeProjectId };
   }
 
-  const thread =
-    intent.kind === "continue-thread"
-      ? intent.thread
-      : current?.activeRunId
-        ? current
-        : policyThread(state, settings);
+  const thread = candidateThread(intent, state, settings);
 
   return thread
     ? existingTarget(thread, midRunSpeech, homeProjectId)
