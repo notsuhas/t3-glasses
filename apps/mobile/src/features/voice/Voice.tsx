@@ -9,7 +9,7 @@ import { motion } from "../../ui/motion/tokens.ts";
 import { IconButton } from "../../ui/primitives/IconButton.tsx";
 import { colors, layout } from "../../ui/theme/tokens.ts";
 import { GlassesPill } from "../home/GlassesPill.tsx";
-import { Controls } from "./Controls.tsx";
+import { Controls } from "./controls/Controls.tsx";
 import { Halo } from "./Halo.tsx";
 import { LookPreview } from "./look/LookPreview.tsx";
 import type { useVoiceTransition } from "./motion/use-transition.ts";

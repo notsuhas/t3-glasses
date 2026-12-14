@@ -1,10 +1,10 @@
 import { Pressable } from "react-native";
 
-import { useTranslation } from "../../i18n/setup.ts";
-import { Glass } from "../../ui/glass/Glass.tsx";
-import { Icon } from "../../ui/primitives/Icon.tsx";
-import { Text } from "../../ui/primitives/Text.tsx";
-import { colors, layout } from "../../ui/theme/tokens.ts";
+import { useTranslation } from "../../../i18n/setup.ts";
+import { Glass } from "../../../ui/glass/Glass.tsx";
+import { Icon } from "../../../ui/primitives/Icon.tsx";
+import { Text } from "../../../ui/primitives/Text.tsx";
+import { colors, layout } from "../../../ui/theme/tokens.ts";
 
 interface IStop {
   onPress: () => void;
