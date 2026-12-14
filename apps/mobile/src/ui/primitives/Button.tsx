@@ -1,13 +1,10 @@
 import type { SFSymbol } from "expo-symbols";
-import { Pressable } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { StyleSheet } from "react-native";
 
-import { motion } from "../motion/tokens.ts";
-import { colors, layout } from "../theme/tokens.ts";
+import { Press } from "../motion/Press.tsx";
+import { colors, layout, radius, space } from "../theme/tokens.ts";
 import { Icon } from "./Icon.tsx";
 import { Text } from "./Text.tsx";
-
-const Surface = Animated.createAnimatedComponent(Pressable);
 
 interface IButton {
   label: string;
@@ -17,53 +14,48 @@ interface IButton {
   disabled?: boolean;
 }
 
-const background = {
-  primary: colors.active,
-  soft: colors.fog,
-  danger: colors.rose,
-  link: colors.clear,
-};
+const styles = StyleSheet.create({
+  base: {
+    ...layout.row,
+    ...layout.center,
+    gap: space.sm,
+    minHeight: 54,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.sm,
+    borderRadius: radius.pill,
+  },
+  primary: { backgroundColor: colors.active },
+  soft: { backgroundColor: colors.fog },
+  danger: { backgroundColor: colors.rose },
+  link: { minHeight: 44, paddingHorizontal: 0 },
+  label: { flexShrink: 1 },
+  disabled: { opacity: 0.5 },
+});
 
 const foreground = { primary: colors.ink, soft: colors.ink, danger: colors.red, link: colors.blue };
 
 export function Button(props: IButton) {
   const { label, icon, tone = "primary", onPress, disabled } = props;
-  const link = tone === "link";
   const color = foreground[tone];
 
-  const opacity = useSharedValue(1);
-
-  const feedback = useAnimatedStyle(() => ({ opacity: disabled ? 0.55 : opacity.get() }));
-
-  function press(value: number) {
-    opacity.set(withTiming(value, { duration: motion.PRESS, easing: motion.EASE_OUT }));
-  }
-
   return (
-    <Surface
-      onPressIn={() => press(0.55)}
-      onPressOut={() => press(1)}
-      accessibilityRole="button"
+    <Press
       disabled={disabled}
+      accessibilityLabel={label}
       onPress={onPress}
-      hitSlop={4}
-      style={[
-        layout.row,
-        layout.center,
-        {
-          minHeight: link ? 26 : 54,
-          paddingHorizontal: link ? 0 : 12,
-          backgroundColor: background[tone],
-          borderRadius: 32,
-        },
-        feedback,
-      ]}
+      style={[styles.base, styles[tone], disabled && styles.disabled]}
     >
       {icon && <Icon name={icon} size={19} color={color} />}
 
-      <Text bold center kind={link ? "body" : "reply"} color={color}>
+      <Text
+        bold
+        center
+        kind={tone === "link" ? "body" : "reply"}
+        color={color}
+        style={styles.label}
+      >
         {label}
       </Text>
-    </Surface>
+    </Press>
   );
 }

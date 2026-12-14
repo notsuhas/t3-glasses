@@ -1,33 +1,46 @@
-import { View } from "react-native";
+import { useEffect } from "react";
+import { StyleSheet, View } from "react-native";
+import { useSharedValue, withTiming } from "react-native-reanimated";
 
 import { useTranslation } from "../../i18n/setup.ts";
-import { colors, layout } from "../theme/tokens.ts";
+import { motion } from "../motion/tokens.ts";
+import { useReduced } from "../motion/use-reduced.ts";
+import { Dot, dot } from "./dots/Dot.tsx";
 
 interface IDots {
   count: number;
   active: number;
 }
 
-export function Dots(props: IDots) {
-  const { t } = useTranslation();
+const styles = StyleSheet.create({
+  track: { alignSelf: "center", height: dot.size },
+});
 
+const change = { duration: motion.SMALL, easing: motion.EASE_OUT };
+
+export function Dots(props: IDots) {
   const { count, active } = props;
+  const { t } = useTranslation();
+  const reduced = useReduced();
+  const page = useSharedValue(active);
+
+  useEffect(() => {
+    page.set(reduced ? active : withTiming(active, change));
+  }, [active, page, reduced]);
+
+  if (count < 1) return null;
+
+  const width = (count - 1) * dot.stride + dot.active;
 
   return (
     <View
-      style={[layout.row, layout.center, { gap: 6 }]}
-      accessibilityLabel={t("common.pageProgress", { page: active + 1, count })}
+      style={[styles.track, { width }]}
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityValue={{ text: t("common.pageProgress", { page: active + 1, count }) }}
     >
       {Array.from({ length: count }, (_, index) => (
-        <View
-          key={index}
-          style={{
-            width: 7,
-            height: 7,
-            borderRadius: 4,
-            backgroundColor: index === active ? colors.ink : colors.sub,
-          }}
-        />
+        <Dot key={index} index={index} page={page} />
       ))}
     </View>
   );

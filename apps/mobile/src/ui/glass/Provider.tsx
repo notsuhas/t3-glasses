@@ -1,8 +1,7 @@
-import { isLiquidGlassAvailable } from "expo-glass-effect";
 import { useEffect, useState, type ReactNode } from "react";
-import { AccessibilityInfo, Platform } from "react-native";
+import { AccessibilityInfo } from "react-native";
 
-import { GlassContext } from "./context.ts";
+import { GlassContext, supportsGlass } from "./context.ts";
 
 const transparencyEvent = "reduceTransparencyChanged";
 
@@ -15,7 +14,7 @@ export function GlassProvider(props: IGlassProvider) {
   const [reduced, setReduced] = useState(true);
 
   useEffect(() => {
-    if (Platform.OS !== "ios" || !isLiquidGlassAvailable()) return;
+    if (!supportsGlass) return;
 
     let pending = true;
 
@@ -29,7 +28,9 @@ export function GlassProvider(props: IGlassProvider) {
       .then((value) => {
         if (pending) setReduced(value);
       })
-      .catch(() => setReduced(true));
+      .catch(() => {
+        if (pending) setReduced(true);
+      });
 
     return () => {
       pending = false;

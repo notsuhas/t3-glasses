@@ -1,30 +1,56 @@
 import { GlassView } from "expo-glass-effect";
 import { useContext } from "react";
-import { View, type ViewStyle, type StyleProp, type ViewProps } from "react-native";
+import { StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from "react-native";
 
-import { colors } from "../theme/tokens.ts";
-import { GlassContext } from "./context.ts";
+import { colors, radius } from "../theme/tokens.ts";
+import { GlassContext, InteractiveGlassContext, supportsGlass } from "./context.ts";
+import { SolidButton } from "./SolidButton.tsx";
 
 interface IGlass extends ViewProps {
   tint?: string | undefined;
   interactive?: boolean;
 }
 
-export function Glass(props: IGlass) {
-  const { style, tint, interactive = false, ...rest } = props;
-  const enabled = useContext(GlassContext);
-  const shape: StyleProp<ViewStyle> = [{ borderRadius: 32, overflow: "hidden" }, style];
+const styles = StyleSheet.create({
+  shape: { borderRadius: radius.glass, borderCurve: "continuous", overflow: "hidden" },
+  solid: { backgroundColor: colors.panel, boxShadow: colors.shadow },
+});
 
-  if (!enabled)
-    return <View {...rest} style={[shape, { backgroundColor: tint ?? colors.panel }]} />;
+export function Glass(props: IGlass) {
+  const { style, tint, interactive = false, children, ...rest } = props;
+  const enabled = useContext(GlassContext);
+  const shape: StyleProp<ViewStyle> = [styles.shape, style];
+
+  const surface: StyleProp<ViewStyle> = enabled
+    ? shape
+    : [shape, styles.solid, tint ? { backgroundColor: tint } : null];
+
+  const content = <InteractiveGlassContext value={interactive}>{children}</InteractiveGlassContext>;
+
+  if (interactive && !enabled)
+    return (
+      <SolidButton {...rest} style={surface}>
+        {content}
+      </SolidButton>
+    );
+
+  if (!supportsGlass)
+    return (
+      <View {...rest} style={surface}>
+        {content}
+      </View>
+    );
 
   return (
     <GlassView
       {...rest}
-      style={shape}
+      style={surface}
       colorScheme="dark"
+      glassEffectStyle={enabled ? "regular" : "none"}
       isInteractive={interactive}
       {...(tint ? { tintColor: tint } : {})}
-    />
+    >
+      {content}
+    </GlassView>
   );
 }

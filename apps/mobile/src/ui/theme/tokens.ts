@@ -20,23 +20,33 @@ export const colors = {
   shadow: "0 6px 30px rgba(0,0,0,0.4)",
 };
 
+export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24 };
+
+export const radius = { control: 12, group: 20, card: 24, glass: 32, pill: 999 };
+
 export const layout = StyleSheet.create({
   grow: { flex: 1, minWidth: 0 },
-  row: { flexDirection: "row", alignItems: "center", gap: 11 },
+  row: { flexDirection: "row", alignItems: "center", gap: space.md },
   center: { alignItems: "center", justifyContent: "center" },
-  stack: { gap: 12 },
-  wrap: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
+  stack: { gap: space.md },
+  wrap: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   panel: {
     backgroundColor: colors.panel,
     boxShadow: colors.shadow,
-    borderRadius: 24,
-    padding: 17,
-    gap: 12,
+    borderCurve: "continuous",
+    borderRadius: radius.card,
+    padding: space.lg,
+    gap: space.md,
   },
-  field: { backgroundColor: colors.fog, borderRadius: 24, paddingHorizontal: 16, minHeight: 48 },
+  field: {
+    backgroundColor: colors.fog,
+    borderRadius: radius.card,
+    paddingHorizontal: space.lg,
+    minHeight: 48,
+  },
   divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-  input: { fontSize: 16, color: colors.ink, paddingVertical: 8 },
-  pad: { paddingHorizontal: 22 },
+  input: { fontSize: 17, color: colors.ink, paddingVertical: space.sm },
+  pad: { paddingHorizontal: space.xl },
   page: { flex: 1, backgroundColor: colors.paper },
   circle: {
     width: 48,

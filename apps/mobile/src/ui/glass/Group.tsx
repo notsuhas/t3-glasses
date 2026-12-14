@@ -1,15 +1,16 @@
 import { GlassContainer } from "expo-glass-effect";
-import { useContext } from "react";
 import { View, type ViewProps } from "react-native";
 
-import { GlassContext } from "./context.ts";
+import { supportsGlass } from "./context.ts";
 
-interface IGroup extends ViewProps {}
+interface IGroup extends ViewProps {
+  spacing?: number;
+}
 
 export function Group(props: IGroup) {
-  const { children, ...rest } = props;
-  const enabled = useContext(GlassContext);
-  const Container = enabled ? GlassContainer : View;
+  const { spacing = 8, ...rest } = props;
 
-  return <Container {...rest}>{children}</Container>;
+  if (!supportsGlass) return <View {...rest} />;
+
+  return <GlassContainer {...rest} spacing={spacing} />;
 }

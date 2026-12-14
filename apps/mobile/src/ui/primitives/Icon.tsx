@@ -1,4 +1,5 @@
 import { SymbolView, type SFSymbol } from "expo-symbols";
+import { memo, useMemo } from "react";
 
 import { symbols } from "../theme/symbols.ts";
 import { colors } from "../theme/tokens.ts";
@@ -9,15 +10,18 @@ interface IIcon {
   color?: string | undefined;
 }
 
-export function Icon(props: IIcon) {
+export const Icon = memo(function Icon(props: IIcon) {
   const { name, size = 22, color = colors.ink } = props;
+
+  const symbol = useMemo(() => ({ ios: name, android: symbols[name] ?? "circle" }), [name]);
 
   return (
     <SymbolView
-      name={{ ios: name, android: symbols[name] ?? "circle" }}
+      name={symbol}
+      accessible={false}
+      pointerEvents="none"
       size={size}
       tintColor={color}
-      style={{ width: size + 2, height: size + 2 }}
     />
   );
-}
+});

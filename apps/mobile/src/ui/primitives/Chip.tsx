@@ -1,7 +1,8 @@
 import type { SFSymbol } from "expo-symbols";
-import { Pressable } from "react-native";
+import { StyleSheet, View } from "react-native";
 
-import { colors, layout } from "../theme/tokens.ts";
+import { Press } from "../motion/Press.tsx";
+import { colors, layout, radius, space } from "../theme/tokens.ts";
 import { Icon } from "./Icon.tsx";
 import { Text } from "./Text.tsx";
 
@@ -12,36 +13,49 @@ interface IChip {
   onPress?: (() => void) | undefined;
 }
 
-const fills = { tint: colors.ice, danger: colors.rose, muted: colors.fog, normal: colors.fog };
+const styles = StyleSheet.create({
+  chip: {
+    ...layout.row,
+    gap: 6,
+    maxWidth: "100%",
+    alignSelf: "center",
+    borderRadius: radius.pill,
+    paddingHorizontal: space.md,
+    paddingVertical: 7,
+  },
+  label: { flexShrink: 1, fontWeight: "500" },
+  tint: { backgroundColor: colors.ice },
+  danger: { backgroundColor: colors.rose },
+  muted: { backgroundColor: colors.fog, paddingHorizontal: space.sm, paddingVertical: space.xs },
+  normal: { backgroundColor: colors.fog },
+  touch: { minHeight: 34 },
+});
+
 const inks = { tint: colors.blue, danger: colors.red, muted: colors.sub, normal: colors.ink };
 
 export function Chip(props: IChip) {
   const { label, icon, tone = "normal", onPress } = props;
-  const small = tone === "muted";
 
-  return (
-    <Pressable
-      accessibilityRole={onPress ? "button" : "text"}
-      disabled={!onPress}
-      onPress={onPress}
-      hitSlop={4}
-      style={[
-        layout.row,
-        {
-          gap: 6,
-          alignSelf: "center",
-          backgroundColor: fills[tone],
-          borderRadius: 22,
-          paddingHorizontal: small ? 9 : 13,
-          paddingVertical: small ? 4 : 7,
-        },
-      ]}
-    >
+  const content = (
+    <>
       {icon && <Icon name={icon} size={15} color={inks[tone]} />}
 
-      <Text kind={small ? "fine" : "caption"} color={inks[tone]}>
+      <Text kind={tone === "muted" ? "fine" : "caption"} color={inks[tone]} style={styles.label}>
         {label}
       </Text>
-    </Pressable>
+    </>
+  );
+
+  if (!onPress) return <View style={[styles.chip, styles[tone]]}>{content}</View>;
+
+  return (
+    <Press
+      accessibilityLabel={label}
+      onPress={onPress}
+      hitSlop={5}
+      style={[styles.chip, styles[tone], styles.touch]}
+    >
+      {content}
+    </Press>
   );
 }

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
 import {
   Pressable,
   StyleSheet,
@@ -9,6 +9,7 @@ import {
 import { GestureDetector } from "react-native-gesture-handler";
 import Animated from "react-native-reanimated";
 
+import { InteractiveGlassContext } from "../glass/context.ts";
 import { colors } from "../theme/tokens.ts";
 import { usePress } from "./use-press.ts";
 
@@ -28,7 +29,15 @@ interface IPress extends Omit<PressableProps, "style" | "children"> {
 export function Press(props: IPress) {
   const { children, style, feedback = "scale", highlightStyle, disabled, ...rest } = props;
   const row = feedback === "row";
-  const press = usePress(row, !!disabled);
+  const glass = useContext(InteractiveGlassContext);
+  const press = usePress(row, !!disabled || glass);
+
+  if (glass)
+    return (
+      <Pressable accessibilityRole="button" {...rest} disabled={disabled} style={style}>
+        {children}
+      </Pressable>
+    );
 
   return (
     <GestureDetector gesture={press.gesture}>
@@ -36,7 +45,7 @@ export function Press(props: IPress) {
         accessibilityRole="button"
         {...rest}
         disabled={disabled}
-        style={row ? style : [style, press.feedback]}
+        style={row || disabled ? style : [style, press.feedback]}
       >
         {row && (
           <Animated.View
