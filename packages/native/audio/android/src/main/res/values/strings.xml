@@ -1,0 +1,7 @@
+<resources>
+  <string name="native_audio_capture_channel">Listening</string>
+
+  <string name="native_audio_capture_title">Listening</string>
+
+  <string name="native_audio_capture_text">The microphone is on.</string>
+</resources>

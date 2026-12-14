@@ -1,0 +1,17 @@
+{
+  "name": "@repo/native-glasses",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./app.plugin.ts": "./app.plugin.ts",
+    "./package.json": "./package.json"
+  },
+  "devDependencies": {
+    "expo": "58.0.26"
+  },
+  "peerDependencies": {
+    "expo": "*"
+  }
+}

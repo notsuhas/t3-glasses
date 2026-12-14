@@ -1,0 +1,31 @@
+apply plugin: 'com.android.library'
+
+group = 'expo.modules.nativeglasses'
+version = '0.0.0'
+
+def expoModulesCorePlugin = new File(project(":expo-modules-core").projectDir.absolutePath, "ExpoModulesCorePlugin.gradle")
+apply from: expoModulesCorePlugin
+applyKotlinExpoModulesCorePlugin()
+useCoreDependencies()
+useDefaultAndroidSdkVersions()
+
+def datVersion = "1.1.1"
+
+android {
+  namespace "expo.modules.nativeglasses"
+
+  // DAT 1.1 needs Android 10; the config plugin raises the app to match.
+  defaultConfig {
+    minSdkVersion 29
+  }
+}
+
+dependencies {
+  implementation "com.meta.wearable:mwdat-core:$datVersion"
+  implementation "com.meta.wearable:mwdat-camera:$datVersion"
+  implementation "com.meta.wearable:mwdat-inputs:$datVersion"
+  implementation "com.meta.wearable:mwdat-speech:$datVersion"
+  implementation "androidx.activity:activity:1.10.1"
+
+  debugImplementation "com.meta.wearable:mwdat-mockdevice:$datVersion"
+}

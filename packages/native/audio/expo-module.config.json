@@ -1,0 +1,10 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "podspecPath": "ios/NativeAudio.podspec",
+    "modules": ["AudioModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.nativeaudio.AudioModule"]
+  }
+}
