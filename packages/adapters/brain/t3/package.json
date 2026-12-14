@@ -1,0 +1,13 @@
+{
+  "name": "@repo/adapter-brain-t3",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@repo/core": "workspace:*",
+    "@repo/t3-client": "workspace:*"
+  }
+}
