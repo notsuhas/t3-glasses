@@ -49,6 +49,10 @@ export function importSettings(input: string) {
   if (!parsed) return "invalid";
   if (parsed instanceof AppError) return "unknown";
 
+  return applySettings(parsed);
+}
+
+function applySettings(parsed: TSettings) {
   const { settings, update } = useSettings.getState();
 
   const imported = update({

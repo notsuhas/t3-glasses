@@ -23,7 +23,14 @@ export function Add() {
   const manual = method === "url";
   const credential = manual ? code : link;
   const pending = state === "pairing";
-  const error = state === "invalid" || state === "failed";
+
+  const errorMessage = {
+    invalid: t(manual ? "connection.invalidManualPairing" : "connection.invalidPairingLink"),
+    failed: t("connection.pairFailed"),
+    idle: undefined,
+    pairing: undefined,
+    paired: undefined,
+  }[state];
 
   function pick(next: TPairMethod) {
     if (pending) return;
@@ -69,20 +76,9 @@ export function Add() {
 
       {pending && <PairStatus tone="progress" message={t("connection.pairingInProgress")} />}
 
-      {error && (
-        <PairStatus
-          tone="error"
-          message={t(
-            state === "failed"
-              ? "connection.pairFailed"
-              : manual
-                ? "connection.invalidManualPairing"
-                : "connection.invalidPairingLink",
-          )}
-        />
-      )}
+      {errorMessage && <PairStatus tone="error" message={errorMessage} />}
 
-      {method === "qr" && error && (
+      {method === "qr" && errorMessage && (
         <Button label={t("connection.scanAgain")} tone="soft" onPress={reset} />
       )}
     </Page>

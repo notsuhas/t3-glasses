@@ -20,7 +20,7 @@ export function useVoicePreview(rate: number, language: string) {
 
   useFocusEffect(useCallback(() => cancel, [cancel]));
 
-  async function play(voice?: string) {
+  async function play(voice?: string | null) {
     generation.current += 1;
 
     const current = generation.current;

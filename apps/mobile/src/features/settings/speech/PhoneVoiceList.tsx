@@ -17,6 +17,12 @@ export function PhoneVoiceList(props: IPhoneVoiceList) {
   const languageCode = language.split("-")[0];
   const voices = data.filter((voice) => voice.language.split("-")[0] === languageCode);
 
+  const empty = {
+    pending: <Row label={t("speech.loadingPhoneVoices")} />,
+    error: <Row label={t("speech.voiceListFailed")} onPress={() => void refetch()} />,
+    success: <Row label={t("speech.noPhoneVoices")} />,
+  };
+
   return (
     <Section title={optionLabel(language)} note={t("speech.tapAVoiceToHearASample")}>
       <Row
@@ -25,23 +31,17 @@ export function PhoneVoiceList(props: IPhoneVoiceList) {
         onPress={() => onSelect(null)}
       />
 
-      {status === "pending" && <Row label={t("speech.loadingPhoneVoices")} />}
-
-      {status === "error" && (
-        <Row label={t("speech.voiceListFailed")} onPress={() => void refetch()} />
-      )}
-
-      {status === "success" && !voices.length && <Row label={t("speech.noPhoneVoices")} />}
-
-      {voices.map((voice) => (
-        <Row
-          key={voice.identifier}
-          label={voice.name}
-          detail={optionLabel(voice.language)}
-          selected={selected === voice.identifier}
-          onPress={() => onSelect(voice.identifier)}
-        />
-      ))}
+      {voices.length
+        ? voices.map((voice) => (
+            <Row
+              key={voice.identifier}
+              label={voice.name}
+              detail={optionLabel(voice.language)}
+              selected={selected === voice.identifier}
+              onPress={() => onSelect(voice.identifier)}
+            />
+          ))
+        : empty[status]}
     </Section>
   );
 }

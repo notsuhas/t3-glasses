@@ -24,7 +24,11 @@ export function Voices() {
   const { host } = useServer();
   const { data = [] } = usePhoneVoices();
   const { play, cancel, playing, failed } = useVoicePreview(speed.value, language);
-  const selected = findPhoneVoice(data, voiceId.value);
+  const selected = findPhoneVoice(data, voiceId.value)?.identifier;
+
+  const preview = playing
+    ? { label: t("speech.stopSample"), onPress: cancel }
+    : { label: t("speech.playPhoneSample"), onPress: () => void play(selected) };
 
   return (
     <Page title={t("speech.voiceSpeed")}>
@@ -55,9 +59,9 @@ export function Voices() {
         />
 
         <Row
-          label={t(playing ? "speech.stopSample" : "speech.playPhoneSample")}
+          label={preview.label}
           icon={playing ? "stop.fill" : "waveform"}
-          onPress={playing ? cancel : () => void play(selected?.identifier)}
+          onPress={preview.onPress}
         />
       </Section>
 
@@ -70,11 +74,11 @@ export function Voices() {
       {tts.value === "phone" && (
         <PhoneVoiceList
           language={language}
-          selected={selected?.identifier}
+          selected={selected}
           hasSelection={!!voiceId.value}
           onSelect={(id) => {
             voiceId.onChange(id);
-            void play(id ?? undefined);
+            void play(id);
           }}
         />
       )}

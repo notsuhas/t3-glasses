@@ -18,6 +18,12 @@ import { Section } from "../layout/Section.tsx";
 import { clearEventLog } from "./event-log.ts";
 import { exportableSettings, importSettings } from "./portable-settings.ts";
 
+const importErrors = {
+  invalid: "system.pasteValidSettingsJSON",
+  unknown: "system.thisFileContainsUnknownSettings",
+  failed: "system.settingsImportFailed",
+} as const;
+
 function reset() {
   Alert.alert(
     t("system.resetProfilesAndPreferences"),
@@ -132,13 +138,7 @@ export function Developer() {
 
           {error && (
             <Text accessibilityRole="alert" kind="caption" color={colors.red}>
-              {t(
-                error === "invalid"
-                  ? "system.pasteValidSettingsJSON"
-                  : error === "unknown"
-                    ? "system.thisFileContainsUnknownSettings"
-                    : "system.settingsImportFailed",
-              )}
+              {t(importErrors[error])}
             </Text>
           )}
 
