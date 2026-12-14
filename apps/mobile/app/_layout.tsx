@@ -57,7 +57,12 @@ export default function RootLayout() {
 
                 <Stack.Screen
                   name="(main)/voice"
-                  options={{ presentation: "fullScreenModal", animation: "fade" }}
+                  options={{
+                    presentation: "transparentModal",
+                    animation: "none",
+                    gestureEnabled: false,
+                    contentStyle: { backgroundColor: colors.clear },
+                  }}
                 />
               </Stack>
             </Shell>
