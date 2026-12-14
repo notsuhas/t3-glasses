@@ -16,13 +16,24 @@ export const client = new QueryClient();
 export function useThreads() {
   const demo = useSettings((state) => state.demo);
   const { shell } = useT3();
-  const sample = useQuery({ queryKey: key, queryFn: skipToken, initialData: threads }, client).data;
+
+  const sample = useQuery(
+    {
+      queryKey: key,
+      queryFn: skipToken,
+      initialData: threads,
+      subscribed: demo,
+    },
+    client,
+  ).data;
 
   return useMemo(() => (demo ? (sample ?? threads) : threadRows(shell)), [demo, shell, sample]);
 }
 
 export function useThread(id?: string) {
-  return useThreads().find((item) => item.id === id);
+  const items = useThreads();
+
+  return useMemo(() => items.find((item) => item.id === id), [items, id]);
 }
 
 export function useMessages(id: string) {

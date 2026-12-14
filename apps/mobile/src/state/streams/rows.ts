@@ -1,7 +1,7 @@
 import type { TThreadRow } from "@repo/t3-client";
 
 import type { IThread } from "../../features/thread/model.ts";
-import { stamp, timestamp } from "../../platform/clock.ts";
+import { day, now, stamp, timestamp } from "../../platform/clock.ts";
 import type { IShell } from "./shell.ts";
 
 const statuses = {
@@ -48,10 +48,49 @@ function view(row: TThreadRow, project: string): IThread {
   };
 }
 
-export function threadRows(shell: IShell) {
-  const names = new Map(shell.projects.map((project) => [project.id, project.title]));
+interface IList {
+  ordered: TThreadRow[];
+  projects: IShell["projects"];
+  date: string;
+  items: IThread[];
+}
 
-  return [...shell.threads]
-    .sort((a, b) => timestamp(b.updatedAt) - timestamp(a.updatedAt))
-    .map((row) => view(row, names.get(row.projectId) ?? row.projectId));
+// Shell updates preserve unchanged row objects. Keep their projections across screens.
+const views = new WeakMap<TThreadRow, { date: string; item: IThread }>();
+const lists = new WeakMap<IShell["threads"], IList>();
+
+function projectRow(row: TThreadRow, project: string, date: string) {
+  const cached = views.get(row);
+
+  if (cached?.date === date && cached.item.project === project) return cached.item;
+
+  const item = view(row, project);
+
+  views.set(row, { date, item });
+
+  return item;
+}
+
+export function threadRows(shell: IShell) {
+  const { projects, threads } = shell;
+  const cached = lists.get(threads);
+  const date = day(now());
+
+  if (cached?.projects === projects && cached.date === date) return cached.items;
+
+  const names = new Map(projects.map((project) => [project.id, project.title]));
+
+  const ordered =
+    cached?.ordered ?? [...threads].sort((a, b) => timestamp(b.updatedAt) - timestamp(a.updatedAt));
+
+  const rows = ordered.map((row) =>
+    projectRow(row, names.get(row.projectId) ?? row.projectId, date),
+  );
+
+  const items =
+    cached && rows.every((row, index) => row === cached.items[index]) ? cached.items : rows;
+
+  lists.set(threads, { ordered, projects, date, items });
+
+  return items;
 }
