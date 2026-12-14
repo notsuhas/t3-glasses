@@ -47,7 +47,7 @@ export function ServerList() {
   return (
     <Section
       title={t("connection.t3Servers")}
-      note={ids.length === 0 ? t("connection.noSavedServers") : undefined}
+      note={ids.length === 0 && !demo ? t("connection.noSavedServers") : undefined}
     >
       {ids.map((id, index) => {
         const name = names[index] ?? t("options.unknown");
