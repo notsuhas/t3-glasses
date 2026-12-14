@@ -1,7 +1,7 @@
 export { exchangePairingCredential, parsePairingUrl, type IPairedSession } from "./auth/pairing.ts";
 export { createT3Client, type IT3Client, type IT3ClientOptions } from "./client.ts";
 
-export type { TConnectionState } from "./connection/connection.ts";
+export type { TConnectionState } from "./connection/state.ts";
 
 export type {
   IHttpRequest,
@@ -12,7 +12,7 @@ export type {
   IT3Timers,
   TFetch,
   TSocketFactory,
-} from "./connection/socket.ts";
+} from "./transport/socket.ts";
 
 export type { IChatAttachment } from "./methods/attachments.ts";
 export type { TApprovalDecision, TDispatchMode, TModelSwitch } from "./methods/commands.ts";

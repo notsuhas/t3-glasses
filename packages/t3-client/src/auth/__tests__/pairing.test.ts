@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import type { IHttpRequest, TFetch } from "../../connection/socket.ts";
+import type { IHttpRequest, TFetch } from "../../transport/socket.ts";
 import { exchangePairingCredential, parsePairingUrl } from "../pairing.ts";
 
 test.each([

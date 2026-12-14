@@ -1,6 +1,6 @@
-import type { TFetch } from "../connection/socket.ts";
 import type { TRpcTag } from "../protocol/constants.ts";
 import type { TRpcOutcome } from "../protocol/exit.ts";
+import type { TFetch } from "../transport/socket.ts";
 
 export interface IRpcContext {
   call: (tag: TRpcTag, payload: unknown) => Promise<TRpcOutcome>;

@@ -2,10 +2,10 @@ import { z } from "zod";
 
 import { AppError } from "@repo/core/errors";
 
-import { errorForStatus, isOk, sendHttp } from "../connection/http.ts";
-import type { TFetch } from "../connection/socket.ts";
-import { httpUrl, originOf } from "../connection/urls.ts";
 import { PROTOCOL } from "../protocol/constants.ts";
+import { errorForStatus, isOk, sendHttp } from "../transport/http.ts";
+import type { TFetch } from "../transport/socket.ts";
+import { httpUrl, originOf } from "../transport/urls.ts";
 
 const APP_LINK = /^t3code(?:-[a-z]+)?:\/\/pair\?/iu;
 

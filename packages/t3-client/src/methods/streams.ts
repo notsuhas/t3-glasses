@@ -1,7 +1,8 @@
 import type { AppError } from "@repo/core/errors";
 
 import type { TRpcTag } from "../protocol/constants.ts";
-import type { IRpcSession, TStreamEnd } from "../protocol/session.ts";
+import type { TStreamEnd } from "../protocol/pending-calls.ts";
+import type { IRpcSession } from "../protocol/session.ts";
 import { failureError } from "../schemas/failure.ts";
 
 export interface IStreamListener<T> {

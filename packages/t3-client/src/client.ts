@@ -1,10 +1,7 @@
 import { AppError } from "@repo/core/errors";
 
-import {
-  createConnection,
-  type IConnectionOptions,
-  type TConnectionState,
-} from "./connection/connection.ts";
+import { createConnection } from "./connection/connection.ts";
+import type { IConnectionOptions, TConnectionState } from "./connection/state.ts";
 import {
   type IChatAttachment,
   type IUploadAttachment,
@@ -26,13 +23,15 @@ import { getConfig, type ISearchThreads, searchThreads } from "./methods/reads.t
 import {
   createStreamRegistry,
   type IStreamListener,
+  type IStreamRegistry,
+  type IStreamSpec,
   type ISubscription,
 } from "./methods/streams.ts";
-import { RPC } from "./protocol/constants.ts";
+import { shellStream, threadStream } from "./methods/subscriptions.ts";
 import type { TServerConfig } from "./schemas/config.ts";
 import type { TSearchMatch } from "./schemas/results.ts";
-import { parseShellItem, shellSequence, type TShellItem } from "./schemas/shell.ts";
-import { parseThreadItem, threadSequence, type TThreadItem } from "./schemas/thread.ts";
+import type { TShellItem } from "./schemas/shell.ts";
+import type { TThreadItem } from "./schemas/thread.ts";
 import type { TModelSelection } from "./schemas/tolerant.ts";
 
 export interface IT3ClientOptions extends IConnectionOptions {
@@ -72,14 +71,7 @@ export function createT3Client(options: IT3ClientOptions): IT3Client {
 
   const connection = createConnection(options, {
     onSession: (session) => streams.attach(session),
-    onState: (state) => {
-      if (state.kind === "failed") streams.fail(state.error);
-
-      if (state.kind === "closed")
-        streams.fail(new AppError("t3_unreachable", "T3 client stopped"));
-
-      options.onState?.(state);
-    },
+    onState: (state) => routeState(state, streams, options.onState),
   });
 
   const context: IRpcContext = {
@@ -90,46 +82,18 @@ export function createT3Client(options: IT3ClientOptions): IT3Client {
   };
 
   // Opening a stream starts the connection; failures reach listeners through streams.fail.
-  const connect = () => {
+  const subscribe = <T>(spec: IStreamSpec<T>, listener: IStreamListener<T>) => {
+    const subscription = streams.open(spec, listener);
+
     connection.ready().catch(() => {});
+
+    return subscription;
   };
 
   return {
     getConfig: () => getConfig(context),
-    subscribeShell: (listener) => {
-      const subscription = streams.open(
-        {
-          tag: RPC.subscribeShell,
-          payload: (afterSequence) => (afterSequence === undefined ? {} : { afterSequence }),
-          parse: parseShellItem,
-          sequence: shellSequence,
-        },
-        listener,
-      );
-
-      connect();
-
-      return subscription;
-    },
-    subscribeThread: (threadId, listener) => {
-      const subscription = streams.open(
-        {
-          tag: RPC.subscribeThread,
-          payload: (afterSequence) => ({
-            threadId,
-            acceptTextDeltas: true,
-            ...(afterSequence === undefined ? {} : { afterSequence }),
-          }),
-          parse: parseThreadItem,
-          sequence: threadSequence,
-        },
-        listener,
-      );
-
-      connect();
-
-      return subscription;
-    },
+    subscribeShell: (listener) => subscribe(shellStream(), listener),
+    subscribeThread: (threadId, listener) => subscribe(threadStream(threadId), listener),
     launchThread: (input) => launchThread(context, input),
     dispatchMessage: (input) => dispatchMessage(context, input),
     interruptRun: (input) => interruptRun(context, input),
@@ -139,4 +103,16 @@ export function createT3Client(options: IT3ClientOptions): IT3Client {
     uploadAttachment: (input) => uploadAttachment(context, input),
     close: () => connection.stop(),
   };
+}
+
+function routeState(
+  state: TConnectionState,
+  streams: IStreamRegistry,
+  onState: IT3ClientOptions["onState"],
+): void {
+  if (state.kind === "failed") streams.fail(state.error);
+
+  if (state.kind === "closed") streams.fail(new AppError("t3_unreachable", "T3 client stopped"));
+
+  onState?.(state);
 }

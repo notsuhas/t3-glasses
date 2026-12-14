@@ -1,8 +1,8 @@
-import { errorForStatus, isOk, sendHttp } from "../connection/http.ts";
-import { httpUrl } from "../connection/urls.ts";
 import { RPC } from "../protocol/constants.ts";
 import { unwrap } from "../schemas/failure.ts";
 import { uploadUrlResult } from "../schemas/results.ts";
+import { errorForStatus, isOk, sendHttp } from "../transport/http.ts";
+import { httpUrl } from "../transport/urls.ts";
 import type { IRpcContext } from "./context.ts";
 
 export interface IChatAttachment {
