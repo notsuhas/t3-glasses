@@ -1,15 +1,5 @@
-import type { SFSymbol } from "expo-symbols";
-import { useEffect } from "react";
 import { View } from "react-native";
-import Animated, {
-  FadeIn,
-  FadeOut,
-  LinearTransition,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-} from "react-native-reanimated";
+import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useShallow } from "zustand/react/shallow";
 
 import type { TTranslate } from "../../i18n/keys.ts";
@@ -18,12 +8,13 @@ import { useDevice } from "../../state/native/device.ts";
 import { useSettings } from "../../state/preferences.ts";
 import { Shades } from "../../ui/art/Shades.tsx";
 import { motion } from "../../ui/motion/tokens.ts";
-import { useReduced } from "../../ui/motion/use-reduced.ts";
-import { Button } from "../../ui/primitives/Button.tsx";
-import { Icon } from "../../ui/primitives/Icon.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
-import { colors, layout } from "../../ui/theme/tokens.ts";
+import { layout } from "../../ui/theme/tokens.ts";
+import { Battery } from "./Battery.tsx";
 import { deriveStatus } from "./status.ts";
+import { StatusDot } from "./StatusDot.tsx";
+import { usePulse } from "./use-pulse.ts";
+import { Waiting } from "./Waiting.tsx";
 
 interface IDeviceHero {
   pair: () => void;
@@ -39,26 +30,8 @@ const statusKey = {
   unavailable: "glasses.statusUnavailable",
 } satisfies Record<ReturnType<typeof deriveStatus>["status"], Parameters<TTranslate>[0]>;
 
-const waitingCopy = {
-  connecting: "glasses.connectingDetail",
-  pairing: "glasses.pairingDetail",
-  disconnected: "glasses.disconnectedDetail",
-  unpaired: "glasses.pairingIntro",
-  unavailable: "glasses.pairingIntro",
-} satisfies Record<Exclude<keyof typeof statusKey, "connected">, Parameters<TTranslate>[0]>;
-
-function batterySymbol(level: number, charging: boolean): SFSymbol {
-  if (charging) return "battery.100.bolt";
-  if (level <= 20) return "battery.25";
-  if (level <= 50) return "battery.50";
-  if (level <= 80) return "battery.75";
-
-  return "battery.100";
-}
-
 const fadeIn = FadeIn.duration(motion.SMALL);
 const fadeOut = FadeOut.duration(motion.EXIT);
-const settle = LinearTransition.duration(motion.SMALL).easing(motion.EASE_OUT);
 
 export function DeviceHero(props: IDeviceHero) {
   const { pair, settings } = props;
@@ -69,21 +42,12 @@ export function DeviceHero(props: IDeviceHero) {
     useShallow((state) => deriveStatus(state.devices, state.registration, chosen)),
   );
 
-  const reduced = useReduced();
-  const pulse = useSharedValue(1);
   const waiting = status === "connecting" || status === "pairing";
   const online = status === "connected";
-  const disconnected = status === "disconnected";
   const battery = online ? device?.batteryLevel : null;
-  const charging = device?.chargingState === "charging";
   const label = device?.name || t("common.glasses");
-  const dot = useAnimatedStyle(() => ({ opacity: pulse.get() }));
 
-  useEffect(() => {
-    pulse.set(waiting && !reduced ? withRepeat(withTiming(0.35, { duration: 650 }), -1, true) : 1);
-
-    return () => pulse.set(1);
-  }, [pulse, reduced, waiting]);
+  const pulse = usePulse(waiting);
 
   return (
     <View style={{ gap: 16 }}>
@@ -102,32 +66,12 @@ export function DeviceHero(props: IDeviceHero) {
           ]}
           accessibilityLiveRegion="polite"
         >
-          <Animated.View
-            style={[
-              {
-                width: 6,
-                height: 6,
-                borderRadius: 3,
-                backgroundColor: online ? colors.ok : waiting ? colors.blue : colors.sub,
-              },
-              dot,
-            ]}
-          />
+          <StatusDot online={online} waiting={waiting} pulse={pulse} />
 
           <Text kind="caption">{t(statusKey[status])}</Text>
 
-          {online && battery != null && (
-            <View style={[layout.row, { gap: 5 }]}>
-              <Icon
-                name={batterySymbol(battery, charging)}
-                color={battery <= 20 && !charging ? colors.red : colors.sub}
-                size={18}
-              />
-
-              <Text kind="caption">
-                {t(charging ? "glasses.batteryCharging" : "glasses.percent", { level: battery })}
-              </Text>
-            </View>
+          {battery != null && (
+            <Battery level={battery} charging={device?.chargingState === "charging"} />
           )}
         </Animated.View>
       </View>
@@ -136,30 +80,7 @@ export function DeviceHero(props: IDeviceHero) {
         <Shades width={278} />
       </View>
 
-      {status !== "connected" && (
-        <Animated.View
-          {...(reduced ? {} : { layout: settle })}
-          entering={fadeIn}
-          exiting={fadeOut}
-          style={[layout.panel, { gap: 12 }]}
-        >
-          <Text kind="caption" center>
-            {t(waitingCopy[status])}
-          </Text>
-
-          <Button
-            disabled={waiting}
-            label={t(
-              waiting
-                ? statusKey[status]
-                : disconnected
-                  ? "glasses.glassesSettings"
-                  : "glasses.connectGlasses",
-            )}
-            onPress={disconnected ? settings : pair}
-          />
-        </Animated.View>
-      )}
+      {status !== "connected" && <Waiting status={status} pair={pair} settings={settings} />}
     </View>
   );
 }
