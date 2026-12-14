@@ -16,10 +16,15 @@ export function Realtime() {
   const mode = usePreference("realtime", "mode");
   const { t } = useTranslation();
 
+  const on = mode.value !== "off";
   const gemini = mode.value === "gemini-live";
   const provider = gemini ? "geminiLive" : "openAiRealtime";
   const service = gemini ? "gemini" : "openai";
   const voice = useSettings((state) => state.settings.realtime[provider].voice);
+
+  const voices = gemini
+    ? (["puck", "kore", "aoede"] as const)
+    : (["marin", "cedar", "alloy"] as const);
 
   function selectVoice(next: string) {
     const { settings, set } = useSettings.getState();
@@ -39,29 +44,35 @@ export function Realtime() {
         ]}
       />
 
-      <Section title={gemini ? t("speech.geminiSettings") : t("speech.openaiSettings")}>
-        <Secret key={service} service={service} />
+      {on && (
+        <Section title={gemini ? t("speech.geminiSettings") : t("speech.openaiSettings")}>
+          <Secret key={service} service={service} />
 
-        <Select
-          inline
-          value={voice}
-          onChange={selectVoice}
-          title={t("common.voice")}
-          options={gemini ? ["puck", "kore", "aoede"] : ["marin", "cedar", "alloy"]}
-        />
-      </Section>
+          <Select
+            inline
+            value={voice ?? voices[0]}
+            onChange={selectVoice}
+            title={t("common.voice")}
+            options={[...voices]}
+          />
+        </Section>
+      )}
 
-      <View style={layout.panel}>
-        <Text bold>{t("speech.agentsThroughAskT3")}</Text>
+      {on && (
+        <Section flat>
+          <View style={layout.panel}>
+            <Text bold>{t("speech.agentsThroughAskT3")}</Text>
 
-        <Text>{t("speech.theVoiceModelCallsAskT3For")}</Text>
+            <Text>{t("speech.theVoiceModelCallsAskT3For")}</Text>
 
-        <View style={layout.wrap}>
-          <Chip tone="muted" label={t("speech.lowLatency")} />
+            <View style={layout.wrap}>
+              <Chip tone="muted" label={t("speech.lowLatency")} />
 
-          <Chip tone="muted" label={t("speech.cloudAudio")} />
-        </View>
-      </View>
+              <Chip tone="muted" label={t("speech.cloudAudio")} />
+            </View>
+          </View>
+        </Section>
+      )}
     </Page>
   );
 }
