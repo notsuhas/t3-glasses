@@ -1,7 +1,6 @@
-import { useCallback, type ReactNode, type Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import {
   I18nManager,
-  type LayoutChangeEvent,
   type ScrollView,
   StyleSheet,
   View,
@@ -9,19 +8,13 @@ import {
   type ViewStyle,
 } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
-import Animated, {
-  clamp,
-  useAnimatedScrollHandler,
-  useAnimatedStyle,
-  useDerivedValue,
-  useSharedValue,
-} from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useReduced } from "../motion/use-reduced.ts";
 import { Text } from "../primitives/Text.tsx";
 import { colors, layout, space } from "../theme/tokens.ts";
 import { Header, headerHeight, type IHeader } from "./Header.tsx";
+import { useCollapsingTitle } from "./use-collapsing-title.ts";
 
 interface IPage extends IHeader {
   children: ReactNode;
@@ -49,35 +42,8 @@ const styles = StyleSheet.create({
 export function Page(props: IPage) {
   const { children, footer, content, hideHeader, largeTitle, scrollRef, ...header } = props;
   const { top, bottom, left, right } = useSafeAreaInsets();
-  const reduced = useReduced();
   const expanded = !hideHeader && !!header.title && (largeTitle ?? !header.detail);
-  const scroll = useSharedValue(0);
-  const distance = useSharedValue(headerHeight);
-
-  const measure = useCallback(
-    (event: LayoutChangeEvent) => {
-      const { y, height } = event.nativeEvent.layout;
-
-      distance.set(Math.max(1, y + height));
-    },
-    [distance],
-  );
-
-  const onScroll = useAnimatedScrollHandler((event) => {
-    scroll.set(event.contentOffset.y);
-  });
-
-  const progress = useDerivedValue(() => clamp(scroll.get() / distance.get(), 0, 1));
-
-  const large = useAnimatedStyle(() => ({
-    opacity: 1 - clamp(progress.get() * 1.5, 0, 1),
-    transform: [{ scale: reduced ? 1 : 1 - 0.08 * progress.get() }],
-  }));
-
-  const compact = useAnimatedStyle(() => ({
-    opacity: clamp((progress.get() - 0.45) / 0.55, 0, 1),
-    transform: [{ translateY: reduced ? 0 : 6 * (1 - progress.get()) }],
-  }));
+  const { measure, onScroll, large, compact } = useCollapsingTitle();
 
   const inset = Math.max(bottom, space.md);
 
