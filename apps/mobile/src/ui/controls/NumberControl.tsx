@@ -29,7 +29,8 @@ interface INumberControl {
 
 export function NumberControl(props: INumberControl) {
   const { label, value, min, max, unit = "", step = 1, slider, onChange } = props;
-  const modifiers = useLabel(label);
+  const spoken = `${value}${unit}`;
+  const modifiers = useLabel(label, spoken);
 
   const change = useCallback(
     (next: number) => {
@@ -42,9 +43,8 @@ export function NumberControl(props: INumberControl) {
 
   return (
     <View style={styles.control}>
-      <Text bold style={styles.value}>
-        {value}
-        {unit}
+      <Text bold style={styles.value} accessibilityElementsHidden importantForAccessibility="no">
+        {spoken}
       </Text>
 
       {slider || !hasStepper ? (
@@ -68,6 +68,7 @@ export function NumberControl(props: INumberControl) {
               value={value}
               onValueChange={change}
               label={label}
+              spoken={spoken}
             />
           </Suspense>
         </View>

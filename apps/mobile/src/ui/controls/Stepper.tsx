@@ -1,11 +1,11 @@
 import { Host } from "@expo/ui";
 import { Stepper as NativeStepper } from "@expo/ui/swift-ui";
-import { labelsHidden } from "@expo/ui/swift-ui/modifiers";
-
-const modifiers = [labelsHidden()];
+import { accessibilityValue, labelsHidden } from "@expo/ui/swift-ui/modifiers";
+import { useMemo } from "react";
 
 interface IStepper {
   label: string;
+  spoken: string;
   min: number;
   max: number;
   step: number;
@@ -14,7 +14,8 @@ interface IStepper {
 }
 
 export default function Stepper(props: IStepper) {
-  const { label, ...range } = props;
+  const { label, spoken, ...range } = props;
+  const modifiers = useMemo(() => [labelsHidden(), accessibilityValue(spoken)], [spoken]);
 
   return (
     <Host colorScheme="dark" matchContents>
