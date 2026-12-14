@@ -52,9 +52,6 @@ export function Sheet(props: ISheet) {
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      sheetAllowedDetents: "fitToContents",
-      sheetGrabberVisible: true,
-      sheetCornerRadius: 32,
       sheetResizeAnimationEnabled: !reduced,
       contentStyle: { backgroundColor: glass ? colors.clear : colors.paper },
     } satisfies NativeStackNavigationOptions);

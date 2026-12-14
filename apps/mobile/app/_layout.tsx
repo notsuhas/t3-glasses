@@ -12,7 +12,7 @@ import { useGlassesSession } from "../src/state/native/session.ts";
 import { Provider } from "../src/state/t3/Provider.tsx";
 import { GlassProvider } from "../src/ui/glass/Provider.tsx";
 import { useReduced } from "../src/ui/motion/use-reduced.ts";
-import { SHEET_DETENTS } from "../src/ui/navigation/sheets.ts";
+import { SHEET_ROUTES } from "../src/ui/navigation/sheets.ts";
 import { Toast } from "../src/ui/navigation/Toast.tsx";
 import { colors } from "../src/ui/theme/tokens.ts";
 
@@ -42,14 +42,15 @@ export default function RootLayout() {
 
                 <Stack.Screen name="setup" options={{ gestureEnabled: false, animation: "fade" }} />
 
-                {Object.entries(SHEET_DETENTS).map(([route, height]) => (
+                {SHEET_ROUTES.map((route) => (
                   <Stack.Screen
                     key={route}
                     name={"(sheets)/" + route}
                     options={{
                       presentation: "formSheet",
                       sheetGrabberVisible: true,
-                      sheetAllowedDetents: [height, 1],
+                      sheetAllowedDetents: "fitToContents",
+                      sheetCornerRadius: 32,
                     }}
                   />
                 ))}
