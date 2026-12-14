@@ -8,7 +8,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
-import Animated from "react-native-reanimated";
+import Animated, { LayoutAnimationConfig } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Text } from "../primitives/Text.tsx";
@@ -89,7 +89,8 @@ export function Page(props: IPage) {
               </Animated.View>
             )}
 
-            {children}
+            {/* Content present on open stays still; only later reveals animate. */}
+            <LayoutAnimationConfig skipEntering>{children}</LayoutAnimationConfig>
           </View>
         </Animated.ScrollView>
       </View>

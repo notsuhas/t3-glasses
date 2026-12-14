@@ -1,6 +1,8 @@
 import { Children, isValidElement, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
+import Animated, { FadeIn, FadeOut, LinearTransition } from "react-native-reanimated";
 
+import { motion } from "../../../ui/motion/tokens.ts";
 import { Text } from "../../../ui/primitives/Text.tsx";
 import { colors, layout } from "../../../ui/theme/tokens.ts";
 
@@ -12,6 +14,10 @@ interface ISection {
   flat?: boolean;
   iconRows?: boolean;
 }
+
+const appear = FadeIn.duration(motion.ENTER).easing(motion.EASE_OUT);
+const leave = FadeOut.duration(motion.EXIT).easing(motion.EASE_OUT);
+const glide = LinearTransition.duration(motion.SMALL).easing(motion.EASE_OUT);
 
 const styles = StyleSheet.create({
   section: { gap: 7 },
@@ -32,7 +38,7 @@ export function Section(props: ISection) {
   const rows = flat ? [] : Children.toArray(children);
 
   return (
-    <View style={styles.section}>
+    <Animated.View entering={appear} exiting={leave} layout={glide} style={styles.section}>
       {title && (
         <View style={[layout.row, styles.inset]}>
           <Text accessibilityRole="header" kind="caption" style={[layout.grow, styles.label]}>
@@ -65,6 +71,6 @@ export function Section(props: ISection) {
           {note}
         </Text>
       )}
-    </View>
+    </Animated.View>
   );
 }
