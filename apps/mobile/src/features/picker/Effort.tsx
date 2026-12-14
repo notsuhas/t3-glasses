@@ -51,7 +51,8 @@ export function Effort() {
               selected={model === slug}
               disabled={saving}
               tag={optionLabel(tag)}
-              onPress={() => setChoice(slug)}
+              value={slug}
+              onSelect={setChoice}
             />
           ))}
         </View>

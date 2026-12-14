@@ -33,7 +33,7 @@ export const RequestCard = memo(function RequestCard(props: ICard) {
   const { t } = useTranslation();
   const reduced = useReduced();
   const { response, respond } = useRespond(thread);
-  const sending = response === "sending";
+  const sending = typeof response === "object";
 
   useEffect(() => {
     haptics.approvalNeeded();

@@ -24,7 +24,7 @@ export function Approval() {
   const thread = useThread(id);
   const pending = thread?.status === "needsApproval" && thread.request?.id === requestId;
   const { response, respond } = useRespond(pending ? thread : undefined);
-  const sending = response === "sending";
+  const sending = typeof response === "object" ? response.sending : undefined;
   const answered = response === "approved" || response === "denied";
 
   if (!pending && !answered && !sending)
@@ -54,19 +54,25 @@ export function Approval() {
             {response === "failed" && <Outcome response={response} />}
 
             <Button
-              disabled={sending}
-              label={t(sending ? "approvals.sending" : "common.approve")}
+              disabled={!!sending}
+              label={t(sending === "approve" ? "approvals.sending" : "common.approve")}
               onPress={() => void respond("approve")}
             />
             <Button
-              disabled={sending}
-              label={t(thread.request ? "approvals.session" : "common.alwaysForThisThread")}
+              disabled={!!sending}
+              label={t(
+                sending === "alwaysForThisThread"
+                  ? "approvals.sending"
+                  : thread.request
+                    ? "approvals.session"
+                    : "common.alwaysForThisThread",
+              )}
               tone="soft"
               onPress={() => void respond("alwaysForThisThread")}
             />
             <Button
-              disabled={sending}
-              label={t("common.deny")}
+              disabled={!!sending}
+              label={t(sending === "deny" ? "approvals.sending" : "common.deny")}
               tone="danger"
               onPress={() => void respond("deny")}
             />

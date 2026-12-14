@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { useCallback } from "react";
 import { View } from "react-native";
 
 import { useTranslation, optionLabel } from "../../i18n/setup.ts";
@@ -17,6 +18,13 @@ export function Picker() {
 
   const { id, thread, active, change, saving, demo, providers } = usePicker();
   const { host } = useServer();
+
+  const open = useCallback(
+    (provider: string) => {
+      router.replace({ pathname: "/effort", params: { id, provider } });
+    },
+    [id],
+  );
 
   const description = active.effort
     ? t("picker.modelWithEffort", { model: active.model, effort: optionLabel(active.effort) })
@@ -40,9 +48,8 @@ export function Picker() {
                 selected={selected}
                 drillIn
                 disabled={saving || (!!id && !thread)}
-                onPress={() =>
-                  router.replace({ pathname: "/effort", params: { id, provider: item.name } })
-                }
+                value={item.name}
+                onSelect={open}
               />
             );
           })}
@@ -57,7 +64,8 @@ export function Picker() {
             tag={t("picker.fast")}
             disabled={saving || (!!id && !thread)}
             selected={active.provider === direct.provider}
-            onPress={() => {
+            value={direct.provider}
+            onSelect={() => {
               void change(direct);
             }}
           />

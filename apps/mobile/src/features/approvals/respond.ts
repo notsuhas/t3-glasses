@@ -10,7 +10,7 @@ import type { IThread } from "../thread/model.ts";
 
 type TDecision = NonNullable<IThread["decision"]>;
 
-type TResponse = "ready" | "sending" | "approved" | "denied" | "failed";
+type TResponse = "ready" | "approved" | "denied" | "failed" | { sending: TDecision };
 
 const decisions = {
   approve: "accept",
@@ -53,7 +53,7 @@ export function useRespond(thread: IThread | undefined) {
     if (thread.request) {
       if (!api) return failed();
 
-      setResponse("sending");
+      setResponse({ sending: decision });
 
       try {
         await api.respondToRequest({

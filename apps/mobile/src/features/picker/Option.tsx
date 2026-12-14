@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { memo, useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import { Presets } from "react-native-pulsar";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
@@ -9,7 +9,7 @@ import { useReduced } from "../../ui/motion/use-reduced.ts";
 import { Chip } from "../../ui/primitives/Chip.tsx";
 import { Icon } from "../../ui/primitives/Icon.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
-import { colors, layout } from "../../ui/theme/tokens.ts";
+import { colors, layout, radius, space } from "../../ui/theme/tokens.ts";
 
 interface IOption {
   label: string;
@@ -18,18 +18,20 @@ interface IOption {
   selected: boolean;
   drillIn?: boolean;
   disabled?: boolean;
-  onPress: () => void;
+  value: string;
+  onSelect: (value: string) => void;
 }
 
 const styles = StyleSheet.create({
-  row: { minHeight: 60, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 18 },
-  fill: { ...StyleSheet.absoluteFill, borderRadius: 18, backgroundColor: colors.ice },
+  row: { minHeight: 58, paddingVertical: space.md, paddingHorizontal: space.lg },
+  highlight: { borderRadius: radius.control },
+  fill: { ...StyleSheet.absoluteFill, borderRadius: radius.control, backgroundColor: colors.blue },
   detail: { gap: 3 },
   mark: { width: 22 },
 });
 
-export function Option(props: IOption) {
-  const { label, detail, tag, selected, drillIn, disabled, onPress } = props;
+export const Option = memo(function Option(props: IOption) {
+  const { label, detail, tag, selected, drillIn, disabled, value, onSelect } = props;
   const reduced = useReduced();
   const progress = useSharedValue(Number(selected));
 
@@ -37,7 +39,7 @@ export function Option(props: IOption) {
     progress.set(withTiming(Number(selected), { duration: motion.SMALL, easing: motion.EASE_OUT }));
   }, [progress, selected]);
 
-  const fill = useAnimatedStyle(() => ({ opacity: progress.get() }));
+  const fill = useAnimatedStyle(() => ({ opacity: 0.14 * progress.get() }));
 
   const mark = useAnimatedStyle(() => ({
     opacity: progress.get(),
@@ -47,18 +49,22 @@ export function Option(props: IOption) {
   function choose() {
     if (!selected || drillIn) Presets.System.selection();
 
-    onPress();
+    onSelect(value);
   }
 
   return (
     <Press
       feedback="row"
       accessibilityRole={drillIn ? "button" : "radio"}
-      accessibilityState={{ selected, disabled: !!disabled }}
+      accessibilityState={{
+        selected,
+        checked: drillIn ? undefined : selected,
+        disabled: !!disabled,
+      }}
       disabled={!!disabled}
       onPress={choose}
       style={[layout.row, styles.row]}
-      highlightStyle={{ borderRadius: 18 }}
+      highlightStyle={styles.highlight}
     >
       <Animated.View pointerEvents="none" style={[styles.fill, fill]} />
 
@@ -75,4 +81,4 @@ export function Option(props: IOption) {
       {drillIn && <Icon name="chevron.right" color={colors.sub} size={15} />}
     </Press>
   );
-}
+});
