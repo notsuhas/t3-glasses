@@ -2,7 +2,7 @@ import { useFocusEffect } from "expo-router";
 import { speak, stop } from "expo-speech";
 import { useCallback, useRef, useState } from "react";
 
-import { useTranslation } from "../../../i18n/setup.ts";
+import { useTranslation } from "../../../../i18n/setup.ts";
 
 export function useVoicePreview(rate: number, language: string) {
   const { t } = useTranslation();

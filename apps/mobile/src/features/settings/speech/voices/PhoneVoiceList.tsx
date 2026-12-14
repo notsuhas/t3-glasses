@@ -1,7 +1,7 @@
-import { useTranslation, optionLabel } from "../../../i18n/setup.ts";
-import { Row } from "../layout/Row.tsx";
-import { Section } from "../layout/Section.tsx";
-import { usePhoneVoices } from "./phone-voices.ts";
+import { useTranslation, optionLabel } from "../../../../i18n/setup.ts";
+import { Row } from "../../layout/Row.tsx";
+import { Section } from "../../layout/Section.tsx";
+import { usePhoneVoices } from "../phone-voices.ts";
 
 interface IPhoneVoiceList {
   language: string;
