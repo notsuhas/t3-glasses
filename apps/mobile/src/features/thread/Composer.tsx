@@ -93,7 +93,12 @@ export function Composer(props: IComposer) {
     <Glass style={[styles.sheet, { paddingBottom: 10 + inset }]}>
       <Reveal open={look}>
         <View style={styles.attachment}>
-          <Chip label={t("thread.glassesPhoto")} icon="camera" onPress={() => setLook(false)} />
+          <Chip
+            label={t("thread.glassesPhoto")}
+            accessibilityLabel={t("thread.removeLook")}
+            icon="camera"
+            onPress={() => setLook(false)}
+          />
         </View>
       </Reveal>
 
