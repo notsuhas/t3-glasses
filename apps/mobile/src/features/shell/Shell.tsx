@@ -16,7 +16,7 @@ import { Sidebar } from "../drawer/Sidebar.tsx";
 import { SidebarContext, sidebar } from "./context.ts";
 import { closeSidebar, landed, landing, progress, reducedMotion } from "./controller.ts";
 import { Scrim } from "./Scrim.tsx";
-import { arrived } from "./settle.ts";
+import { arrived, startedOpening } from "./settle.ts";
 import { shell } from "./styles.ts";
 import { useSidebarPan } from "./use-pan.ts";
 
@@ -72,7 +72,7 @@ export function Shell(props: IShell) {
     (value, previous) => {
       if (previous === null) return;
 
-      if (previous <= 0 && value > 0) scheduleOnRN(dismissKeyboard);
+      if (startedOpening(previous, value)) scheduleOnRN(dismissKeyboard);
 
       const target = landing.get();
 

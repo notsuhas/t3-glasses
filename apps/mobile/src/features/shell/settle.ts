@@ -23,6 +23,12 @@ export function follow(raw: number) {
   return 1 + (over * resistance) / (1 + over * resistance);
 }
 
+export function startedOpening(previous: number, value: number) {
+  "worklet";
+
+  return previous <= 0 && value > 0;
+}
+
 export function arrived(previous: number, value: number, target: number) {
   "worklet";
 

@@ -24,10 +24,13 @@ function restart() {
   router.push("/voice");
 }
 
+const demoActions = { result, approve, restart };
+
 export function Lock() {
   const { t } = useTranslation();
   const { top, bottom } = useSafeAreaInsets();
   const demo = useSettings((state) => state.demo);
+  const actions: Partial<typeof demoActions> = demo ? demoActions : {};
 
   return (
     <View style={[layout.page, { paddingTop: top, paddingBottom: Math.max(bottom, 12) }]}>
@@ -75,14 +78,14 @@ export function Lock() {
             time={t("notifications.now")}
             title={t("notifications.runFinishedTitle")}
             message={t("notifications.claudeCodeFinishedTheLoginFixTwo")}
-            action={demo ? result : undefined}
+            action={actions.result}
           />
 
           <Notice
             time={t("notifications.oneMinuteAgo")}
             title={t("notifications.approvalTitle")}
             message={t("notifications.deletePrompt")}
-            action={demo ? approve : undefined}
+            action={actions.approve}
           />
 
           <Notice
@@ -91,7 +94,7 @@ export function Lock() {
             message={t(
               demo ? "notifications.restartAssistant" : "notifications.assistantStoppedPreview",
             )}
-            action={demo ? restart : undefined}
+            action={actions.restart}
           />
         </View>
       </ScrollView>
