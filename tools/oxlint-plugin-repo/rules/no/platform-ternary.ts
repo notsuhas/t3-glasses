@@ -2,23 +2,29 @@ import { defineRule, type ESTree } from "vite-plus/lint/plugins";
 
 type TNode = ESTree.Node;
 
+function isIdentifier(node: TNode, name: string) {
+  return node.type === "Identifier" && node.name === name;
+}
+
 function isPlatformOs(node: TNode) {
   return (
     node.type === "MemberExpression" &&
-    node.object.type === "Identifier" &&
-    node.object.name === "Platform" &&
-    node.property.type === "Identifier" &&
-    node.property.name === "OS"
+    isIdentifier(node.object, "Platform") &&
+    isIdentifier(node.property, "OS")
   );
 }
 
+function operands(node: TNode): TNode[] {
+  if (node.type === "UnaryExpression") return [node.argument];
+  if (node.type === "LogicalExpression") return [node.left, node.right];
+
+  return [];
+}
+
 function testsPlatform(node: TNode): boolean {
-  if (node.type === "UnaryExpression") return testsPlatform(node.argument);
+  if (node.type === "BinaryExpression") return isPlatformOs(node.left) || isPlatformOs(node.right);
 
-  if (node.type === "LogicalExpression")
-    return testsPlatform(node.left) || testsPlatform(node.right);
-
-  return node.type === "BinaryExpression" && (isPlatformOs(node.left) || isPlatformOs(node.right));
+  return operands(node).some(testsPlatform);
 }
 
 export default defineRule({
