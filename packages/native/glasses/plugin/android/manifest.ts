@@ -1,6 +1,6 @@
 import { AndroidConfig } from "expo/config-plugins";
 
-import type { IGlassesPluginOptions } from "../options.ts";
+import type { TGlassesOptions } from "../options.ts";
 
 type TAndroidManifest = AndroidConfig.Manifest.AndroidManifest;
 
@@ -25,22 +25,26 @@ function linkFilter(scheme: string) {
 // Meta AI returns to the app through this scheme, so the main activity must accept it.
 export function applyGlassesManifest(
   source: TAndroidManifest,
-  options: Required<IGlassesPluginOptions>,
+  options: TGlassesOptions,
 ): TAndroidManifest {
   const manifest = structuredClone(source);
   const application = AndroidConfig.Manifest.getMainApplicationOrThrow(manifest);
 
-  AndroidConfig.Manifest.addMetaDataItemToMainApplication(
-    application,
-    META_DATA.applicationId,
-    options.metaAppId,
-  );
+  if (options.metaAppId) {
+    AndroidConfig.Manifest.addMetaDataItemToMainApplication(
+      application,
+      META_DATA.applicationId,
+      options.metaAppId,
+    );
+  }
 
-  AndroidConfig.Manifest.addMetaDataItemToMainApplication(
-    application,
-    META_DATA.clientToken,
-    options.clientToken,
-  );
+  if (options.clientToken) {
+    AndroidConfig.Manifest.addMetaDataItemToMainApplication(
+      application,
+      META_DATA.clientToken,
+      options.clientToken,
+    );
+  }
 
   if (options.analyticsOptOut) {
     AndroidConfig.Manifest.addMetaDataItemToMainApplication(

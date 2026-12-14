@@ -43,6 +43,7 @@ describe("applyGlassesManifest", () => {
     const filters = twice.manifest.application?.[0]?.activity?.[0]?.["intent-filter"] ?? [];
 
     expect(metaData(twice)).toEqual({
+      "com.meta.wearable.mwdat.ANALYTICS_OPT_OUT": "true",
       "com.meta.wearable.mwdat.APPLICATION_ID": "app-id",
       "com.meta.wearable.mwdat.CLIENT_TOKEN": "client-token",
     });
@@ -51,14 +52,14 @@ describe("applyGlassesManifest", () => {
     expect(filters[0]?.data?.[0]?.$["android:scheme"]).toBe("glasses-test");
   });
 
-  test("keeps an existing filter for the scheme and opts out only when asked", () => {
+  test("keeps an existing filter and skips blank keys and opted-in analytics", () => {
     const result = applyGlassesManifest(manifest(["glasses-test"]), {
-      ...OPTIONS,
-      analyticsOptOut: true,
+      appLinkScheme: "glasses-test",
+      analyticsOptOut: false,
     });
 
     expect(result.manifest.application?.[0]?.activity?.[0]?.["intent-filter"]).toHaveLength(1);
-    expect(metaData(result)["com.meta.wearable.mwdat.ANALYTICS_OPT_OUT"]).toBe("true");
+    expect(metaData(result)).toEqual({});
   });
 });
 

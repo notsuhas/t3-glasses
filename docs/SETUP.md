@@ -31,9 +31,13 @@ You'll scan or paste this link during onboarding. `orchestration:operate` can st
 
 ## 3. Meta Wearables
 
-1. Create a project in the Meta Wearables Developer Center and note its **App ID** and **Client Token**.
-2. Set its app link scheme to the one you'll use below (default `jarvis`).
-3. In the Meta AI app, turn on Developer Mode for your glasses.
+Developer Mode needs no keys, so start there:
+
+1. Verify your Meta account and set it as a test account in the Wearables Developer Center.
+2. In the Meta AI app, open Settings → App Info and tap the app version five times. Turn on Developer Mode.
+3. Leave `metaAppId` at `0` and `metaClientToken` empty.
+
+For a build other people can install, create a project in the Developer Center, copy the **App ID** and **Client Token** from its Configuration page, and register a Universal Link (HTTPS). Custom schemes only work in Developer Mode.
 
 ## 4. Local config
 
@@ -46,9 +50,9 @@ cp apps/mobile/local.config.example.json apps/mobile/local.config.json
 | `appleTeamId` | your Apple Developer team ID |
 | `bundleIdentifier` | iOS bundle ID you own |
 | `androidPackage` | Android package name |
-| `metaAppId` | Meta Wearables App ID |
-| `metaClientToken` | Meta Wearables Client Token |
-| `appLinkScheme` | URL scheme registered with Meta |
+| `metaAppId` | Meta App ID (`0` in Developer Mode) |
+| `metaClientToken` | Meta Client Token (empty in Developer Mode) |
+| `appLinkScheme` | URL scheme the Meta AI app returns to |
 
 ## 5. Build and run
 

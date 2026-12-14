@@ -1,29 +1,34 @@
 export interface IGlassesPluginOptions {
-  metaAppId: string;
-  clientToken: string;
   appLinkScheme: string;
+  metaAppId?: string;
+  clientToken?: string;
   analyticsOptOut?: boolean;
 }
 
+export type TGlassesOptions = Required<
+  Pick<IGlassesPluginOptions, "appLinkScheme" | "analyticsOptOut">
+> &
+  Pick<IGlassesPluginOptions, "metaAppId" | "clientToken">;
+
 const SCHEME_SUFFIX = /:\/\/.*$/u;
 
-export function parseGlassesOptions(options: Partial<IGlassesPluginOptions> | undefined) {
-  const metaAppId = options?.metaAppId?.trim() ?? "";
-  const clientToken = options?.clientToken?.trim() ?? "";
+// Developer Mode runs without Meta keys; only the return scheme is required.
+export function parseGlassesOptions(
+  options: Partial<IGlassesPluginOptions> | undefined,
+): TGlassesOptions {
   const appLinkScheme = options?.appLinkScheme?.trim().replace(SCHEME_SUFFIX, "") ?? "";
 
-  const missing = Object.entries({ metaAppId, clientToken, appLinkScheme })
-    .filter(([, value]) => value === "")
-    .map(([key]) => key);
-
-  if (missing.length > 0) {
-    throw new Error(`@repo/native-glasses plugin needs ${missing.join(", ")} from local config.`);
+  if (appLinkScheme === "") {
+    throw new Error("@repo/native-glasses plugin needs appLinkScheme from local config.");
   }
 
+  const metaAppId = options?.metaAppId?.trim();
+  const clientToken = options?.clientToken?.trim();
+
   return {
-    metaAppId,
-    clientToken,
     appLinkScheme,
-    analyticsOptOut: options?.analyticsOptOut ?? false,
-  } satisfies IGlassesPluginOptions;
+    analyticsOptOut: options?.analyticsOptOut ?? true,
+    ...(metaAppId ? { metaAppId } : {}),
+    ...(clientToken ? { clientToken } : {}),
+  };
 }

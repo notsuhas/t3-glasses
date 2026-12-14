@@ -11,11 +11,15 @@ const OPTIONS = parseGlassesOptions({
 });
 
 describe("parseGlassesOptions", () => {
-  test.each([
-    [undefined, "metaAppId, clientToken, appLinkScheme"],
-    [{ metaAppId: "a", clientToken: " " }, "clientToken, appLinkScheme"],
-  ])("rejects missing values %#", (input, missing) => {
-    expect(() => parseGlassesOptions(input)).toThrow(missing);
+  test.each([undefined, { appLinkScheme: " " }])("requires appLinkScheme %#", (input) => {
+    expect(() => parseGlassesOptions(input)).toThrow("appLinkScheme");
+  });
+
+  test("drops blank Meta keys for Developer Mode", () => {
+    expect(parseGlassesOptions({ appLinkScheme: "app", metaAppId: " " })).toEqual({
+      appLinkScheme: "app",
+      analyticsOptOut: true,
+    });
   });
 
   test("strips the scheme suffix", () => {
@@ -46,10 +50,11 @@ describe("applyGlassesInfoPlist", () => {
     });
   });
 
-  test("opts out of analytics only when asked", () => {
-    const plist = applyGlassesInfoPlist({}, { ...OPTIONS, analyticsOptOut: true });
+  test("opts out of analytics unless asked", () => {
+    const optedIn = applyGlassesInfoPlist({}, { ...OPTIONS, analyticsOptOut: false });
 
-    expect(plist.MWDAT).toMatchObject({ Analytics: { OptOut: true } });
+    expect(applyGlassesInfoPlist({}, OPTIONS).MWDAT).toMatchObject({ Analytics: { OptOut: true } });
+    expect(optedIn.MWDAT).not.toHaveProperty("Analytics");
   });
 });
 
