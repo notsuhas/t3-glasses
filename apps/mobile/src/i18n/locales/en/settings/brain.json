@@ -34,7 +34,6 @@
   "approvals": "Approvals",
   "ifYouDontAnswer": "If you don’t answer",
   "autoDeclineAfter": "Auto-decline after",
-  "onlyUsedWhenSetToDecline": "Only used when set to Decline.",
   "s": " s",
   "crossProjectLaunches": "Cross-project launches",
   "confirmBeforeSwitchingProjects": "Confirm before switching projects.",

@@ -69,23 +69,24 @@ export function Permissions() {
         <Text>{t("brain.directModelsHaveNoToolsOrLaunch")}</Text>
       )}
 
-      <Section title={t("brain.approvals")} flat>
-        <Select
-          {...unansweredApprovals}
-          title={t("brain.ifYouDontAnswer")}
-          options={["stay-pending", "decline"]}
-        />
+      <Select
+        {...unansweredApprovals}
+        title={t("brain.ifYouDontAnswer")}
+        options={["stay-pending", "decline"]}
+      />
 
-        <Amount
-          label={t("brain.autoDeclineAfter")}
-          detail={t("brain.onlyUsedWhenSetToDecline")}
-          {...approvalTimeoutSeconds}
-          min={15}
-          max={300}
-          step={15}
-          unit={t("brain.s")}
-        />
-      </Section>
+      {unansweredApprovals.value === "decline" && (
+        <Section>
+          <Amount
+            label={t("brain.autoDeclineAfter")}
+            {...approvalTimeoutSeconds}
+            min={15}
+            max={300}
+            step={15}
+            unit={t("brain.s")}
+          />
+        </Section>
+      )}
 
       <Section title={t("access.confirmations")}>
         <Toggle

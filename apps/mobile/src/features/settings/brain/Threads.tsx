@@ -39,13 +39,15 @@ export function Threads() {
               onPress={() => pinned.onChange(item.id)}
             />
           ))}
-        <Amount
-          label={t("brain.idleGap")}
-          {...idleGapMinutes}
-          min={1}
-          max={60}
-          unit={t("brain.min")}
-        />
+        {policy.value === "idle-gap" && (
+          <Amount
+            label={t("brain.idleGap")}
+            {...idleGapMinutes}
+            min={1}
+            max={60}
+            unit={t("brain.min")}
+          />
+        )}
       </Options>
 
       <Select
