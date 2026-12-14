@@ -5,6 +5,8 @@ export const motion = {
   EASE_IN_OUT: Easing.bezier(0.77, 0, 0.175, 1),
   EASE_SHEET: Easing.bezier(0.32, 0.72, 0, 1),
   PRESS: 100,
+  PRESS_SCALE: 0.97,
+  PRESS_RELEASE: 160,
   SMALL: 180,
   ENTER: 240,
   EXIT: 160,

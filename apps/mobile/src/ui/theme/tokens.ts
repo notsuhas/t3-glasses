@@ -11,6 +11,7 @@ export const colors = {
   red: "rgba(255,105,115,1)",
   ok: "rgba(70,200,140,1)",
   line: "rgba(239,246,255,0.09)",
+  highlight: "rgba(255,255,255,0.11)",
   panel: "rgba(28,31,37,1)",
   active: "rgba(0,100,224,1)",
   violet: "rgba(151,110,255,1)",
