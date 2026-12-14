@@ -9,7 +9,7 @@ import {
 
 import { createOrbSim, speechEnvelope, stepOrb } from "./motion.ts";
 import type { TOrbState } from "./state.ts";
-import { useCaptureLevel } from "./use-capture-level.ts";
+import { useCaptureLevel, usePlaybackLevel } from "./use-capture-level.ts";
 
 interface IOrbMotion {
   state: TOrbState;
@@ -28,7 +28,9 @@ export function useOrbMotion(props: IOrbMotion) {
   const synth = useSharedValue(false);
   const sim = useSharedValue(createOrbSim(state));
   const mic = useCaptureLevel(state === "listening" && !level);
-  const source = level ?? mic;
+  const speech = usePlaybackLevel(state === "speaking" && !level);
+  const source = level ?? (state === "speaking" ? speech.level : mic);
+  const { live } = speech;
 
   useEffect(() => {
     target.set(state);
@@ -42,11 +44,11 @@ export function useOrbMotion(props: IOrbMotion) {
 
       const dt = Math.min((frame.timeSincePreviousFrame ?? 16) / 1000, MAX_DT);
       const current = sim.get();
-      const raw = synth.get() ? speechEnvelope(current.time) : source.get();
+      const raw = synth.get() && !live.get() ? speechEnvelope(current.time) : source.get();
 
       sim.set(stepOrb(current, { state: target.get(), raw, dt, calm: calm.get() }));
     },
-    [sim, synth, source, target, calm],
+    [sim, synth, live, source, target, calm],
   );
 
   const clock = useFrameCallback(tick, false);

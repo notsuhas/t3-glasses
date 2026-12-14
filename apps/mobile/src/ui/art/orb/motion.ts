@@ -68,7 +68,7 @@ export function deriveMicLevel(rms: number) {
   return clamp01((20 * Math.log10(rms) - FLOOR_DB) / (CEILING_DB - FLOOR_DB));
 }
 
-// Stand-in for playback level until native-audio reports one: syllables at ~3.7 Hz inside phrases.
+// Stand-in when playback bypasses native-audio levels: syllables at ~3.7 Hz inside phrases.
 export function speechEnvelope(time: number) {
   "worklet";
 
