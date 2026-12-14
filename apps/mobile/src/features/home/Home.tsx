@@ -131,8 +131,8 @@ export function Home() {
         </Animated.View>
       </Animated.ScrollView>
 
-      <KeyboardStickyView offset={{ opened: inset }} style={{ paddingBottom: inset }}>
-        <Composer />
+      <KeyboardStickyView offset={{ opened: inset }}>
+        <Composer inset={inset} />
       </KeyboardStickyView>
     </View>
   );
