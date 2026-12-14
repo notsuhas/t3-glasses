@@ -1,17 +1,8 @@
 import { Redirect } from "expo-router";
 import { type ComponentRef, useRef } from "react";
-import { StyleSheet, View, type ViewProps } from "react-native";
-import {
-  KeyboardStickyView,
-  useReanimatedKeyboardAnimation,
-} from "react-native-keyboard-controller";
-import Animated, {
-  LinearTransition,
-  useAnimatedProps,
-  useAnimatedScrollHandler,
-  useAnimatedStyle,
-  useSharedValue,
-} from "react-native-reanimated";
+import { StyleSheet, View } from "react-native";
+import { KeyboardStickyView } from "react-native-keyboard-controller";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTranslation } from "../../i18n/setup.ts";
@@ -19,8 +10,7 @@ import { greeting } from "../../platform/clock.ts";
 import { user as sample } from "../../state/demo/data.ts";
 import { useSettings } from "../../state/preferences.ts";
 import { Orb } from "../../ui/art/Orb.tsx";
-import { motion } from "../../ui/motion/tokens.ts";
-import { useReduced } from "../../ui/motion/use-reduced.ts";
+import { useReflow } from "../../ui/motion/use-reflow.ts";
 import { Header } from "../../ui/navigation/Header.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
 import { layout } from "../../ui/theme/tokens.ts";
@@ -29,10 +19,10 @@ import { Composer } from "../thread/Composer.tsx";
 import { useVoiceOrigin } from "../voice/use-origin.ts";
 import { Activity } from "./Activity.tsx";
 import { GlassesPill } from "./GlassesPill.tsx";
+import { useKeyboardFold } from "./use-keyboard-fold.ts";
 
 const size = 146;
 const compact = 104;
-const reflow = LinearTransition.duration(motion.SMALL).easing(motion.EASE_OUT);
 
 const styles = StyleSheet.create({
   space: { flexGrow: 1, justifyContent: "center" },
@@ -48,49 +38,11 @@ export function Home() {
   const user = useSettings((state) => (state.demo ? sample : state.settings.assistant.userName));
   const { top, bottom, left, right } = useSafeAreaInsets();
   const inset = Math.max(bottom, 12);
-  const { progress } = useReanimatedKeyboardAnimation();
-  const reduced = useReduced();
-  const transition = reduced ? {} : { layout: reflow };
-  const scroll = useSharedValue(0);
-  const space = useSharedValue(size);
-
+  const transition = useReflow();
+  const { space, onScroll, orb, sections, visibility } = useKeyboardFold(size, compact);
   const orbRef = useRef<ComponentRef<typeof View>>(null);
 
   useVoiceOrigin(orbRef);
-
-  const onScroll = useAnimatedScrollHandler((event) => {
-    scroll.set(event.contentOffset.y);
-  });
-
-  const orb = useAnimatedStyle(() => {
-    const amount = reduced ? 0 : progress.get();
-
-    return {
-      transform: [
-        { translateY: (scroll.get() - (space.get() - size) / 2 - 10) * amount },
-        { scale: 1 - (1 - compact / size) * amount },
-      ],
-    };
-  });
-
-  const sections = useAnimatedStyle(() => {
-    const amount = progress.get();
-
-    return {
-      opacity: Math.max(0, 1 - amount * 1.5),
-      transform: [{ translateY: reduced ? 0 : -32 * amount }],
-    };
-  });
-
-  const visibility = useAnimatedProps<ViewProps>(() => {
-    const hidden = progress.get() > 0.5;
-
-    return {
-      pointerEvents: hidden ? "none" : "auto",
-      accessibilityElementsHidden: hidden,
-      importantForAccessibility: hidden ? "no-hide-descendants" : "auto",
-    };
-  });
 
   if (setup) return <Redirect href="/setup" />;
 
