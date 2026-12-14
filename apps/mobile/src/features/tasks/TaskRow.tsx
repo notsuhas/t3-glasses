@@ -68,7 +68,11 @@ export const TaskRow = memo(function TaskRow(props: ITaskRow) {
         {!!summary && <Text numberOfLines={2}>{summary}</Text>}
       </Press>
 
-      <Animated.View key={status} entering={enter} exiting={exit} style={styles.status}>
+      <Animated.View
+        key={status}
+        {...(running || approval ? { entering: enter, exiting: exit } : {})}
+        style={styles.status}
+      >
         {approval ? (
           <Chip icon="shield" tone="danger" label={optionLabel(status)} onPress={open} />
         ) : (
