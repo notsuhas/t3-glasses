@@ -1,8 +1,9 @@
-import { BRAND } from "@repo/core/brand";
 import type { ExpoConfig } from "expo/config";
 
-import english from "./locales/en.json" with { type: "json" };
+import { BRAND } from "@repo/core/brand";
+
 import { readLocalConfig } from "./config/local.ts";
+import english from "./locales/en.json" with { type: "json" };
 
 const local = readLocalConfig();
 

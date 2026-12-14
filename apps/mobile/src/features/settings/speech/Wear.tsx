@@ -1,5 +1,6 @@
-import { useTranslation } from "../../../i18n/setup.ts";
 import { router } from "expo-router";
+
+import { useTranslation } from "../../../i18n/setup.ts";
 import { useSettings } from "../../../state/preferences.ts";
 import { glasses } from "../../../state/preview/data.ts";
 import { Switch } from "../../../ui/controls/Switch.tsx";

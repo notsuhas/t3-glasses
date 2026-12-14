@@ -1,7 +1,8 @@
-import { t } from "../../i18n/setup.ts";
 import { router, type Href } from "expo-router";
 import type { SFSymbol } from "expo-symbols";
 import { Pressable, View } from "react-native";
+
+import { t } from "../../i18n/setup.ts";
 import { useSettings } from "../../state/preferences.ts";
 import { user } from "../../state/preview/data.ts";
 import { Page } from "../../ui/navigation/Page.tsx";

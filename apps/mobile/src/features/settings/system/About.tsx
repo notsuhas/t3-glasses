@@ -1,7 +1,8 @@
-import { useTranslation } from "../../../i18n/setup.ts";
 import Constants from "expo-constants";
 import { router } from "expo-router";
 import { View } from "react-native";
+
+import { useTranslation } from "../../../i18n/setup.ts";
 import { useSettings } from "../../../state/preferences.ts";
 import { server } from "../../../state/preview/data.ts";
 import { useSession } from "../../../state/session.ts";

@@ -1,4 +1,5 @@
 import { TextInput, View } from "react-native";
+
 import { useSettings } from "../../../state/preferences.ts";
 import { Text } from "../../../ui/primitives/Text.tsx";
 import { layout } from "../../../ui/theme/tokens.ts";

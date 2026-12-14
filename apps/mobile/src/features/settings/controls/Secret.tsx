@@ -1,8 +1,9 @@
-import { useTranslation } from "../../../i18n/setup.ts";
-import { Platform } from "react-native";
 import { setItemAsync } from "expo-secure-store";
 import { useState } from "react";
+import { Platform } from "react-native";
 import { TextInput, View } from "react-native";
+
+import { useTranslation } from "../../../i18n/setup.ts";
 import { useSession } from "../../../state/session.ts";
 import { Button } from "../../../ui/primitives/Button.tsx";
 import { Text } from "../../../ui/primitives/Text.tsx";

@@ -1,6 +1,7 @@
-import { useTranslation } from "../../i18n/setup.ts";
 import { router } from "expo-router";
 import { Pressable } from "react-native";
+
+import { useTranslation } from "../../i18n/setup.ts";
 import { useSettings } from "../../state/preferences.ts";
 import { glasses } from "../../state/preview/data.ts";
 import { Glass } from "../../ui/glass/Glass.tsx";

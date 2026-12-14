@@ -1,8 +1,9 @@
-import { t, optionLabel } from "../../i18n/setup.ts";
 import { router, type Href } from "expo-router";
 import type { SFSymbol } from "expo-symbols";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { t, optionLabel } from "../../i18n/setup.ts";
 import { useSettings } from "../../state/preferences.ts";
 import { useThreads } from "../../state/threads.ts";
 import { back, newChat } from "../../ui/navigation/actions.ts";

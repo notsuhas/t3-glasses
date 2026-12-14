@@ -1,6 +1,7 @@
-import { t } from "../../../i18n/setup.ts";
 import { router } from "expo-router";
 import type { SFSymbol } from "expo-symbols";
+
+import { t } from "../../../i18n/setup.ts";
 import { Row } from "../../../ui/primitives/Row.tsx";
 import { Section } from "../../../ui/primitives/Section.tsx";
 

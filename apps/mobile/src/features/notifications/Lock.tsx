@@ -1,8 +1,8 @@
-import { announcement } from "./message.ts";
-import { useTranslation } from "../../i18n/setup.ts";
 import { router } from "expo-router";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { useTranslation } from "../../i18n/setup.ts";
 import { loginResult } from "../../state/preview/data.ts";
 import { saveThread, useThread } from "../../state/threads.ts";
 import { Orb } from "../../ui/art/Orb.tsx";
@@ -13,6 +13,7 @@ import { IconButton } from "../../ui/primitives/IconButton.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
 import { layout } from "../../ui/theme/tokens.ts";
 import { finish } from "../thread/model.ts";
+import { announcement } from "./message.ts";
 
 export function Lock() {
   const { t } = useTranslation();

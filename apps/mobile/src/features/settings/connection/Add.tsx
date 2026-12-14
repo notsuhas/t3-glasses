@@ -1,8 +1,9 @@
-import { useTranslation } from "../../../i18n/setup.ts";
-import { Platform } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
+import { Platform } from "react-native";
 import { TextInput, View } from "react-native";
+
+import { useTranslation } from "../../../i18n/setup.ts";
 import { useSettings } from "../../../state/preferences.ts";
 import { back } from "../../../ui/navigation/actions.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";

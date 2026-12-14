@@ -28,6 +28,7 @@ export function deriveLookIntent(
   if (trigger === "capture-double-press") return settings.captureButton ? "look" : "none";
 
   const request = stripAddress(transcript, settings.assistantName);
+
   if (/^look[.!?]*$/iu.test(request) || EXPLICIT_LOOK.test(request)) return "look";
   if (settings.lookStrictness === "explicit") return "none";
   if (DEICTIC_LOOK.test(request)) return "look";

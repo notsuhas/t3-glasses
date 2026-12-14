@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
+
 import { useTranslation } from "../../../i18n/setup.ts";
 import { useThread } from "../../../state/threads.ts";
 import { Sheet } from "../../../ui/navigation/Sheet.tsx";

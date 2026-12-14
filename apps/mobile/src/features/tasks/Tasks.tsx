@@ -1,6 +1,7 @@
-import { useTranslation, optionLabel } from "../../i18n/setup.ts";
 import { router } from "expo-router";
 import { Pressable, View } from "react-native";
+
+import { useTranslation, optionLabel } from "../../i18n/setup.ts";
 import { useThreads } from "../../state/threads.ts";
 import { openThread } from "../../ui/navigation/actions.ts";
 import { Page } from "../../ui/navigation/Page.tsx";

@@ -1,5 +1,6 @@
-import { AppError } from "@repo/core/errors";
 import { z } from "zod";
+
+import { AppError } from "@repo/core/errors";
 
 import { errorForStatus, isOk, sendHttp } from "../connection/http.ts";
 import type { TFetch } from "../connection/socket.ts";

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
+
 import { useTranslation, optionLabel } from "../../../i18n/setup.ts";
 import { Icon } from "../../../ui/primitives/Icon.tsx";
 import { Row } from "../../../ui/primitives/Row.tsx";

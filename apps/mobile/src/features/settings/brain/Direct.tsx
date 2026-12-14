@@ -1,6 +1,7 @@
-import { useTranslation } from "../../../i18n/setup.ts";
 import { useState } from "react";
 import { View } from "react-native";
+
+import { useTranslation } from "../../../i18n/setup.ts";
 import { back } from "../../../ui/navigation/actions.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";

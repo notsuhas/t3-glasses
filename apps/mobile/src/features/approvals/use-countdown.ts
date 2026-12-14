@@ -1,5 +1,6 @@
-import { t } from "../../i18n/setup.ts";
 import { useEffect, useState } from "react";
+
+import { t } from "../../i18n/setup.ts";
 import { now } from "../../platform/clock.ts";
 import { useSettings } from "../../state/preferences.ts";
 import { saveThread } from "../../state/threads.ts";

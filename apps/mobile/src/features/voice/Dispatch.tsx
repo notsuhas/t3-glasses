@@ -1,6 +1,7 @@
-import { useTranslation, optionLabel } from "../../i18n/setup.ts";
 import { router } from "expo-router";
 import { Pressable, View } from "react-native";
+
+import { useTranslation, optionLabel } from "../../i18n/setup.ts";
 import { Button } from "../../ui/primitives/Button.tsx";
 import { Icon } from "../../ui/primitives/Icon.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";

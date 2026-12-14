@@ -1,7 +1,8 @@
-import { useTranslation } from "../../i18n/setup.ts";
 import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { View } from "react-native";
+
+import { useTranslation } from "../../i18n/setup.ts";
 import { Group } from "../glass/Group.tsx";
 import { IconButton } from "../primitives/IconButton.tsx";
 import { Text } from "../primitives/Text.tsx";

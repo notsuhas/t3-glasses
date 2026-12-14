@@ -1,6 +1,7 @@
+import type { ReactNode } from "react";
+
 import type { TOption } from "../../../i18n/keys.ts";
 import { optionLabel } from "../../../i18n/setup.ts";
-import type { ReactNode } from "react";
 import { useSettings } from "../../../state/preferences.ts";
 import { Chip } from "../../../ui/primitives/Chip.tsx";
 import { Row } from "../../../ui/primitives/Row.tsx";

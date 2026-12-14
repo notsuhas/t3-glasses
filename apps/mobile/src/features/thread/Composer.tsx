@@ -1,7 +1,8 @@
-import { useTranslation } from "../../i18n/setup.ts";
 import { router } from "expo-router";
 import { useState } from "react";
 import { TextInput, View } from "react-native";
+
+import { useTranslation } from "../../i18n/setup.ts";
 import { localTime, now } from "../../platform/clock.ts";
 import { useAgent, useSettings } from "../../state/preferences.ts";
 import { initialReply } from "../../state/preview/data.ts";

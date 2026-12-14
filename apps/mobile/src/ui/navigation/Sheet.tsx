@@ -1,7 +1,8 @@
-import { useTranslation } from "../../i18n/setup.ts";
 import type { ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { useTranslation } from "../../i18n/setup.ts";
 import { IconButton } from "../primitives/IconButton.tsx";
 import { Text } from "../primitives/Text.tsx";
 import { layout } from "../theme/tokens.ts";

@@ -116,6 +116,7 @@ export function createRpcSession(options: ISessionOptions): IRpcSession {
     for (const entry of entries) {
       if (entry.kind === "stream") {
         entry.handlers.onEnd({ kind: "lost" });
+
         continue;
       }
 

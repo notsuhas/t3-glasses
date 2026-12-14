@@ -1,6 +1,7 @@
 import { setStringAsync } from "expo-clipboard";
 import { router } from "expo-router";
 import { Linking, Share, View } from "react-native";
+
 import { useTranslation } from "../../../i18n/setup.ts";
 import { useSettings } from "../../../state/preferences.ts";
 import { useSession } from "../../../state/session.ts";

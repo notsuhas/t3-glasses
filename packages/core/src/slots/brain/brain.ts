@@ -1,6 +1,6 @@
+import type { TThreadTarget } from "../../thread/target.ts";
 import type { IOptionInfo } from "../option.ts";
 import type { ILookFrame } from "../vision.ts";
-import type { TThreadTarget } from "../../thread/target.ts";
 
 export interface IDispatchRequest {
   target: TThreadTarget;

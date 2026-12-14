@@ -1,7 +1,8 @@
 import { createMMKV } from "react-native-mmkv";
+import { z } from "zod";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { z } from "zod";
+
 import { preferences, type TPreferences } from "../features/settings/model.ts";
 import { defaultAgent, profiles, server } from "./preview/data.ts";
 

@@ -1,4 +1,5 @@
 import type { InitOptions } from "i18next";
+
 import { english } from "./english.ts";
 
 const resources = { en: { translation: english } };

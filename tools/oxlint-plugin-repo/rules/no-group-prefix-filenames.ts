@@ -1,5 +1,6 @@
-import { checkFilenameProgram } from "../lib/visitors/no-group-prefix-filenames.ts";
 import { defineRule } from "vite-plus/lint/plugins";
+
+import { checkFilenameProgram } from "../lib/visitors/no-group-prefix-filenames.ts";
 
 export default defineRule({
   meta: {

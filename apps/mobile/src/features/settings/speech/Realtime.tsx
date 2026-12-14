@@ -1,5 +1,6 @@
-import { useTranslation } from "../../../i18n/setup.ts";
 import { View } from "react-native";
+
+import { useTranslation } from "../../../i18n/setup.ts";
 import { useSettings } from "../../../state/preferences.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Chip } from "../../../ui/primitives/Chip.tsx";

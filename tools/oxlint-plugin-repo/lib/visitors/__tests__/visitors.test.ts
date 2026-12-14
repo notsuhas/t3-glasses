@@ -1,13 +1,14 @@
 import { test, expect } from "bun:test";
-import type { ESTree } from "vite-plus/lint/plugins";
-import { checkIndexProgram as checkIndex } from "../index-reexports-only.ts";
-import { collectExportNames as checkNames } from "../type-name-prefix.ts";
-import { checkCommentProgram as checkComments } from "../max-comment-lines.ts";
-import { checkFilenameProgram as checkFilename } from "../no-group-prefix-filenames.ts";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { ESTree } from "vite-plus/lint/plugins";
+
 import { sourceSiblings } from "../../siblings.ts";
+import { checkIndexProgram as checkIndex } from "../index-reexports-only.ts";
+import { checkCommentProgram as checkComments } from "../max-comment-lines.ts";
+import { checkFilenameProgram as checkFilename } from "../no-group-prefix-filenames.ts";
+import { collectExportNames as checkNames } from "../type-name-prefix.ts";
 
 test("lint helper branches retain direct coverage", () => {
   {

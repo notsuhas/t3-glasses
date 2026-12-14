@@ -1,5 +1,6 @@
-import { t } from "../../i18n/setup.ts";
 import { router } from "expo-router";
+
+import { t } from "../../i18n/setup.ts";
 
 export const steps = [
   t("onboarding.welcome"),

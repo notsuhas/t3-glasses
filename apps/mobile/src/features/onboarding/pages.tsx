@@ -1,5 +1,6 @@
-import { t } from "../../i18n/setup.ts";
 import { View } from "react-native";
+
+import { t } from "../../i18n/setup.ts";
 import { Orb } from "../../ui/art/Orb.tsx";
 import { Shades } from "../../ui/art/Shades.tsx";
 import { Icon } from "../../ui/primitives/Icon.tsx";

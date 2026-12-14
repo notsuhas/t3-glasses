@@ -21,6 +21,7 @@ export function deriveThreadQuery(transcript: string, assistantName: string): IT
   const cleaned = (topic !== request ? trailing.replace(TRAILING_THREAD, "") : trailing).trim();
   const terms = [...new Set(cleaned.toLowerCase().split(/\s+/u).filter(Boolean))];
   const query = terms.join(" ");
+
   if (terms.length < 2) return { query };
 
   const longest = new Set(

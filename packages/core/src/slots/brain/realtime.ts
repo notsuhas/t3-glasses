@@ -1,6 +1,6 @@
+import type { IPcmFrame } from "../audio/pcm.ts";
 import type { IOptionInfo } from "../option.ts";
 import type { ILookFrame } from "../vision.ts";
-import type { IPcmFrame } from "../audio/pcm.ts";
 import type { IDispatchReceipt } from "./brain.ts";
 
 export interface IRealtimeTools {

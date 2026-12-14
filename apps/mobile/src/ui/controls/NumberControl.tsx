@@ -1,6 +1,7 @@
 import { Host, Slider } from "@expo/ui";
 import { lazy, Suspense } from "react";
 import { Platform, View } from "react-native";
+
 import { Text } from "../primitives/Text.tsx";
 import { layout } from "../theme/tokens.ts";
 

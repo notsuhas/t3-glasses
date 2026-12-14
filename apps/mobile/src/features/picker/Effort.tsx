@@ -1,6 +1,7 @@
-import { t, optionLabel } from "../../i18n/setup.ts";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
+
+import { t, optionLabel } from "../../i18n/setup.ts";
 import { useSettings, useAgent } from "../../state/preferences.ts";
 import { providers } from "../../state/preview/data.ts";
 import { saveThread, useThread } from "../../state/threads.ts";

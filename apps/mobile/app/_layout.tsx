@@ -3,6 +3,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+
 import { client } from "../src/state/threads.ts";
 import { GlassProvider } from "../src/ui/glass/Provider.tsx";
 import { useReduced } from "../src/ui/motion/use-reduced.ts";

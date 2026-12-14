@@ -38,13 +38,20 @@ export function insideFunction(node: TNode) {
   return false;
 }
 
+function stepKind(node: TNode) {
+  return node.type === "VariableDeclaration" ? `${node.kind}-declaration` : node.type;
+}
+
 export function needsPadding(previous: TNode, next: TNode, topLevel: boolean) {
   if (previous.type === "ImportDeclaration") return next.type !== "ImportDeclaration";
+
   const group = grouped(previous);
 
-  return topLevel
-    ? !(group && group === grouped(next))
-    : next.type === "ReturnStatement" || !singleLine(previous) || !singleLine(next);
+  if (topLevel) return !(group && group === grouped(next));
+
+  if (next.type === "ReturnStatement" || !singleLine(previous) || !singleLine(next)) return true;
+
+  return stepKind(previous) !== stepKind(next);
 }
 
 export function groupedFields(previous: TNode, next: TNode) {

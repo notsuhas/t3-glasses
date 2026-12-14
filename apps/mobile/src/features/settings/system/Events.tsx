@@ -1,6 +1,7 @@
-import { useTranslation } from "../../../i18n/setup.ts";
 import { useState } from "react";
 import { View } from "react-native";
+
+import { useTranslation } from "../../../i18n/setup.ts";
 import { useSettings } from "../../../state/preferences.ts";
 import { events } from "../../../state/preview/data.ts";
 import { Choice } from "../../../ui/controls/Choice.tsx";

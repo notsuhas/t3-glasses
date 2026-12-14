@@ -1,5 +1,6 @@
-import { checkCommentProgram } from "../lib/visitors/max-comment-lines.ts";
 import { defineRule } from "vite-plus/lint/plugins";
+
+import { checkCommentProgram } from "../lib/visitors/max-comment-lines.ts";
 
 export default defineRule({
   meta: {

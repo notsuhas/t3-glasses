@@ -114,8 +114,11 @@ test("padding preserves trailing comments, CRLF, and existing extra blank lines"
 
 test("padding inserts one newline per fix, even for same-line declarations", () => {
   const first = fixes.files["same-line.ts"]!;
+
   expect(first).toBe("let a = 1;\n let b = 2;");
+
   const second = runFixture("padding-lines", { "source.ts": first }, true).files["source.ts"]!;
+
   expect(second).toBe("let a = 1;\n\n let b = 2;");
   expect(runFixture("padding-lines", { "source.ts": second }).diagnostics).toHaveLength(0);
 });

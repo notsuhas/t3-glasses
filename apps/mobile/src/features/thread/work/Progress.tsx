@@ -1,5 +1,6 @@
 import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
 import { Pressable, View } from "react-native";
+
 import { useTranslation, optionLabel } from "../../../i18n/setup.ts";
 import { loginResult, completedReply } from "../../../state/preview/data.ts";
 import { saveThread } from "../../../state/threads.ts";

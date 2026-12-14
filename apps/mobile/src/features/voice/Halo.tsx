@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
+
 import { colors, layout } from "../../ui/theme/tokens.ts";
 
 interface IHalo {

@@ -1,4 +1,5 @@
 import type { deriveAnnouncement } from "@repo/core/announcement";
+
 import type { TTranslate } from "../../i18n/keys.ts";
 
 type TMessage = Exclude<ReturnType<typeof deriveAnnouncement>, { kind: "none" }>["message"];

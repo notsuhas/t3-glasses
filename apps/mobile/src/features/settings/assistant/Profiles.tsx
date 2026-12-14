@@ -1,7 +1,7 @@
-import { useTranslation, optionLabel } from "../../../i18n/setup.ts";
-import { activate } from "./slots.ts";
 import { router } from "expo-router";
 import { Platform, View } from "react-native";
+
+import { useTranslation, optionLabel } from "../../../i18n/setup.ts";
 import { useAgent, useSettings } from "../../../state/preferences.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";
@@ -10,6 +10,7 @@ import { Row } from "../../../ui/primitives/Row.tsx";
 import { Section } from "../../../ui/primitives/Section.tsx";
 import { Text } from "../../../ui/primitives/Text.tsx";
 import { layout } from "../../../ui/theme/tokens.ts";
+import { activate } from "./slots.ts";
 
 function edit() {
   router.push("/settings/profile");

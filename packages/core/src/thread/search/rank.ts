@@ -45,6 +45,7 @@ function preferredMessage(candidate: IMessageHit, previous: IMessageHit): boolea
 
 function compareMatches(left: IThreadMatch, right: IThreadMatch): number {
   const comparison = right.score - left.score || right.activityAtMs - left.activityAtMs;
+
   if (comparison || left.threadId === right.threadId) return comparison;
 
   return left.threadId < right.threadId ? -1 : 1;
@@ -71,6 +72,7 @@ export function rankThreadMatches(
 
   for (const message of messageHits) {
     const previous = messages.get(message.threadId);
+
     if (!previous || preferredMessage(message, previous)) messages.set(message.threadId, message);
   }
 

@@ -44,15 +44,19 @@ export function* speechTokens(source: string, flush: boolean): Iterable<TSpeechT
 
     if (fence !== undefined || inline !== undefined) {
       const code = codeToken(source, match, end, flush);
+
       yield code;
 
       if (code.kind === "incomplete-code") return;
+
       tokens.lastIndex = code.end;
+
       continue;
     }
 
     if (link !== undefined || list !== undefined) {
       yield { kind: "markup", start, end, text: link?.startsWith("!") ? "" : (label ?? "") };
+
       continue;
     }
 

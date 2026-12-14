@@ -1,5 +1,6 @@
-import { useTranslation } from "../../../i18n/setup.ts";
 import { View } from "react-native";
+
+import { useTranslation } from "../../../i18n/setup.ts";
 import { useSettings } from "../../../state/preferences.ts";
 import { server } from "../../../state/preview/data.ts";
 import { Icon } from "../../../ui/primitives/Icon.tsx";

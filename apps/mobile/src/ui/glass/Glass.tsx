@@ -1,6 +1,7 @@
 import { GlassView } from "expo-glass-effect";
 import { useContext } from "react";
 import { View, type ViewStyle, type StyleProp, type ViewProps } from "react-native";
+
 import { colors } from "../theme/tokens.ts";
 import { GlassContext } from "./context.ts";
 

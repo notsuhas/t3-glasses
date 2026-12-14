@@ -1,5 +1,6 @@
-import { useTranslation } from "../../i18n/setup.ts";
 import { Pressable, View } from "react-native";
+
+import { useTranslation } from "../../i18n/setup.ts";
 import { useThreads } from "../../state/threads.ts";
 import { Orb } from "../../ui/art/Orb.tsx";
 import { back, openThread } from "../../ui/navigation/actions.ts";

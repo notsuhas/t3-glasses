@@ -1,10 +1,8 @@
-import { useTranslation, optionLabel } from "../../i18n/setup.ts";
-import { Controls } from "./Controls.tsx";
-import { Dispatch } from "./Dispatch.tsx";
 import { useIsFocused, useLocalSearchParams } from "expo-router";
-import { useSample } from "./use-sample.ts";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
+
+import { useTranslation, optionLabel } from "../../i18n/setup.ts";
 import { loginResult } from "../../state/preview/data.ts";
 import { useThread } from "../../state/threads.ts";
 import { Orb } from "../../ui/art/Orb.tsx";
@@ -12,7 +10,10 @@ import { Page } from "../../ui/navigation/Page.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
 import { colors } from "../../ui/theme/tokens.ts";
 import { GlassesPill } from "../home/GlassesPill.tsx";
+import { Controls } from "./Controls.tsx";
+import { Dispatch } from "./Dispatch.tsx";
 import { Halo } from "./Halo.tsx";
+import { useSample } from "./use-sample.ts";
 
 type TStage = "listening" | "thinking" | "dispatched" | "speaking";
 

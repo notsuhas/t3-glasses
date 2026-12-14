@@ -1,4 +1,5 @@
 import { Platform, Text as Label, StyleSheet, type TextProps } from "react-native";
+
 import { colors } from "../theme/tokens.ts";
 
 const fonts = StyleSheet.create({

@@ -1,6 +1,7 @@
+import { basename, dirname } from "node:path";
 import type { defineRule } from "vite-plus/lint/plugins";
 import { type ESTree } from "vite-plus/lint/plugins";
-import { basename, dirname } from "node:path";
+
 import { sourceSiblings } from "../siblings.ts";
 
 const EXEMPT_PREFIXES = new Set(["use"]);

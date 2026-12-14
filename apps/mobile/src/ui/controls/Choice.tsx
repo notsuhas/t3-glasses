@@ -1,6 +1,7 @@
-import { optionLabel } from "../../i18n/setup.ts";
 import { Host, Picker } from "@expo/ui";
 import { SegmentedControl } from "@expo/ui/community/segmented-control";
+
+import { optionLabel } from "../../i18n/setup.ts";
 
 interface IChoice {
   label: string;
@@ -22,6 +23,7 @@ export function Choice(props: IChoice) {
         accessibilityLabel={label}
         onChange={(event) => {
           const selected = options[event.nativeEvent.selectedSegmentIndex];
+
           if (selected) onChange(selected);
         }}
       />

@@ -1,5 +1,6 @@
 import type { SFSymbol } from "expo-symbols";
 import { Pressable } from "react-native";
+
 import { colors, layout } from "../theme/tokens.ts";
 import { Icon } from "./Icon.tsx";
 import { Text } from "./Text.tsx";

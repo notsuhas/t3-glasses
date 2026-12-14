@@ -1,8 +1,9 @@
-import { t } from "../../../i18n/setup.ts";
-import { Platform } from "react-native";
 import { router } from "expo-router";
 import { useState } from "react";
+import { Platform } from "react-native";
 import { Alert, Share, TextInput } from "react-native";
+
+import { t } from "../../../i18n/setup.ts";
 import { useSettings } from "../../../state/preferences.ts";
 import { useSession } from "../../../state/session.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";

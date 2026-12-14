@@ -1,6 +1,7 @@
 import type { SFSymbol } from "expo-symbols";
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
+
 import { colors, layout } from "../theme/tokens.ts";
 import { Icon } from "./Icon.tsx";
 import { Text } from "./Text.tsx";

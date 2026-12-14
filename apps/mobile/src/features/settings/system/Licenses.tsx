@@ -1,5 +1,6 @@
-import { t } from "../../../i18n/setup.ts";
 import { Linking } from "react-native";
+
+import { t } from "../../../i18n/setup.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Row } from "../../../ui/primitives/Row.tsx";
 import { Section } from "../../../ui/primitives/Section.tsx";

@@ -1,10 +1,12 @@
-import { useTranslation } from "../../../i18n/setup.ts";
-import { INSTRUCTION_VARIABLES } from "@repo/core/instructions";
-import { useSession } from "../../../state/session.ts";
 import { router } from "expo-router";
 import { useRef, useState } from "react";
 import { TextInput, View } from "react-native";
+
+import { INSTRUCTION_VARIABLES } from "@repo/core/instructions";
+
+import { useTranslation } from "../../../i18n/setup.ts";
 import { useSettings } from "../../../state/preferences.ts";
+import { useSession } from "../../../state/session.ts";
 import { back } from "../../../ui/navigation/actions.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";

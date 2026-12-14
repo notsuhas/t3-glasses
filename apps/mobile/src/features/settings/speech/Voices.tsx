@@ -1,6 +1,7 @@
-import { t, optionLabel } from "../../../i18n/setup.ts";
-import { Platform } from "react-native";
 import { router } from "expo-router";
+import { Platform } from "react-native";
+
+import { t, optionLabel } from "../../../i18n/setup.ts";
 import { useSettings } from "../../../state/preferences.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";

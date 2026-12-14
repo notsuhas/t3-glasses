@@ -44,6 +44,11 @@ export default defineConfig({
     "*.{kt,kts}": "ktlint -F",
   },
   fmt: {
+    sortImports: {
+      internalPattern: ["@repo/"],
+      groups: [["builtin", "external"], "internal", ["parent", "sibling", "index"]],
+      newlinesBetween: true,
+    },
     ignorePatterns: ["docs/**", "**/*.md", "apps/mobile/ios/**", "apps/mobile/android/**"],
   },
   lint: {

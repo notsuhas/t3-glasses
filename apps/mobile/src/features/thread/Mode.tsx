@@ -1,12 +1,12 @@
-import { optionLabel, useTranslation } from "../../i18n/setup.ts";
 import { MenuView } from "@expo/ui/community/menu";
-import { Text } from "../../ui/primitives/Text.tsx";
 import { router } from "expo-router";
+
+import { optionLabel, useTranslation } from "../../i18n/setup.ts";
 import { useSettings, useAgent } from "../../state/preferences.ts";
 import { direct, defaultAgent } from "../../state/preview/data.ts";
 import { saveThread } from "../../state/threads.ts";
 import { Glass } from "../../ui/glass/Glass.tsx";
-
+import { Text } from "../../ui/primitives/Text.tsx";
 import type { ISelection } from "../picker/model.ts";
 import type { IThread } from "./model.ts";
 

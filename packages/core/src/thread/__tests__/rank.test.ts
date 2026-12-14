@@ -50,6 +50,7 @@ test.each<[string, ITitleHit[], IMessageHit[], string[], boolean]>([
 
   expect(result.matches.map(({ threadId }) => threadId)).toEqual(ids);
   expect(result.clearWinner).toBe(clearWinner);
+
   if (messageHits.includes(corroboration)) expect(result.matches[0]?.snippet).toBe(message.snippet);
 });
 

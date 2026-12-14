@@ -1,8 +1,8 @@
-import { useTranslation } from "../../i18n/setup.ts";
-import { search } from "./results.ts";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, TextInput, View } from "react-native";
+
+import { useTranslation } from "../../i18n/setup.ts";
 import { useSettings } from "../../state/preferences.ts";
 import { useThreads } from "../../state/threads.ts";
 import { Choice } from "../../ui/controls/Choice.tsx";
@@ -13,6 +13,7 @@ import { Icon } from "../../ui/primitives/Icon.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
 import { colors, layout } from "../../ui/theme/tokens.ts";
 import { Match } from "./Match.tsx";
+import { search } from "./results.ts";
 
 const all = "allProjects";
 

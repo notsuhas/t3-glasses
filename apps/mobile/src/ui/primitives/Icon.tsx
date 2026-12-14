@@ -1,5 +1,6 @@
-import { symbols } from "../theme/symbols.ts";
 import { SymbolView, type SFSymbol } from "expo-symbols";
+
+import { symbols } from "../theme/symbols.ts";
 import { colors } from "../theme/tokens.ts";
 
 interface IIcon {

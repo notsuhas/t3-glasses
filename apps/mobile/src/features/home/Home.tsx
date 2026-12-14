@@ -1,8 +1,8 @@
-import { useTranslation } from "../../i18n/setup.ts";
-import { steps } from "../onboarding/steps.ts";
 import { Redirect, router } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
+
+import { useTranslation } from "../../i18n/setup.ts";
 import { greeting } from "../../platform/clock.ts";
 import { useSettings } from "../../state/preferences.ts";
 import { user } from "../../state/preview/data.ts";
@@ -15,6 +15,7 @@ import { Icon } from "../../ui/primitives/Icon.tsx";
 import { Section } from "../../ui/primitives/Section.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
 import { colors, layout } from "../../ui/theme/tokens.ts";
+import { steps } from "../onboarding/steps.ts";
 import { Composer } from "../thread/Composer.tsx";
 import { GlassesPill } from "./GlassesPill.tsx";
 

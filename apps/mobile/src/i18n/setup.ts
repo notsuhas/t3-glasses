@@ -1,8 +1,10 @@
-import { options } from "./config.ts";
-import { BRAND } from "@repo/core/brand";
 import { getLocales } from "expo-localization";
 import i18next from "i18next";
 import { initReactI18next, useTranslation as useLocale } from "react-i18next";
+
+import { BRAND } from "@repo/core/brand";
+
+import { options } from "./config.ts";
 import { english } from "./english.ts";
 import type { TOption, TTranslate } from "./keys.ts";
 

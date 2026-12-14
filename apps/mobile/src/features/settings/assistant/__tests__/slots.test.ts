@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+
 import { activate, profileSlots } from "../slots.ts";
 
 test("unconfigured profile slots revert to defaults without losing shared settings", () => {

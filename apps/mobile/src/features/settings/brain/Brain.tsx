@@ -1,5 +1,6 @@
-import { useTranslation, optionLabel } from "../../../i18n/setup.ts";
 import { router } from "expo-router";
+
+import { useTranslation, optionLabel } from "../../../i18n/setup.ts";
 import { useSettings, useAgent } from "../../../state/preferences.ts";
 import { direct } from "../../../state/preview/data.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";

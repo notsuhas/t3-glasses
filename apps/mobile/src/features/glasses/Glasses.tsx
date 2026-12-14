@@ -1,8 +1,9 @@
-import { useTranslation, optionLabel } from "../../i18n/setup.ts";
-import { Platform } from "react-native";
 import { router } from "expo-router";
 import type { SFSymbol } from "expo-symbols";
+import { Platform } from "react-native";
 import { Pressable, View } from "react-native";
+
+import { useTranslation, optionLabel } from "../../i18n/setup.ts";
 import { useSettings } from "../../state/preferences.ts";
 import { glasses } from "../../state/preview/data.ts";
 import { Look } from "../../ui/art/Look.tsx";

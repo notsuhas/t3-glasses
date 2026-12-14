@@ -1,7 +1,8 @@
-import { useTranslation, optionLabel } from "../../i18n/setup.ts";
-import { Platform } from "react-native";
 import { router } from "expo-router";
+import { Platform } from "react-native";
 import { View } from "react-native";
+
+import { useTranslation, optionLabel } from "../../i18n/setup.ts";
 import { useSettings, useAgent } from "../../state/preferences.ts";
 import { glasses } from "../../state/preview/data.ts";
 import { Row } from "../../ui/primitives/Row.tsx";

@@ -1,5 +1,6 @@
-import { AppError } from "@repo/core/errors";
 import { z } from "zod";
+
+import { AppError } from "@repo/core/errors";
 
 import { HTTP_STATUS, PROTOCOL } from "../protocol/constants.ts";
 import { bearer, errorForStatus, isOk, sendHttp } from "./http.ts";

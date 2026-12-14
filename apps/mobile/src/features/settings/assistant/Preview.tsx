@@ -1,9 +1,10 @@
-import { useTranslation, optionLabel } from "../../../i18n/setup.ts";
-import { useSession } from "../../../state/session.ts";
-import { useEffect } from "react";
 import { router } from "expo-router";
+import { useEffect } from "react";
 import { View } from "react-native";
+
+import { useTranslation, optionLabel } from "../../../i18n/setup.ts";
 import { useAgent, useSettings } from "../../../state/preferences.ts";
+import { useSession } from "../../../state/session.ts";
 import { back } from "../../../ui/navigation/actions.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";
@@ -19,6 +20,7 @@ export function Preview() {
   const { preview: draft, showPreview } = useSession();
 
   useEffect(() => () => showPreview(null), [showPreview]);
+
   const { provider } = useAgent();
   const { variables, source } = useTemplate();
   const values = useSettings((state) => state.values);

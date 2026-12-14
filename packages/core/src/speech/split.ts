@@ -24,6 +24,7 @@ function clean(text: string): string {
 
 function appendChunk(chunks: string[], text: string): void {
   const spoken = clean(text);
+
   if (/[\p{L}\p{N}\p{S}]/u.test(spoken)) chunks.push(spoken);
 }
 
@@ -38,6 +39,7 @@ export function splitSpeakable(
   const { flush = false, readCodeAloud = false } = options;
   const source = deltas.join("");
   const chunks: string[] = [];
+
   let pending = "";
   let cursor = 0;
   let cut = 0;
@@ -49,6 +51,7 @@ export function splitSpeakable(
     if (kind === "incomplete-code" && !flush) return { chunks, remainder: source.slice(cut) };
 
     const speakable = kind === "boundary" || kind === "markup" || readCodeAloud;
+
     pending += speakable ? text : " ";
 
     if (kind === "boundary" && !isPendingPeriod(text, pending, !flush && end === source.length)) {

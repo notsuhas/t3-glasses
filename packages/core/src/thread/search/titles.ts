@@ -27,8 +27,11 @@ function words(text: string): string[] {
 
 function oneEditAway(left: string, right: string): boolean {
   if (Math.abs(left.length - right.length) > 1) return false;
+
   let mismatch = 0;
+
   while (mismatch < left.length && left[mismatch] === right[mismatch]) mismatch += 1;
+
   if (left.length < right.length) return left.slice(mismatch) === right.slice(mismatch + 1);
   if (left.length > right.length) return left.slice(mismatch + 1) === right.slice(mismatch);
 
@@ -58,6 +61,7 @@ export function deriveTitleHits(
   projectId?: string,
 ): ITitleHit[] {
   const terms = words(query);
+
   if (!terms.length) return [];
 
   return rows.flatMap((row) => {

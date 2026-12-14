@@ -1,6 +1,7 @@
-import { t, optionLabel } from "../../../i18n/setup.ts";
-import { Platform } from "react-native";
 import { router } from "expo-router";
+import { Platform } from "react-native";
+
+import { t, optionLabel } from "../../../i18n/setup.ts";
 import { useAgent, useSettings } from "../../../state/preferences.ts";
 import { providers } from "../../../state/preview/data.ts";
 import { useSession } from "../../../state/session.ts";

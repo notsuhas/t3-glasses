@@ -1,5 +1,6 @@
-import { useTranslation } from "../../i18n/setup.ts";
 import { Platform, View } from "react-native";
+
+import { useTranslation } from "../../i18n/setup.ts";
 import { useSettings } from "../../state/preferences.ts";
 import { Group } from "../../ui/glass/Group.tsx";
 import { back } from "../../ui/navigation/actions.ts";

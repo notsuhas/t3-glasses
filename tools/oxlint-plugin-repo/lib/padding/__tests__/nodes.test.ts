@@ -1,5 +1,6 @@
 import { test, expect } from "bun:test";
 import type { ESTree } from "vite-plus/lint/plugins";
+
 import { grouped, needsPadding, insideFunction } from "../nodes.ts";
 
 function node(type: string, extra = {}): ESTree.Node {

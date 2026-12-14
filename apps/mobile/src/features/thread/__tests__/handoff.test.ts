@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+
 import { threads } from "../../../state/preview/data.ts";
 import { finish, selectModel } from "../model.ts";
 

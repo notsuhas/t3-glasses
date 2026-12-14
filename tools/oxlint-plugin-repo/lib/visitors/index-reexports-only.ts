@@ -1,6 +1,6 @@
+import { basename } from "node:path";
 import type { defineRule } from "vite-plus/lint/plugins";
 import { type ESTree } from "vite-plus/lint/plugins";
-import { basename } from "node:path";
 
 type TContext = Parameters<NonNullable<Parameters<typeof defineRule>[0]["create"]>>[0];
 

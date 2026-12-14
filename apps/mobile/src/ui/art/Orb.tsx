@@ -1,5 +1,4 @@
 import Animated from "react-native-reanimated";
-import { motion } from "../motion/tokens.ts";
 import Svg, {
   Defs,
   LinearGradient,
@@ -9,6 +8,8 @@ import Svg, {
   Filter,
   FeGaussianBlur,
 } from "react-native-svg";
+
+import { motion } from "../motion/tokens.ts";
 
 interface IOrb {
   size: number;

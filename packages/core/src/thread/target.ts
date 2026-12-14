@@ -35,6 +35,7 @@ function threadWithinIdleGap(
 ): IThreadActivity | undefined {
   const { current, nowMs } = state;
   const activity = current?.lastRunActivityAtMs;
+
   if (activity === undefined) return undefined;
 
   return nowMs - activity <= idleGapMinutes * MILLISECONDS_PER_MINUTE ? current : undefined;
@@ -73,6 +74,7 @@ function existingTarget(
   homeProjectId: string,
 ): TThreadTarget {
   const { threadId, activeRunId } = thread;
+
   if (!activeRunId) return { kind: "existing", threadId, mode: "start_immediately" };
 
   switch (midRunSpeech) {

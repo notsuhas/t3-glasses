@@ -1,8 +1,9 @@
-import { t } from "../../../i18n/setup.ts";
-import { Platform } from "react-native";
 import { router } from "expo-router";
 import { deleteItemAsync } from "expo-secure-store";
+import { Platform } from "react-native";
 import { Alert } from "react-native";
+
+import { t } from "../../../i18n/setup.ts";
 import { useSettings } from "../../../state/preferences.ts";
 import { useSession } from "../../../state/session.ts";
 import { client } from "../../../state/threads.ts";

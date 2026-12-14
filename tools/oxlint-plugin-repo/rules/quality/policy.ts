@@ -39,7 +39,9 @@ export default defineRule({
 
     function checkTest(node: ESTree.MemberExpression) {
       if (!test) return;
+
       const message = testCall(name(node.property), lines[node.loc.start.line - 2] ?? "");
+
       if (message) report(node, message);
     }
 
@@ -64,6 +66,7 @@ export default defineRule({
       },
       MemberExpression(node) {
         if (checkClock && ambientClock(node)) report(node, "Pass time as an argument.");
+
         checkTest(node);
       },
       NewExpression(node) {

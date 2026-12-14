@@ -1,7 +1,8 @@
-import { useTranslation } from "../../../i18n/setup.ts";
-import { Platform } from "react-native";
 import { router } from "expo-router";
 import { useState } from "react";
+import { Platform } from "react-native";
+
+import { useTranslation } from "../../../i18n/setup.ts";
 import { localTime } from "../../../platform/clock.ts";
 import { useSettings } from "../../../state/preferences.ts";
 import { server } from "../../../state/preview/data.ts";

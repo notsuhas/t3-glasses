@@ -1,11 +1,10 @@
-import { useTranslation, optionLabel } from "../../i18n/setup.ts";
 import { router, useLocalSearchParams } from "expo-router";
 import { useRef, useState, type ComponentRef } from "react";
 import type { ScrollView } from "react-native";
 import { Pressable } from "react-native";
-import { Feedback } from "./actions/Feedback.tsx";
+
+import { useTranslation, optionLabel } from "../../i18n/setup.ts";
 import { useThread } from "../../state/threads.ts";
-import { Bubble } from "./Bubble.tsx";
 import { Glass } from "../../ui/glass/Glass.tsx";
 import { newChat } from "../../ui/navigation/actions.ts";
 import { Page } from "../../ui/navigation/Page.tsx";
@@ -14,6 +13,8 @@ import { IconButton } from "../../ui/primitives/IconButton.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
 import { colors, layout } from "../../ui/theme/tokens.ts";
 import { Card } from "../approvals/Card.tsx";
+import { Feedback } from "./actions/Feedback.tsx";
+import { Bubble } from "./Bubble.tsx";
 import { Composer } from "./Composer.tsx";
 import { Result } from "./work/Result.tsx";
 

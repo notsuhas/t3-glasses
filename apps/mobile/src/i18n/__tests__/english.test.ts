@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { createInstance } from "i18next";
+
 import { announcement } from "../../features/notifications/message.ts";
 import { options } from "../config.ts";
 import type { TTranslate } from "../keys.ts";

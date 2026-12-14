@@ -1,8 +1,8 @@
-import { BRAND } from "@repo/core/brand";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-
 import { z } from "zod";
+
+import { BRAND } from "@repo/core/brand";
 
 const LocalConfig = z.object({
   appleTeamId: z.string().optional(),

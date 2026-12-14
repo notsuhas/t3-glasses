@@ -1,5 +1,6 @@
-import { useTranslation } from "../../i18n/setup.ts";
 import { View } from "react-native";
+
+import { useTranslation } from "../../i18n/setup.ts";
 import { colors, layout } from "../theme/tokens.ts";
 
 interface IDots {

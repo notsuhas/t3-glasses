@@ -1,7 +1,8 @@
 import { BRAND } from "@repo/core/brand";
+
 import type { IProvider, ISelection } from "../../features/picker/model.ts";
-import type { IThread } from "../../features/thread/model.ts";
 import type { IProfile } from "../../features/settings/model.ts";
+import type { IThread } from "../../features/thread/model.ts";
 
 export const user = "Alex";
 

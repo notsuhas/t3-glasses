@@ -1,6 +1,7 @@
-import { t } from "../../i18n/setup.ts";
-import { Platform } from "react-native";
 import type { SFSymbol } from "expo-symbols";
+import { Platform } from "react-native";
+
+import { t } from "../../i18n/setup.ts";
 import { useSettings } from "../../state/preferences.ts";
 import { Chip } from "../../ui/primitives/Chip.tsx";
 import { Row } from "../../ui/primitives/Row.tsx";

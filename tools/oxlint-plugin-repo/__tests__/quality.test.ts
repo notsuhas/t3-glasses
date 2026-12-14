@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+
 import { runFixture } from "./utils.ts";
 
 test("rejects ambient time, focused tests, unexplained skips, suppressions, production fakes and hex colours", () => {

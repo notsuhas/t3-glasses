@@ -1,8 +1,8 @@
-import { useTranslation, optionLabel } from "../../../i18n/setup.ts";
-import { profileSlots } from "./slots.ts";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Platform, TextInput, View } from "react-native";
+
+import { useTranslation, optionLabel } from "../../../i18n/setup.ts";
 import { useSettings, useAgent } from "../../../state/preferences.ts";
 import { back } from "../../../ui/navigation/actions.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
@@ -11,6 +11,7 @@ import { Row } from "../../../ui/primitives/Row.tsx";
 import { Section } from "../../../ui/primitives/Section.tsx";
 import { Text } from "../../../ui/primitives/Text.tsx";
 import { layout } from "../../../ui/theme/tokens.ts";
+import { profileSlots } from "./slots.ts";
 
 export function Profile() {
   const { t } = useTranslation();

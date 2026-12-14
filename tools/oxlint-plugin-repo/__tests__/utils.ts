@@ -1,7 +1,7 @@
+import { spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
-import { spawnSync } from "node:child_process";
 
 const require = createRequire(createRequire(import.meta.url).resolve("vite-plus/package.json"));
 const oxlint = join(dirname(require.resolve("oxlint/package.json")), "bin/oxlint");
@@ -12,6 +12,7 @@ export function runFixture(rule: string, files: Record<string, string>, fix = fa
   try {
     for (const [filename, source] of Object.entries(files)) {
       const path = join(directory, filename);
+
       mkdirSync(dirname(path), { recursive: true });
       writeFileSync(path, source);
     }

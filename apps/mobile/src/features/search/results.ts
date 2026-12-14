@@ -1,4 +1,5 @@
 import { deriveTitleHits, rankThreadMatches } from "@repo/core/thread";
+
 import type { IThread } from "../thread/model.ts";
 
 export function search(items: IThread[], term: string) {

@@ -1,6 +1,7 @@
-import { useTranslation } from "../../../i18n/setup.ts";
-import { Platform } from "react-native";
 import { router } from "expo-router";
+import { Platform } from "react-native";
+
+import { useTranslation } from "../../../i18n/setup.ts";
 import { server } from "../../../state/preview/data.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";

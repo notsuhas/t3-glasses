@@ -1,5 +1,6 @@
-import { optionLabel, useTranslation } from "../../i18n/setup.ts";
 import { useLocalSearchParams } from "expo-router";
+
+import { optionLabel, useTranslation } from "../../i18n/setup.ts";
 import { saveThread, useThread } from "../../state/threads.ts";
 import { back } from "../../ui/navigation/actions.ts";
 import { Sheet } from "../../ui/navigation/Sheet.tsx";

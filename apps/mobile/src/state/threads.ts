@@ -1,4 +1,5 @@
 import { QueryClient, useQuery } from "@tanstack/react-query";
+
 import type { IThread } from "../features/thread/model.ts";
 import { threads } from "./preview/data.ts";
 

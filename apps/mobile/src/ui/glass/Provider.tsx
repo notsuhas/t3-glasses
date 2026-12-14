@@ -1,6 +1,7 @@
 import { isLiquidGlassAvailable } from "expo-glass-effect";
 import { useEffect, useState, type ReactNode } from "react";
 import { AccessibilityInfo, Platform } from "react-native";
+
 import { GlassContext } from "./context.ts";
 
 const transparencyEvent = "reduceTransparencyChanged";

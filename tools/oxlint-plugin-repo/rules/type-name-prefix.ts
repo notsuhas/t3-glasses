@@ -1,5 +1,6 @@
-import { collectExportNames } from "../lib/visitors/type-name-prefix.ts";
 import { defineRule, type ESTree } from "vite-plus/lint/plugins";
+
+import { collectExportNames } from "../lib/visitors/type-name-prefix.ts";
 
 export default defineRule({
   meta: {

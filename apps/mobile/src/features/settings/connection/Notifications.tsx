@@ -1,6 +1,7 @@
-import { useTranslation } from "../../../i18n/setup.ts";
 import { router } from "expo-router";
 import { Pressable } from "react-native";
+
+import { useTranslation } from "../../../i18n/setup.ts";
 import { Orb } from "../../../ui/art/Orb.tsx";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";

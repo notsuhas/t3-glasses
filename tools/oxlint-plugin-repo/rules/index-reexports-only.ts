@@ -1,5 +1,6 @@
-import { checkIndexProgram } from "../lib/visitors/index-reexports-only.ts";
 import { defineRule } from "vite-plus/lint/plugins";
+
+import { checkIndexProgram } from "../lib/visitors/index-reexports-only.ts";
 
 export default defineRule({
   meta: {

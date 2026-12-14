@@ -1,6 +1,7 @@
+import { defineRule, type ESTree } from "vite-plus/lint/plugins";
+
 import { paddingBoundary } from "../lib/padding/boundary.ts";
 import { insideFunction, needsPadding, groupedFields } from "../lib/padding/nodes.ts";
-import { defineRule, type ESTree } from "vite-plus/lint/plugins";
 
 type TNode = ESTree.Node;
 

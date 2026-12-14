@@ -8,6 +8,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
 import { layout } from "../theme/tokens.ts";
 import { Header, type IHeader } from "./Header.tsx";
 

@@ -30,10 +30,10 @@ import {
 } from "./methods/streams.ts";
 import { RPC } from "./protocol/constants.ts";
 import type { TServerConfig } from "./schemas/config.ts";
-import type { TModelSelection } from "./schemas/tolerant.ts";
 import type { TSearchMatch } from "./schemas/results.ts";
 import { parseShellItem, shellSequence, type TShellItem } from "./schemas/shell.ts";
 import { parseThreadItem, threadSequence, type TThreadItem } from "./schemas/thread.ts";
+import type { TModelSelection } from "./schemas/tolerant.ts";
 
 export interface IT3ClientOptions extends IConnectionOptions {
   createId: () => string;

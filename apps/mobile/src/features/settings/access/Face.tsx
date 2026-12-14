@@ -1,4 +1,3 @@
-import { useTranslation } from "../../../i18n/setup.ts";
 import {
   authenticateAsync,
   AuthenticationType,
@@ -6,6 +5,8 @@ import {
 } from "expo-local-authentication";
 import { useState } from "react";
 import { View, Platform } from "react-native";
+
+import { useTranslation } from "../../../i18n/setup.ts";
 import { useAgent, useSettings } from "../../../state/preferences.ts";
 import { useSession } from "../../../state/session.ts";
 import { back } from "../../../ui/navigation/actions.ts";

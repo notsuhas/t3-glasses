@@ -1,6 +1,8 @@
-import { t } from "../../../i18n/setup.ts";
 import { Platform } from "react-native";
+
 import { DEFAULT_INSTRUCTIONS, type TInstructionVariables } from "@repo/core/instructions";
+
+import { t } from "../../../i18n/setup.ts";
 import { localTime, zone } from "../../../platform/clock.ts";
 import { useSettings } from "../../../state/preferences.ts";
 import { glasses, user } from "../../../state/preview/data.ts";

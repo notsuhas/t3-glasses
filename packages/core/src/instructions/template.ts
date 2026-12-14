@@ -29,6 +29,7 @@ function isInstructionVariable(name: string): name is TInstructionVariable {
 
 export function hasValidInstructionVariables(template: string): boolean {
   const literal = template.replaceAll(PLACEHOLDER, "");
+
   if (literal.includes("{{") || literal.includes("}}")) return false;
 
   return Array.from(template.matchAll(PLACEHOLDER)).every(([, name]) =>

@@ -1,6 +1,7 @@
 import type { SFSymbol } from "expo-symbols";
 import { Pressable } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+
 import { motion } from "../motion/tokens.ts";
 import { colors, layout } from "../theme/tokens.ts";
 import { Icon } from "./Icon.tsx";
