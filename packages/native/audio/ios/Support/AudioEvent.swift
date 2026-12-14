@@ -13,12 +13,14 @@ enum AudioEvent {
 
   static let playbackEnd = "onPlaybackEnd"
 
+  static let playbackLevel = "onPlaybackLevel"
+
   static let bargeIn = "onBargeIn"
 
   static let pluginEvent = "onPluginEvent"
 
   static let all = [
-    routeChange, interruption, captureState, captureLevel, pcm, playbackStart, playbackEnd, bargeIn,
-    pluginEvent,
+    routeChange, interruption, captureState, captureLevel, pcm, playbackStart, playbackEnd, playbackLevel,
+    bargeIn, pluginEvent,
   ]
 }

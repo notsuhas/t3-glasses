@@ -15,6 +15,8 @@ internal object AudioEvent {
 
     const val PLAYBACK_END = "onPlaybackEnd"
 
+    const val PLAYBACK_LEVEL = "onPlaybackLevel"
+
     const val BARGE_IN = "onBargeIn"
 
     const val PLUGIN_EVENT = "onPluginEvent"
@@ -28,6 +30,7 @@ internal object AudioEvent {
             PCM,
             PLAYBACK_START,
             PLAYBACK_END,
+            PLAYBACK_LEVEL,
             BARGE_IN,
             PLUGIN_EVENT,
         )

@@ -11,6 +11,7 @@ internal class PcmTrack(
     val channels: Int,
     communication: Boolean,
     private val onMarker: (PcmTrack) -> Unit,
+    private val onLevel: (PcmTrack, Float) -> Unit,
 ) {
     private val format =
         AudioFormat
@@ -45,6 +46,8 @@ internal class PcmTrack(
 
     private val writer = Executors.newSingleThreadExecutor()
 
+    private val envelope = LevelEnvelope(sampleRate, channels)
+
     @Volatile
     private var released = false
 
@@ -58,10 +61,12 @@ internal class PcmTrack(
             object : AudioTrack.OnPlaybackPositionUpdateListener {
                 override fun onMarkerReached(track: AudioTrack) = onMarker(this@PcmTrack)
 
-                override fun onPeriodicNotification(track: AudioTrack) = Unit
+                override fun onPeriodicNotification(track: AudioTrack) =
+                    onLevel(this@PcmTrack, envelope.level(position))
             },
             AudioRuntime.mainHandler,
         )
+        track.positionNotificationPeriod = sampleRate / LEVEL_RATE
 
         track.play()
     }
@@ -69,6 +74,7 @@ internal class PcmTrack(
     // Returns the frame position at which these samples finish playing.
     fun write(samples: ShortArray): Long {
         queuedFrames += samples.size / channels
+        envelope.append(samples)
 
         writer.execute {
             if (!released) track.write(samples, 0, samples.size, AudioTrack.WRITE_BLOCKING)
@@ -93,5 +99,10 @@ internal class PcmTrack(
         track.flush()
         writer.execute { track.release() }
         writer.shutdown()
+    }
+
+    private companion object {
+        // Level events per second of played audio.
+        const val LEVEL_RATE = 50
     }
 }

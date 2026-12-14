@@ -21,6 +21,7 @@ export type TAudioEvents = {
   onPcm: (event: IPcmEvent) => void;
   onPlaybackStart: (event: { utteranceId: string }) => void;
   onPlaybackEnd: (event: { utteranceId: string; reason: TPlaybackEnd }) => void;
+  onPlaybackLevel: (event: { rms: number }) => void;
   onBargeIn: (event: { source: string }) => void;
   onPluginEvent: (event: { pluginId: string; name: string; body: Record<string, unknown> }) => void;
 };

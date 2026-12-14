@@ -98,6 +98,14 @@ internal object PlaybackController {
         track?.release()
         track = null
         AudioSessionController.setDucking(false)
+        AudioEmitter.emit(AudioEvent.PLAYBACK_LEVEL, mapOf("rms" to 0.0))
+    }
+
+    private fun levelReached(
+        source: PcmTrack,
+        rms: Float,
+    ) {
+        if (source === track) AudioEmitter.emit(AudioEvent.PLAYBACK_LEVEL, mapOf("rms" to rms.toDouble()))
     }
 
     private fun connect(
@@ -120,9 +128,12 @@ internal object PlaybackController {
 
         current?.release()
 
-        return PcmTrack(sampleRate, channels, AudioSessionController.isCommunication, ::markerReached).also {
-            track =
-                it
-        }
+        return PcmTrack(
+            sampleRate,
+            channels,
+            AudioSessionController.isCommunication,
+            ::markerReached,
+            ::levelReached,
+        ).also { track = it }
     }
 }

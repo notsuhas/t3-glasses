@@ -13,6 +13,10 @@ final class PlaybackController {
 
   private var finished: Set<String> = []
 
+  private var envelope = LevelEnvelope(sampleRate: 24000)
+
+  private var levelTimer: DispatchSourceTimer?
+
   // Bumped on stop so completions from flushed buffers are ignored.
   private var generation = 0
 
@@ -28,6 +32,7 @@ final class PlaybackController {
     }
 
     scheduled[utteranceId, default: 0] += 1
+    envelope.append(buffer, at: renderTime().map { Int($0.sampleTime) } ?? 0)
 
     let generation = generation
 
@@ -40,6 +45,8 @@ final class PlaybackController {
     if !player.isPlaying {
       player.play()
     }
+
+    startLevels()
   }
 
   func finish(_ utteranceId: String) {
@@ -94,6 +101,10 @@ final class PlaybackController {
   private func idle() {
     guard scheduled.isEmpty else { return }
 
+    // Restarts the player timeline at zero so the next utterance's levels line up.
+    player.stop()
+    envelope.reset()
+    stopLevels()
     try? AudioSessionController.shared.setDucking(false)
     AudioEngineHost.shared.stopIfIdle()
   }
@@ -112,5 +123,43 @@ final class PlaybackController {
 
     engine.connect(player, to: engine.mainMixerNode, format: next)
     format = next
+    envelope = LevelEnvelope(sampleRate: next.sampleRate)
+  }
+
+  private func renderTime() -> AVAudioTime? {
+    guard player.isPlaying, let now = player.lastRenderTime else { return nil }
+
+    return player.playerTime(forNodeTime: now)
+  }
+
+  private func startLevels() {
+    guard levelTimer == nil else { return }
+
+    let timer = DispatchSource.makeTimerSource(queue: .main)
+
+    timer.schedule(deadline: .now(), repeating: .milliseconds(20), leeway: .milliseconds(2))
+    timer.setEventHandler {
+      MainActor.assumeIsolated { PlaybackController.shared.emitLevel() }
+    }
+    timer.resume()
+    levelTimer = timer
+  }
+
+  private func stopLevels() {
+    guard let levelTimer else { return }
+
+    levelTimer.cancel()
+    self.levelTimer = nil
+    AudioEmitter.shared.emit(AudioEvent.playbackLevel, ["rms": 0])
+  }
+
+  // Looks up what is audible now: the render position minus the route's output latency.
+  private func emitLevel() {
+    guard let time = renderTime() else { return }
+
+    let latency = Int(AVAudioSession.sharedInstance().outputLatency * time.sampleRate)
+    let rms = envelope.level(at: Int(time.sampleTime) - latency)
+
+    AudioEmitter.shared.emit(AudioEvent.playbackLevel, ["rms": Double(rms)])
   }
 }
