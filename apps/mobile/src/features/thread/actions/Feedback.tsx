@@ -10,7 +10,6 @@ import { Chip } from "../../../ui/primitives/Chip.tsx";
 import { IconButton } from "../../../ui/primitives/IconButton.tsx";
 import { layout } from "../../../ui/theme/tokens.ts";
 import type { IThread } from "../model.ts";
-import { resize } from "../motion.ts";
 import { copyText, shareText } from "./share.ts";
 
 interface IFeedback {
@@ -69,19 +68,7 @@ export function Feedback(props: IFeedback) {
 
       <View style={layout.grow} />
 
-      <Animated.View layout={resize} style={styles.group}>
-        <Chip label={t("thread.openInT3")} icon="arrow.up.right.square" onPress={openServer} />
-
-        {running && (
-          <Animated.View entering={appear} exiting={leave}>
-            <Chip
-              tone="danger"
-              label={t("thread.cancelRun")}
-              onPress={() => router.push({ pathname: "/cancel", params: { id } })}
-            />
-          </Animated.View>
-        )}
-      </Animated.View>
+      <Chip label={t("thread.openInT3")} icon="arrow.up.right.square" onPress={openServer} />
     </View>
   );
 }
