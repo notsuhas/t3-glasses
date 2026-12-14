@@ -2,6 +2,8 @@ import { useLocalSearchParams, useNavigation } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 
+import type { IT3Client } from "@repo/t3-client";
+
 import { optionLabel, useTranslation } from "../../i18n/setup.ts";
 import { useSettings } from "../../state/preferences.ts";
 import { useT3 } from "../../state/t3/context.ts";
@@ -12,7 +14,33 @@ import { Sheet } from "../../ui/navigation/Sheet.tsx";
 import { Button } from "../../ui/primitives/Button.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
 import { colors, layout } from "../../ui/theme/tokens.ts";
-import { finish } from "../thread/model.ts";
+import { finish, type IThread } from "../thread/model.ts";
+
+interface IStopRun {
+  demo: boolean;
+  api: IT3Client | undefined;
+  thread: IThread;
+  threadId: string;
+  runId: string | undefined;
+  summary: string;
+}
+
+async function stopRun(run: IStopRun): Promise<"done" | "unreachable" | "failed"> {
+  const { demo, api, thread, threadId, runId, summary } = run;
+
+  if (demo) {
+    saveThread(finish(thread, "cancelled", summary));
+
+    return "done";
+  }
+
+  if (!api || !runId) return "unreachable";
+
+  return api.interruptRun({ threadId, runId }).then(
+    () => "done",
+    () => "failed",
+  );
+}
 
 export function Cancel() {
   const { t } = useTranslation();
@@ -25,41 +53,36 @@ export function Cancel() {
   const [saving, save] = useState(false);
   const [failed, fail] = useState(false);
 
-  if (!thread || thread.status !== "running" || runId !== thread.runId)
+  const live = thread?.status === "running" && runId === thread.runId;
+
+  if (!thread || !live)
     return (
       <Sheet title={t("tasks.cancelRun")}>
         <Text>{t("tasks.notRunning")}</Text>
       </Sheet>
     );
 
+  function finished() {
+    haptics.destructiveConfirm();
+
+    if (navigation.isFocused()) back();
+  }
+
   async function cancel() {
-    if (saving || thread?.status !== "running" || runId !== thread.runId) return;
+    if (saving || !thread || !live) return;
 
     save(true);
     fail(false);
 
-    if (demo) {
-      saveThread(finish(thread, "cancelled", t("tasks.runCancelledChangesAlreadyMadeAreStill")));
-    } else if (api && runId) {
-      try {
-        await api.interruptRun({ threadId: id, runId });
-      } catch {
-        save(false);
-        fail(true);
-        haptics.runFailed();
+    const summary = t("tasks.runCancelledChangesAlreadyMadeAreStill");
+    const outcome = await stopRun({ demo, api, thread, threadId: id, runId, summary });
 
-        return;
-      }
-    } else {
-      save(false);
-      fail(true);
+    if (outcome === "done") return finished();
 
-      return;
-    }
+    save(false);
+    fail(true);
 
-    haptics.destructiveConfirm();
-
-    if (navigation.isFocused()) back();
+    if (outcome === "failed") haptics.runFailed();
   }
 
   return (
