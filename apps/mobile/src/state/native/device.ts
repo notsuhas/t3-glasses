@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { useShallow } from "zustand/react/shallow";
 
 import {
   glasses,
@@ -39,8 +40,13 @@ export function register() {
 }
 
 export function useWearable() {
-  const { registration, devices, session } = useDevice();
-  const { deviceId, mock } = useSettings((state) => state.settings.glasses);
+  const [registration, devices, session] = useDevice(
+    useShallow((state) => [state.registration, state.devices, state.session]),
+  );
+
+  const [deviceId, mock] = useSettings(
+    useShallow(({ settings }) => [settings.glasses.deviceId, settings.glasses.mock]),
+  );
 
   const active = devices.find(
     (item) => item.linkState === "connected" && (!deviceId || item.deviceId === deviceId),

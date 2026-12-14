@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider, skipToken, useQuery } from "@tanstack/react-query";
 import { getItemAsync } from "expo-secure-store";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { useShallow } from "zustand/react/shallow";
 
 import { AppError } from "@repo/core/errors";
 import type { IT3Client, TConnectionState } from "@repo/t3-client";
@@ -24,14 +25,17 @@ const cache = new QueryClient();
 export function Provider(props: IProvider) {
   const { children } = props;
 
-  const {
-    demo,
-    settings: { connection },
-  } = useSettings();
+  const [id, address] = useSettings(
+    useShallow(({ demo, settings }) => {
+      if (demo) return [undefined, undefined];
 
-  const active = connection.servers.find((item) => item.id === connection.activeServerId);
-  const id = demo ? undefined : active?.id;
-  const address = active?.addresses[0];
+      const { connection } = settings;
+      const active = connection.servers.find((item) => item.id === connection.activeServerId);
+
+      return [active?.id, active?.addresses[0]];
+    }),
+  );
+
   const [generation, restart] = useState(0);
   const session = useMemo(() => ({ id, address, generation }), [id, address, generation]);
   const scope = JSON.stringify([id, generation]);
@@ -51,7 +55,7 @@ export function Provider(props: IProvider) {
     cache,
   ).data;
 
-  const config = useQuery(
+  const { data: config } = useQuery(
     { queryKey: [scope, "config"], queryFn: api ? api.getConfig : skipToken, retry: false },
     cache,
   );
@@ -115,18 +119,21 @@ export function Provider(props: IProvider) {
     };
   }, [id, address, session, scope, shellKey]);
 
+  const context = useMemo(
+    () => ({
+      api,
+      config,
+      status,
+      scope,
+      shell: shell ?? empty,
+      refresh: () => restart((n) => n + 1),
+    }),
+    [api, config, status, scope, shell],
+  );
+
   return (
     <QueryClientProvider client={cache}>
-      <Context.Provider
-        value={{
-          api,
-          config: config.data,
-          status,
-          scope,
-          shell: shell ?? empty,
-          refresh: () => restart((n) => n + 1),
-        }}
-      >
+      <Context.Provider value={context}>
         {api && status === "connected" && (
           <ApprovalTimeouts api={api} threads={shell?.threads ?? []} />
         )}

@@ -1,3 +1,5 @@
+import { useShallow } from "zustand/react/shallow";
+
 import type { TProvider, TRuntimeMode } from "@repo/t3-client";
 
 import type { IProvider, ISelection } from "../../features/picker/model.ts";
@@ -39,33 +41,33 @@ export function useProviders() {
 export function useAgent(): ISelection {
   const { config } = useT3();
 
-  const {
-    settings: { brain },
-    demo,
-  } = useSettings();
+  const [demo, providerId, modelId, effort] = useSettings(
+    useShallow(({ demo, settings }) => {
+      const agent = settings.brain.agent;
+
+      return [demo, agent.providerId, agent.modelId, agent.effort];
+    }),
+  );
 
   const providers = useProviders();
-  const agent = brain.agent;
 
-  if (demo && !agent.providerId) return defaultAgent;
+  if (demo && !providerId) return defaultAgent;
 
-  if (demo && agent.providerId === "directModel")
-    return { provider: agent.providerId, model: agent.modelId ?? "", effort: agent.effort ?? "" };
+  if (demo && providerId === "directModel")
+    return { provider: providerId, model: modelId ?? "", effort: effort ?? "" };
 
-  const option = providers.find((item) => item.name === agent.providerId) ?? providers[0];
+  const option = providers.find((item) => item.name === providerId) ?? providers[0];
 
   const preferred = config?.providers
     .find((p) => p.instanceId === option?.name)
     ?.models.find((item) => item.isDefault);
 
-  const model = option?.models.find(
-    ([id]) => option.name === agent.providerId && id === agent.modelId,
-  );
+  const model = option?.models.find(([id]) => option.name === providerId && id === modelId);
 
   return {
     provider: option?.name ?? t("options.unknown"),
     model: model?.[0] ?? preferred?.slug ?? option?.models[0]?.[0] ?? "",
-    effort: demo ? (agent.effort ?? defaultAgent.effort) : "",
+    effort: demo ? (effort ?? defaultAgent.effort) : "",
   };
 }
 
