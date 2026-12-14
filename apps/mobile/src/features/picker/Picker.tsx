@@ -32,7 +32,9 @@ export function Picker() {
 
   return (
     <Sheet title={t("common.agentModel")}>
-      <Text kind="caption">{t("picker.switchingKeepsThisThreadT3HandsOver")}</Text>
+      <Text kind="caption">
+        {t(id ? "picker.switchingKeepsThisThreadT3HandsOver" : "picker.defaultForNewChats")}
+      </Text>
 
       <Section flat title={t("picker.fromHost", { host })}>
         <View>
