@@ -45,16 +45,17 @@ export function DeviceHero(props: IDeviceHero) {
   const waiting = status === "connecting" || status === "pairing";
   const online = status === "connected";
   const battery = online ? device?.batteryLevel : null;
-  const label = device?.name || t("common.glasses");
 
   const pulse = usePulse(waiting);
 
   return (
     <View style={{ gap: 16 }}>
       <View style={{ alignItems: "center", gap: 8 }}>
-        <Text kind="title" center>
-          {label}
-        </Text>
+        {device?.name && (
+          <Text kind="title" center>
+            {device.name}
+          </Text>
+        )}
 
         <Animated.View
           key={status}
