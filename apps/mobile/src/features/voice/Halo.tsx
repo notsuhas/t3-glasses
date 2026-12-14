@@ -31,9 +31,9 @@ export function Halo(props: IHalo) {
             <LinearGradient id="glow" x1="0%" y1="85%" x2="100%" y2="15%">
               <Stop offset="0" stopColor="rgba(0,215,197,1)" />
 
-              <Stop offset=".4" stopColor={colors.active} />
+              <Stop offset="0.4" stopColor={colors.active} />
 
-              <Stop offset=".75" stopColor={colors.violet} />
+              <Stop offset="0.75" stopColor={colors.violet} />
 
               <Stop offset="1" stopColor="rgba(243,117,251,1)" />
             </LinearGradient>

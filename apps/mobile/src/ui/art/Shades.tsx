@@ -24,14 +24,14 @@ const xml = `<svg viewBox="0 0 340 142">
 <defs>
 <linearGradient id="frame" x2="100%" y2="100%">
 <stop offset="0" stop-color="rgba(88,91,94,1)"/>
-<stop offset=".25" stop-color="rgba(19,21,22,1)"/>
-<stop offset=".5" stop-color="rgba(38,40,41,1)"/>
-<stop offset=".75" stop-color="rgba(6,7,7,1)"/>
+<stop offset="0.25" stop-color="rgba(19,21,22,1)"/>
+<stop offset="0.5" stop-color="rgba(38,40,41,1)"/>
+<stop offset="0.75" stop-color="rgba(6,7,7,1)"/>
 <stop offset="1" stop-color="rgba(55,56,56,1)"/>
 </linearGradient>
 <linearGradient id="lens" x2="20%" y2="100%">
 <stop offset="0" stop-color="rgba(19,28,33,1)"/>
-<stop offset=".5" stop-color="rgba(54,68,67,1)"/>
+<stop offset="0.5" stop-color="rgba(54,68,67,1)"/>
 <stop offset="1" stop-color="rgba(72,82,71,1)"/>
 </linearGradient>
 </defs>

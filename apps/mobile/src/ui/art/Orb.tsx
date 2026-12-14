@@ -53,9 +53,9 @@ export function Orb(props: IOrb) {
           <LinearGradient id="light" x1="5%" y1="82%" x2="97%" y2="11%">
             <Stop offset="0" stopColor="rgba(41,235,220,1)" />
 
-            <Stop offset=".33" stopColor="rgba(43,171,255,1)" />
+            <Stop offset="0.33" stopColor="rgba(43,171,255,1)" />
 
-            <Stop offset=".67" stopColor="rgba(44,99,255,1)" />
+            <Stop offset="0.67" stopColor="rgba(44,99,255,1)" />
 
             <Stop offset="1" stopColor="rgba(151,95,255,1)" />
           </LinearGradient>

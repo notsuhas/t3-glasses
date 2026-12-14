@@ -47,7 +47,7 @@ export function Look(props: ILook) {
   const xml = `<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice">
  <defs><linearGradient id="scene" x2="30%" y2="100%">
  <stop offset="0" stop-color="${sky ? "rgba(64,141,206,1)" : "rgba(217,225,229,1)"}"/>
- <stop offset=".5" stop-color="${sky ? "rgba(206,228,238,1)" : "rgba(242,206,159,1)"}"/>
+ <stop offset="0.5" stop-color="${sky ? "rgba(206,228,238,1)" : "rgba(242,206,159,1)"}"/>
  <stop offset="1" stop-color="rgba(168,108,70,1)"/>
  </linearGradient></defs>
  <path fill="url(#scene)" d="M0 0h200v200H0Z"/>
