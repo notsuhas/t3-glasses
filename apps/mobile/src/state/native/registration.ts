@@ -64,8 +64,13 @@ export function useRegistration() {
     return () => subscriptions.forEach((subscription) => subscription.remove());
   }, []);
 
+  // No disable in cleanup: a reload's stale cleanup would land after the new context paired.
   useEffect(() => {
-    if (!mock) return;
+    if (!mock) {
+      void glasses.setMockEnabled(false).catch(wearableError);
+
+      return;
+    }
 
     let disposed = false;
 
@@ -83,7 +88,6 @@ export function useRegistration() {
 
     return () => {
       disposed = true;
-      void glasses.setMockEnabled(false).catch(wearableError);
     };
   }, [mock]);
 }

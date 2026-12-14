@@ -30,7 +30,10 @@ internal object MockController {
         kit.enable(MockDeviceKitConfig())
     }
 
+    // Idempotent so a JS reload reuses the paired mock instead of adding another.
     fun pair(context: Context): String {
+        glasses.keys.firstOrNull()?.let { return it }
+
         val device = MockDeviceKit.getInstance(context).pairGlasses(GlassesModel.RAYBAN_META).orThrow()
         val id = device.deviceIdentifier.identifier
 

@@ -24,12 +24,15 @@ final class MockController {
         await MockDeviceKit.shared.disable()
       }
     #else
-      throw GlassesError.unavailable("mock glasses in release builds")
+      if enabled { throw GlassesError.unavailable("mock glasses in release builds") }
     #endif
   }
 
+  // Idempotent so a JS reload reuses the paired mock instead of adding another.
   func pair() throws -> String {
     #if DEBUG
+      if let id = glasses.keys.first { return id }
+
       let device = try MockDeviceKit.shared.pairGlasses(model: .rayBanMeta)
 
       glasses[device.deviceIdentifier] = device

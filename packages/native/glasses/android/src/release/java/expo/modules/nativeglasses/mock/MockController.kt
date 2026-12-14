@@ -7,7 +7,9 @@ internal object MockController {
     fun setEnabled(
         enabled: Boolean,
         context: Context,
-    ): Unit = throw unavailable()
+    ) {
+        if (enabled) throw unavailable()
+    }
 
     fun pair(context: Context): String = throw unavailable()
 
