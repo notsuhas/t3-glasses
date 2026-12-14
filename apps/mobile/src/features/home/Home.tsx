@@ -1,114 +1,127 @@
-import { Redirect, router } from "expo-router";
-import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { Redirect } from "expo-router";
+import { type ComponentRef, useRef } from "react";
+import { StyleSheet, View, type ViewProps } from "react-native";
+import {
+  KeyboardStickyView,
+  useReanimatedKeyboardAnimation,
+} from "react-native-keyboard-controller";
+import Animated, {
+  useAnimatedProps,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+} from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTranslation } from "../../i18n/setup.ts";
 import { greeting } from "../../platform/clock.ts";
 import { user as sample } from "../../state/demo/data.ts";
 import { useSettings } from "../../state/preferences.ts";
-import { useThreads } from "../../state/threads.ts";
 import { Orb } from "../../ui/art/Orb.tsx";
-import { openThread } from "../../ui/navigation/actions.ts";
-import { Page } from "../../ui/navigation/Page.tsx";
-import { Button } from "../../ui/primitives/Button.tsx";
-import { Icon } from "../../ui/primitives/Icon.tsx";
-import { Section } from "../../ui/primitives/Section.tsx";
+import { useReduced } from "../../ui/motion/use-reduced.ts";
+import { Header } from "../../ui/navigation/Header.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
-import { colors, layout } from "../../ui/theme/tokens.ts";
+import { layout } from "../../ui/theme/tokens.ts";
 import { steps } from "../onboarding/steps.ts";
 import { Composer } from "../thread/Composer.tsx";
+import { useVoiceOrigin } from "../voice/use-origin.ts";
+import { Activity } from "./Activity.tsx";
 import { GlassesPill } from "./GlassesPill.tsx";
+
+const size = 146;
+const compact = 104;
+
+const styles = StyleSheet.create({
+  space: { flexGrow: 1, justifyContent: "center" },
+  orb: { alignSelf: "center", width: size, height: size },
+  content: { flexGrow: 1, paddingTop: 24, paddingBottom: 16, gap: 18 },
+  greeting: { fontSize: 27, fontWeight: "500", lineHeight: 35, letterSpacing: -0.9 },
+  sections: { gap: 24 },
+});
 
 export function Home() {
   const { t } = useTranslation();
+  const setup = useSettings((state) => state.step < steps.length);
+  const user = useSettings((state) => (state.demo ? sample : state.settings.assistant.userName));
+  const { top, bottom } = useSafeAreaInsets();
+  const inset = Math.max(bottom, 12);
+  const { progress } = useReanimatedKeyboardAnimation();
+  const reduced = useReduced();
+  const scroll = useSharedValue(0);
+  const space = useSharedValue(size);
 
-  const { step, demo, settings } = useSettings();
-  const user = demo ? sample : settings.assistant.userName;
-  const threads = useThreads();
-  const [typing, setTyping] = useState(false);
+  const orbRef = useRef<ComponentRef<typeof View>>(null);
 
-  if (step < steps.length) return <Redirect href="/setup" />;
+  useVoiceOrigin(orbRef);
 
-  const running = threads.filter((thread) => thread.status === "running").slice(0, 2);
+  const onScroll = useAnimatedScrollHandler((event) => {
+    scroll.set(event.contentOffset.y);
+  });
 
-  const suggestions = threads.slice(0, 3).map((item) => ({
-    label: t("home.continueTitle", { title: item.title }),
-    action: () => openThread(item.id),
-  }));
+  const orb = useAnimatedStyle(() => {
+    const amount = reduced ? 0 : progress.get();
+
+    return {
+      transform: [
+        { translateY: (scroll.get() - (space.get() - size) / 2 - 10) * amount },
+        { scale: 1 - (1 - compact / size) * amount },
+      ],
+    };
+  });
+
+  const sections = useAnimatedStyle(() => {
+    const amount = progress.get();
+
+    return {
+      opacity: Math.max(0, 1 - amount * 1.5),
+      transform: [{ translateY: reduced ? 0 : -32 * amount }],
+    };
+  });
+
+  const visibility = useAnimatedProps<ViewProps>(() => {
+    const hidden = progress.get() > 0.5;
+
+    return {
+      pointerEvents: hidden ? "none" : "auto",
+      accessibilityElementsHidden: hidden,
+      importantForAccessibility: hidden ? "no-hide-descendants" : "auto",
+    };
+  });
+
+  if (setup) return <Redirect href="/setup" />;
 
   return (
-    <Page
-      menu
-      title={typing ? t("common.newChat") : undefined}
-      end={<GlassesPill />}
-      footer={<Composer onTyping={setTyping} />}
-      content={{ paddingTop: 33, gap: 26 }}
-    >
-      <View style={{ gap: 18, paddingBottom: 12 }}>
-        <Orb size={typing ? 104 : 146} />
+    <View style={[layout.page, { paddingTop: top }]}>
+      <Header menu end={<GlassesPill />} />
 
-        {!typing && (
-          <Text center kind="title" style={{ fontSize: 29 }}>
+      <Animated.ScrollView
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[layout.pad, styles.content]}
+      >
+        <View style={styles.space} onLayout={(event) => space.set(event.nativeEvent.layout.height)}>
+          <Animated.View style={[styles.orb, orb]} pointerEvents="none">
+            <View ref={orbRef} collapsable={false} style={styles.orb}>
+              <Orb size={size} />
+            </View>
+          </Animated.View>
+        </View>
+
+        <Animated.View style={[styles.sections, sections]} animatedProps={visibility}>
+          <Text center kind="title" style={styles.greeting} accessibilityRole="header">
             {user ? t("common.greeting", { salutation: greeting(), user }) : greeting()}
           </Text>
-        )}
-      </View>
 
-      {!typing && (
-        <>
-          <Section
-            title={t("home.runningNow")}
-            flat
-            action={
-              <Button
-                tone="link"
-                label={t("common.seeAll")}
-                onPress={() => router.push("/tasks")}
-              />
-            }
-          >
-            <View style={layout.row}>
-              {running.map((task) => (
-                <Pressable
-                  key={task.id}
-                  onPress={() => openThread(task.id)}
-                  style={[layout.panel, layout.grow, { gap: 5 }]}
-                >
-                  <View style={layout.row}>
-                    <Icon name="sparkles" color={colors.violet} size={20} />
+          <Activity />
+        </Animated.View>
+      </Animated.ScrollView>
 
-                    <Text bold numberOfLines={1} style={layout.grow}>
-                      {task.short ?? task.title}
-                    </Text>
-                  </View>
-
-                  <Text kind="caption" numberOfLines={1}>
-                    {task.project} · {task.duration}
-                  </Text>
-                </Pressable>
-              ))}
-
-              {!running.length && <Text kind="caption">{t("home.noTasksRunning")}</Text>}
-            </View>
-          </Section>
-
-          <Section title={t("home.pickUpWhereYouLeftOff")} flat>
-            {suggestions.map((item, index) => (
-              <Pressable
-                key={item.label}
-                onPress={item.action}
-                style={[layout.row, layout.field, { minHeight: 56, borderRadius: 19 }]}
-              >
-                <Icon name={index === 0 ? "waveform" : "folder"} />
-
-                <Text numberOfLines={1} style={layout.grow}>
-                  {item.label}
-                </Text>
-              </Pressable>
-            ))}
-          </Section>
-        </>
-      )}
-    </Page>
+      <KeyboardStickyView offset={{ opened: inset }} style={{ paddingBottom: inset }}>
+        <Composer />
+      </KeyboardStickyView>
+    </View>
   );
 }

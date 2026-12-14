@@ -1,9 +1,9 @@
 {
-  "continueTitle": "Continue “{{title}}”",
-  "noTasksRunning": "No tasks running",
-  "whatChangedInMobileApp": "What changed in mobile-app?",
-  "reviewTheNewRoutesInApi": "Review the new routes in api",
+  "continueTitle": "Continue “{{title}}” in {{project}}",
+  "start": "Ask a question or give me a task to get started.",
   "runningNow": "Running now",
   "pickUpWhereYouLeftOff": "Pick up where you left off",
-  "pair": "Pair"
+  "pair": "Pair",
+  "pairGlasses": "Pair glasses",
+  "battery": "{{name}}, battery {{level}}"
 }
