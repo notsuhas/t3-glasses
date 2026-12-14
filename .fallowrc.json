@@ -1,0 +1,74 @@
+{
+  "$schema": "./node_modules/fallow/schema.json",
+  "includeEntryExports": true,
+  "entry": ["tools/*/index.ts", "packages/native/*/app.plugin.ts", "tools/*/main.ts"],
+  "ignorePatterns": ["apps/mobile/ios/**", "apps/mobile/android/**"],
+  "rules": {
+    "circular-dependencies": "error",
+    "stale-suppressions": "error"
+  },
+  "boundaries": {
+    "zones": [
+      {
+        "name": "tests",
+        "patterns": ["**/__tests__/**"]
+      },
+      {
+        "name": "core",
+        "patterns": ["packages/core/src/**"]
+      },
+      {
+        "name": "t3-client",
+        "patterns": ["packages/t3-client/src/**"]
+      },
+      {
+        "name": "testing",
+        "patterns": ["packages/testing/src/**"]
+      },
+      {
+        "name": "native",
+        "patterns": ["packages/native/*/src/**"]
+      },
+      {
+        "name": "adapters",
+        "patterns": ["packages/adapters/**/src/**"]
+      },
+      {
+        "name": "apps",
+        "patterns": ["apps/*/src/**", "apps/*/app/**"]
+      }
+    ],
+    "rules": [
+      {
+        "from": "core",
+        "allow": []
+      },
+      {
+        "from": "t3-client",
+        "allow": ["core"]
+      },
+      {
+        "from": "native",
+        "allow": []
+      },
+      {
+        "from": "testing",
+        "allow": ["core", "t3-client"]
+      },
+      {
+        "from": "adapters",
+        "allow": ["core", "t3-client", "native"]
+      },
+      {
+        "from": "apps",
+        "allow": ["core", "t3-client", "native", "adapters"]
+      },
+      {
+        "from": "tests",
+        "allow": ["core", "t3-client", "testing", "native", "adapters", "apps", "tests"]
+      }
+    ]
+  },
+  "supportEntry": ["tools/test-temp/preload.ts"],
+  "ignoreDependencies": ["babel-preset-expo"]
+}

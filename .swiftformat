@@ -1,0 +1,14 @@
+--swiftversion 6.0
+--indent 2
+--maxwidth 110
+--wraparguments before-first
+--wrapcollections before-first
+--wrapparameters before-first
+--closingparen balanced
+--self remove
+--importgrouping testable-bottom
+--header strip
+--exclude **/node_modules,apps/mobile/ios,apps/mobile/android
+--enable blankLinesBetweenScopes,blankLineAfterImports,blankLinesAroundMark,isEmpty,sortImports
+--disable redundantSendable
+--disable docComments

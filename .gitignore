@@ -1,0 +1,14 @@
+node_modules/
+dist/
+out/
+.expo/
+apps/mobile/ios/
+apps/mobile/android/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+apps/mobile/local.config.json
+.DS_Store
+coverage/
+.fallow/

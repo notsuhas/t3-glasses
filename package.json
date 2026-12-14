@@ -1,0 +1,31 @@
+{
+  "name": "workspace",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/core",
+    "packages/t3-client",
+    "packages/testing",
+    "packages/native/*",
+    "packages/adapters/*/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "prepare": "vp config --no-agent",
+    "check": "vp check",
+    "fix": "vp check --fix",
+    "test": "bun test",
+    "fallow": "fallow",
+    "ci": "vp check && bun test && fallow --fail-on-issues",
+    "check:native": "swiftformat --lint . && swiftlint lint --strict --quiet && ktlint 'packages/**/android/**/*.kt' 'apps/mobile/modules/**/*.kt'",
+    "fix:native": "swiftformat . && swiftlint lint --fix --quiet && ktlint -F 'packages/**/android/**/*.kt' 'apps/mobile/modules/**/*.kt'"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.4",
+    "fallow": "3.42.0",
+    "oxlint": "1.93.0",
+    "typescript": "7.0.2",
+    "vite-plus": "1.6.0"
+  },
+  "packageManager": "bun@1.4.0"
+}
