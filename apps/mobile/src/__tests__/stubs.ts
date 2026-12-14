@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import type { ReactNode } from "react";
+import { dirname, join } from "node:path";
+import { createElement, Fragment, type ReactNode } from "react";
 
 // React reads these on component types; the default-export proxy must leave them undefined.
 const REACT_KEYS = new Set([
@@ -41,7 +41,12 @@ export function list(props: IList) {
   const { data = [], renderItem, ListHeaderComponent, ListEmptyComponent } = props;
   const items = data.map((item, index) => renderItem?.({ item, index }));
 
-  return [ListHeaderComponent, ...(items.length > 0 ? items : [ListEmptyComponent])];
+  return createElement(
+    Fragment,
+    null,
+    ListHeaderComponent,
+    ...(items.length > 0 ? items : [ListEmptyComponent]),
+  );
 }
 
 function shared(initial?: unknown) {
@@ -101,11 +106,73 @@ export function importedNames(source: string) {
   );
 }
 
+const EXPORT_LIST = /export\s*(?:type\s*)?\{([^}]*)\}/gu;
+
+const EXPORT_DECLARATION =
+  /export\s+(?:declare\s+)?(?:async\s+)?(?:function\*?|const|let|var|class|enum)\s+([\w$]+)/gu;
+
+const CJS_GETTER = /^\s*get\s+([\w$]+)\(\)/gmu;
+
+const CJS_ASSIGN = /exports\.([\w$]+)\s*=/gu;
+
+const EXPORT_ALL = /export\s*\*\s*from\s*["']([^"']+)["']/gu;
+
+// Names the real module exports, read statically so the library code never runs.
+function exportedNames(file: string, seen = new Set<string>()): string[] {
+  if (seen.has(file)) return [];
+
+  seen.add(file);
+
+  let text = "";
+
+  try {
+    text = readFileSync(file, "utf8");
+  } catch {
+    return [];
+  }
+
+  const code = text.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/gu, "");
+
+  const listed = [...code.matchAll(EXPORT_LIST)].flatMap((match) =>
+    (match[1] ?? "").split(",").map((part) => (part.split(/\s+as\s+/u).at(-1) ?? "").trim()),
+  );
+
+  const declared = [EXPORT_DECLARATION, CJS_GETTER, CJS_ASSIGN].flatMap((pattern) =>
+    [...code.matchAll(pattern)].map((match) => match[1] ?? ""),
+  );
+
+  const nested = [...code.matchAll(EXPORT_ALL)].flatMap((match) => {
+    const target = match[1] ?? "";
+
+    try {
+      return exportedNames(Bun.resolveSync(target, dirname(file)), seen);
+    } catch {
+      return [];
+    }
+  });
+
+  return [...listed, ...declared, ...nested].filter(
+    (name) => /^[\w$]+$/u.test(name) && name !== "default",
+  );
+}
+
+function libraryNames(source: string) {
+  try {
+    return exportedNames(Bun.resolveSync(source, APP_ROOT));
+  } catch {
+    return [];
+  }
+}
+
 export const LAYOUT_ANIMATION =
   /^(Fade|Slide|Zoom|Bounce|Flip|Stretch|Roll|Rotate|Pinwheel|LightSpeed|Curved|Sequenced|Jumping|Entering|Exiting|Linear|Keyframe)/u;
 
 // Reanimated layout animations are chainable builders: FadeIn.duration(200).delay(40).
-export const chain: object = new Proxy(() => chain, { get: () => () => chain });
+export const chain: object = new Proxy(function builder() {}, {
+  get: () => () => chain,
+  apply: () => chain,
+  construct: () => chain,
+});
 
 export function component(name: string) {
   return Object.assign((props: { children?: ReactNode }) => host(props), { displayName: name });
@@ -121,7 +188,9 @@ export function fallback(name: string): unknown {
 
 // Capitalised exports render children, hooks return shared values, everything else is a no-op.
 export function stub(source: string, overrides: Record<string, unknown> = {}) {
-  const names = [...new Set([...importedNames(source), ...Object.keys(overrides)])];
+  const names = [
+    ...new Set([...importedNames(source), ...libraryNames(source), ...Object.keys(overrides)]),
+  ];
 
   const exports = Object.fromEntries(
     names.map((name) => [name, overrides[name] ?? fallback(name)]),

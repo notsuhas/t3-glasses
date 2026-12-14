@@ -117,8 +117,8 @@ test("pending and running shells expose different actions for the same thread", 
 });
 
 test("unpaired setup offers credentials, never a sample connection", () => {
-  expect(render(<Setup />)).toContain("Get started");
-  expect(render(<Add />)).toContain("Pairing link");
+  expect(render(<Setup />)).toContain("Send coding tasks by voice");
+  expect(render(<Add />)).toContain("Paste pairing link");
 
   expect(
     renderToStaticMarkup(

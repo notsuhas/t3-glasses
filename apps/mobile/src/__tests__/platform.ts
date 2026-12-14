@@ -60,13 +60,22 @@ await mock.module("expo-localization", () =>
   stub("expo-localization", { getLocales: () => [{ languageTag: "en" }] }),
 );
 
-await mock.module("react-native-mmkv", () => ({
-  createMMKV: () => ({
-    getString: (key: string) => storage.get(key),
-    set: (key: string, value: string) => storage.set(key, value),
-    remove: (key: string) => storage.delete(key),
+await mock.module("react-native-mmkv", () =>
+  stub("react-native-mmkv", {
+    createMMKV: () => ({
+      getString: (key: string) => storage.get(key),
+      getBoolean: (key: string) => (storage.has(key) ? storage.get(key) === "true" : undefined),
+      getNumber: (key: string) => (storage.has(key) ? Number(storage.get(key)) : undefined),
+      contains: (key: string) => storage.has(key),
+      set: (key: string, value: string | number | boolean) => storage.set(key, String(value)),
+      remove: (key: string) => storage.delete(key),
+      addOnValueChangedListener: () => ({ remove: () => {} }),
+    }),
+    useMMKVBoolean: () => [undefined, () => {}],
+    useMMKVString: () => [undefined, () => {}],
+    useMMKVNumber: () => [undefined, () => {}],
   }),
-}));
+);
 
 await mock.module("expo-symbols", () => stub("expo-symbols", { SymbolView: empty }));
 
@@ -127,7 +136,11 @@ await mock.module("@legendapp/list/keyboard", () =>
   stub("@legendapp/list/keyboard", { KeyboardAwareLegendList: list }),
 );
 
-await mock.module("@shopify/react-native-skia", () => stub("@shopify/react-native-skia"));
+await mock.module("@shopify/react-native-skia", () =>
+  stub("@shopify/react-native-skia", {
+    Skia: namespace({ RuntimeEffect: namespace({ Make: () => namespace() }) }),
+  }),
+);
 
 await mock.module("react-native-pulsar", () =>
   stub("react-native-pulsar", {
@@ -158,17 +171,26 @@ await mock.module("@expo/ui/community/segmented-control", () =>
   stub("@expo/ui/community/segmented-control", { SegmentedControl: empty }),
 );
 
+await mock.module("@expo/ui/community/menu", () =>
+  stub("@expo/ui/community/menu", { MenuView: component("MenuView") }),
+);
+
 export const listeners = new Map<string, (event: unknown) => void>();
 
-await mock.module("expo", () => ({
-  requireNativeModule: () => ({
-    addListener: (key: string, callback: (event: unknown) => void) => {
-      listeners.set(key, callback);
+const nativeModule = namespace({
+  addListener: (key: string, callback: (event: unknown) => void) => {
+    listeners.set(key, callback);
 
-      return { remove: () => listeners.delete(key) };
-    },
+    return { remove: () => listeners.delete(key) };
+  },
+});
+
+await mock.module("expo", () =>
+  stub("expo", {
+    requireNativeModule: () => nativeModule,
+    requireOptionalNativeModule: () => nativeModule,
   }),
-}));
+);
 
 await mock.module("expo-file-system", () => stub("expo-file-system", { File: empty }));
 
