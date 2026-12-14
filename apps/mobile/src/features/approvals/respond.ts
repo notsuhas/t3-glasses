@@ -1,14 +1,16 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 import type { TApprovalDecision } from "@repo/t3-client";
 
 import { t } from "../../i18n/setup.ts";
-import { notifyError } from "../../state/streams/announce.ts";
 import { useT3 } from "../../state/t3/context.ts";
 import { saveThread } from "../../state/threads.ts";
+import { haptics } from "../../ui/motion/haptics.ts";
 import type { IThread } from "../thread/model.ts";
 
 type TDecision = NonNullable<IThread["decision"]>;
+
+type TResponse = "ready" | "sending" | "approved" | "denied" | "failed";
 
 const decisions = {
   approve: "accept",
@@ -16,46 +18,59 @@ const decisions = {
   deny: "decline",
 } satisfies Record<TDecision, TApprovalDecision>;
 
-export function useRespond(thread?: IThread, done?: () => void) {
+function saveDecision(thread: IThread, decision: TDecision) {
+  const denied = decision === "deny";
+
+  saveThread({
+    ...thread,
+    decision,
+    status: denied ? "denied" : "running",
+    summary: t(
+      denied
+        ? "approvals.youDeniedThisCommandTheBuildFolder"
+        : "approvals.approvedRebuildingTheProject",
+    ),
+  });
+}
+
+export function useRespond(thread: IThread | undefined) {
   const { api } = useT3();
   const busy = useRef(false);
+  const [response, setResponse] = useState<TResponse>("ready");
 
-  return (decision: TDecision) => {
+  function failed() {
+    busy.current = false;
+
+    haptics.runFailed();
+    setResponse("failed");
+  }
+
+  async function respond(decision: TDecision) {
     if (thread?.status !== "needsApproval" || busy.current) return;
 
+    busy.current = true;
+
     if (thread.request) {
-      if (!api) return notifyError();
+      if (!api) return failed();
 
-      busy.current = true;
+      setResponse("sending");
 
-      void api
-        .respondToRequest({
+      try {
+        await api.respondToRequest({
           threadId: thread.id,
           requestId: thread.request.id,
           decision: decisions[decision],
-        })
-        .then(() => done?.())
-        .catch(notifyError)
-        .finally(() => {
-          busy.current = false;
         });
+      } catch {
+        return failed();
+      }
+    } else saveDecision(thread, decision);
 
-      return;
-    }
+    if (decision === "deny") haptics.destructiveConfirm();
+    else haptics.runFinished();
 
-    const denied = decision === "deny";
+    setResponse(decision === "deny" ? "denied" : "approved");
+  }
 
-    saveThread({
-      ...thread,
-      decision,
-      status: denied ? "denied" : "running",
-      summary: t(
-        denied
-          ? "approvals.youDeniedThisCommandTheBuildFolder"
-          : "approvals.approvedRebuildingTheProject",
-      ),
-    });
-
-    done?.();
-  };
+  return { response, respond };
 }

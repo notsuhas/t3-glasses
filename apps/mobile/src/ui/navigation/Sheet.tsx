@@ -1,5 +1,5 @@
-import { Stack, type NativeStackNavigationOptions } from "expo-router";
-import { useContext, useMemo, type ReactNode } from "react";
+import { useNavigation, type NativeStackNavigationOptions } from "expo-router";
+import { useContext, useLayoutEffect, type ReactNode } from "react";
 import { Platform, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -48,45 +48,43 @@ export function Sheet(props: ISheet) {
   const { height } = useWindowDimensions();
   const { top, bottom } = useSafeAreaInsets();
 
-  const options = useMemo<NativeStackNavigationOptions>(
-    () => ({
+  const navigation = useNavigation();
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
       sheetAllowedDetents: "fitToContents",
       sheetGrabberVisible: true,
+      sheetCornerRadius: 32,
       sheetResizeAnimationEnabled: !reduced,
       contentStyle: { backgroundColor: glass ? colors.clear : colors.paper },
-    }),
-    [glass, reduced],
-  );
+    } satisfies NativeStackNavigationOptions);
+  }, [navigation, glass, reduced]);
 
   return (
-    <>
-      <Stack.Screen options={options} />
+    <ScrollView
+      style={{ flexGrow: 0, maxHeight: height - top - bottom - 20 }}
+      contentInsetAdjustmentBehavior="never"
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
+    >
+      {android && <View style={styles.grabber} />}
 
-      <ScrollView
-        style={{ flexGrow: 0, maxHeight: height - top - bottom - 20 }}
-        contentInsetAdjustmentBehavior="never"
-        keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
+      <Animated.View
+        entering={reduced ? fade : enter}
+        style={[layout.pad, styles.content, { paddingBottom: android ? bottom + 16 : 18 }]}
       >
-        {android && <View style={styles.grabber} />}
+        {title && (
+          <View style={layout.row}>
+            <Text accessibilityRole="header" kind="heading" style={layout.grow}>
+              {title}
+            </Text>
 
-        <Animated.View
-          entering={reduced ? fade : enter}
-          style={[layout.pad, styles.content, { paddingBottom: android ? bottom + 16 : 18 }]}
-        >
-          {title && (
-            <View style={layout.row}>
-              <Text accessibilityRole="header" kind="heading" style={layout.grow}>
-                {title}
-              </Text>
+            <IconButton name="xmark" label={t("common.close")} onPress={back} />
+          </View>
+        )}
 
-              <IconButton name="xmark" label={t("common.close")} onPress={back} />
-            </View>
-          )}
-
-          {children}
-        </Animated.View>
-      </ScrollView>
-    </>
+        {children}
+      </Animated.View>
+    </ScrollView>
   );
 }
