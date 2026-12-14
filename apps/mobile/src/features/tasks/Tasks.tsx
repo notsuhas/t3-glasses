@@ -1,103 +1,101 @@
+import { LegendList } from "@legendapp/list/react-native";
 import { router } from "expo-router";
-import { Pressable, View } from "react-native";
+import { useMemo } from "react";
+import { StyleSheet, View } from "react-native";
+import Animated, { FadeIn, FadeOut, LinearTransition } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useTranslation, optionLabel } from "../../i18n/setup.ts";
+import { useTranslation } from "../../i18n/setup.ts";
 import { useThreads } from "../../state/threads.ts";
-import { openThread } from "../../ui/navigation/actions.ts";
-import { Page } from "../../ui/navigation/Page.tsx";
-import { Chip } from "../../ui/primitives/Chip.tsx";
-import { Icon } from "../../ui/primitives/Icon.tsx";
+import { motion } from "../../ui/motion/tokens.ts";
+import { useReduced } from "../../ui/motion/use-reduced.ts";
+import { Header } from "../../ui/navigation/Header.tsx";
 import { IconButton } from "../../ui/primitives/IconButton.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
-import { colors, layout } from "../../ui/theme/tokens.ts";
+import { layout, space } from "../../ui/theme/tokens.ts";
+import type { IThread } from "../thread/model.ts";
+import { deriveTaskGroups } from "./groups.ts";
+import { TaskRow } from "./TaskRow.tsx";
+
+const enter = FadeIn.duration(motion.SMALL).easing(motion.EASE_OUT);
+const exit = FadeOut.duration(motion.SMALL).easing(motion.EASE_OUT);
+const move = LinearTransition.duration(motion.SMALL).easing(motion.EASE_OUT);
+
+const styles = StyleSheet.create({
+  heading: { paddingTop: space.xl, paddingBottom: space.xs },
+  empty: { ...layout.stack, paddingVertical: 64 },
+});
+
+function key(thread: IThread) {
+  return thread.id;
+}
 
 export function Tasks() {
   const { t } = useTranslation();
-
   const threads = useThreads();
+  const { top, bottom } = useSafeAreaInsets();
+  const reduced = useReduced();
+  const { active, history, todayCount } = useMemo(() => deriveTaskGroups(threads), [threads]);
 
   return (
-    <Page
-      menu
-      title={t("tasks.tasks")}
-      end={
-        <IconButton
-          name="magnifyingglass"
-          label={t("common.search")}
-          onPress={() => router.push("/search")}
-        />
-      }
-    >
-      {[t("tasks.runningNow"), t("tasks.finishedToday"), t("tasks.earlier")].map((label, index) => {
-        const items = threads.filter((thread) => {
-          if (thread.status === "running" || thread.status === "needsApproval") return index === 0;
-
-          return index === (thread.group === "today" ? 1 : 2);
-        });
-
-        if (!items.length) return null;
-
-        return (
-          <View key={label}>
-            <Text kind="section">{label}</Text>
-
-            {items.map((item) => (
-              <View key={item.id} style={[layout.divider, { gap: 10, paddingVertical: 18 }]}>
-                <Pressable style={{ gap: 5 }} onPress={() => openThread(item.id)}>
-                  <View style={layout.row}>
-                    <Text bold style={layout.grow}>
-                      {item.title}
-                    </Text>
-
-                    <Text kind="caption">{index === 0 ? item.duration : item.time}</Text>
-                  </View>
-
-                  <Text kind="caption">
-                    {optionLabel(item.provider)} · {item.model} · {item.project}
-                  </Text>
-
-                  <Text numberOfLines={2}>{item.summary}</Text>
-                </Pressable>
-
-                <View style={layout.row}>
-                  {item.status === "needsApproval" ? (
-                    <Chip
-                      tone="danger"
-                      label={optionLabel(item.status)}
-                      onPress={() => openThread(item.id)}
-                    />
-                  ) : (
-                    <>
-                      <Icon
-                        name={
-                          item.status === "running"
-                            ? "sparkles"
-                            : item.status === "done"
-                              ? "checkmark"
-                              : "xmark"
-                        }
-                        size={18}
-                        color={colors.violet}
-                      />
-
-                      <Text style={layout.grow} kind="caption" color={colors.blue}>
-                        {optionLabel(item.status)}
-                      </Text>
-                    </>
-                  )}
-
-                  {item.status === "running" && (
-                    <Chip
-                      label={t("common.cancel")}
-                      onPress={() => router.push({ pathname: "/cancel", params: { id: item.id } })}
-                    />
-                  )}
-                </View>
-              </View>
+    <View style={[layout.page, { paddingTop: top }]}>
+      <Header
+        menu
+        title={t("tasks.tasks")}
+        end={
+          <IconButton
+            name="magnifyingglass"
+            label={t("common.search")}
+            onPress={() => router.push("/search")}
+          />
+        }
+      />
+      <LegendList
+        data={history}
+        keyExtractor={key}
+        contentContainerStyle={{ ...layout.pad, paddingBottom: bottom + space.xl }}
+        ListHeaderComponent={
+          <View collapsable={false}>
+            {active.length > 0 && (
+              <Animated.View entering={enter} exiting={exit}>
+                <Text kind="section" accessibilityRole="header" style={styles.heading}>
+                  {t("tasks.runningNow")}
+                </Text>
+              </Animated.View>
+            )}
+            {active.map((thread) => (
+              <Animated.View
+                key={thread.id}
+                entering={enter}
+                exiting={exit}
+                {...(reduced ? {} : { layout: move })}
+              >
+                <TaskRow thread={thread} />
+              </Animated.View>
             ))}
+            {!history.length && !active.length && (
+              <Animated.View entering={enter} style={styles.empty}>
+                <Text center kind="section">
+                  {t("tasks.empty")}
+                </Text>
+                <Text center kind="caption">
+                  {t("tasks.emptyDetail")}
+                </Text>
+              </Animated.View>
+            )}
           </View>
-        );
-      })}
-    </Page>
+        }
+        renderItem={({ item, index }) => (
+          <View>
+            {(index === 0 || index === todayCount) && (
+              <Text kind="section" accessibilityRole="header" style={styles.heading}>
+                {t(index < todayCount ? "tasks.finishedToday" : "tasks.earlier")}
+              </Text>
+            )}
+            <TaskRow thread={item} />
+          </View>
+        )}
+      />
+    </View>
   );
 }
