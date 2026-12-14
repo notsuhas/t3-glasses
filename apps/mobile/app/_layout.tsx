@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { KeyboardProvider } from "react-native-keyboard-controller";
 
 import "../src/i18n/setup.ts";
 import { useMic } from "../src/state/native/mic.ts";
@@ -22,49 +23,51 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView>
-      <Provider>
-        <GlassProvider>
-          <StatusBar style="light" />
+      <KeyboardProvider>
+        <Provider>
+          <GlassProvider>
+            <StatusBar style="light" />
 
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              animation: reduced ? "fade" : "default",
-              contentStyle: { backgroundColor: colors.paper },
-            }}
-          >
-            <Stack.Screen name="setup" options={{ gestureEnabled: false }} />
-
-            <Stack.Screen
-              name="drawer"
-              options={{
-                presentation: "transparentModal",
-                animation: reduced ? "fade" : "slide_from_left",
-                contentStyle: { backgroundColor: colors.clear },
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                animation: reduced ? "fade" : "default",
+                contentStyle: { backgroundColor: colors.paper },
               }}
-            />
+            >
+              <Stack.Screen name="setup" options={{ gestureEnabled: false }} />
 
-            {Object.entries(SHEET_DETENTS).map(([route, height]) => (
               <Stack.Screen
-                key={route}
-                name={"(sheets)/" + route}
+                name="drawer"
                 options={{
-                  presentation: "formSheet",
-                  sheetGrabberVisible: true,
-                  sheetAllowedDetents: [height, 1],
+                  presentation: "transparentModal",
+                  animation: reduced ? "fade" : "slide_from_left",
+                  contentStyle: { backgroundColor: colors.clear },
                 }}
               />
-            ))}
 
-            <Stack.Screen
-              name="(main)/voice"
-              options={{ presentation: "fullScreenModal", animation: "fade" }}
-            />
-          </Stack>
+              {Object.entries(SHEET_DETENTS).map(([route, height]) => (
+                <Stack.Screen
+                  key={route}
+                  name={"(sheets)/" + route}
+                  options={{
+                    presentation: "formSheet",
+                    sheetGrabberVisible: true,
+                    sheetAllowedDetents: [height, 1],
+                  }}
+                />
+              ))}
 
-          <Toast />
-        </GlassProvider>
-      </Provider>
+              <Stack.Screen
+                name="(main)/voice"
+                options={{ presentation: "fullScreenModal", animation: "fade" }}
+              />
+            </Stack>
+
+            <Toast />
+          </GlassProvider>
+        </Provider>
+      </KeyboardProvider>
     </GestureHandlerRootView>
   );
 }
