@@ -9,18 +9,9 @@ import { useGlassesSession } from "../src/state/native/session.ts";
 import { Provider } from "../src/state/t3/Provider.tsx";
 import { GlassProvider } from "../src/ui/glass/Provider.tsx";
 import { useReduced } from "../src/ui/motion/use-reduced.ts";
+import { SHEET_DETENTS } from "../src/ui/navigation/sheets.ts";
 import { Toast } from "../src/ui/navigation/Toast.tsx";
 import { colors } from "../src/ui/theme/tokens.ts";
-
-const detents = {
-  picker: 0.78,
-  effort: 0.85,
-  busy: 0.47,
-  actions: 0.42,
-  approval: 0.63,
-  cancel: 0.41,
-  "full-access": 0.47,
-};
 
 export default function RootLayout() {
   const reduced = useReduced();
@@ -53,7 +44,7 @@ export default function RootLayout() {
               }}
             />
 
-            {Object.entries(detents).map(([route, height]) => (
+            {Object.entries(SHEET_DETENTS).map(([route, height]) => (
               <Stack.Screen
                 key={route}
                 name={"(sheets)/" + route}
