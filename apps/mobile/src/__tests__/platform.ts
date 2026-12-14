@@ -1,13 +1,16 @@
 import { mock } from "bun:test";
-import type { ReactNode } from "react";
 
-function host(props: { children?: ReactNode }) {
-  return props.children;
-}
-
-function empty() {
-  return null;
-}
+import {
+  chain,
+  component,
+  empty,
+  host,
+  importedNames,
+  LAYOUT_ANIMATION,
+  list,
+  namespace,
+  stub,
+} from "./stubs.ts";
 
 const native = {
   Alert: {},
@@ -18,7 +21,16 @@ const native = {
   Pressable: host,
   KeyboardAvoidingView: host,
   ScrollView: host,
+  FlatList: list,
   TextInput: empty,
+  Keyboard: { dismiss: () => {}, addListener: () => ({ remove: () => {} }) },
+  AccessibilityInfo: {
+    isReduceMotionEnabled: async () => false,
+    addEventListener: () => ({ remove: () => {} }),
+  },
+  Dimensions: { get: () => ({ width: 390, height: 844, scale: 3, fontScale: 1 }) },
+  useWindowDimensions: () => ({ width: 390, height: 844, scale: 3, fontScale: 1 }),
+  PixelRatio: { get: () => 3, roundToNearestPixel: (value: number) => value },
   StyleSheet: { create: (styles: unknown) => styles, absoluteFill: {} },
   Platform: { OS: "android", select: (options: { android: unknown }) => options.android },
 };
@@ -27,20 +39,26 @@ const params = { id: "login", requestId: "req", q: "release", method: "link" };
 
 export const storage = new Map<string, string>();
 
-await mock.module("react-native", () => native);
+await mock.module("react-native", () => stub("react-native", native));
 
-await mock.module("react-native-safe-area-context", () => ({
-  useSafeAreaInsets: () => ({ top: 0, bottom: 0 }),
-}));
+await mock.module("react-native-safe-area-context", () =>
+  stub("react-native-safe-area-context", {
+    useSafeAreaInsets: () => ({ top: 0, bottom: 0 }),
+  }),
+);
 
-await mock.module("expo-router", () => ({
-  router: {},
-  useLocalSearchParams: () => params,
-  useIsFocused: () => true,
-  Redirect: empty,
-}));
+await mock.module("expo-router", () =>
+  stub("expo-router", {
+    router: {},
+    useLocalSearchParams: () => params,
+    useIsFocused: () => true,
+    Redirect: empty,
+  }),
+);
 
-await mock.module("expo-localization", () => ({ getLocales: () => [{ languageTag: "en" }] }));
+await mock.module("expo-localization", () =>
+  stub("expo-localization", { getLocales: () => [{ languageTag: "en" }] }),
+);
 
 await mock.module("react-native-mmkv", () => ({
   createMMKV: () => ({
@@ -50,38 +68,83 @@ await mock.module("react-native-mmkv", () => ({
   }),
 }));
 
-await mock.module("expo-symbols", () => ({ SymbolView: empty }));
+await mock.module("expo-symbols", () => stub("expo-symbols", { SymbolView: empty }));
 
-await mock.module("expo-glass-effect", () => ({ GlassContainer: host, GlassView: host }));
+await mock.module("expo-glass-effect", () =>
+  stub("expo-glass-effect", { GlassContainer: host, GlassView: host }),
+);
 
-await mock.module("react-native-svg", () => ({
-  default: empty,
-  Defs: empty,
-  LinearGradient: empty,
-  Stop: empty,
-  Path: empty,
-  Rect: empty,
-  Filter: empty,
-  FeGaussianBlur: empty,
-  SvgXml: empty,
-}));
+await mock.module("react-native-svg", () =>
+  stub("react-native-svg", {
+    default: empty,
+    Defs: empty,
+    LinearGradient: empty,
+    Stop: empty,
+    Path: empty,
+    Rect: empty,
+    Filter: empty,
+    FeGaussianBlur: empty,
+    SvgXml: empty,
+  }),
+);
 
-await mock.module("react-native-reanimated", () => ({
-  default: { View: host, createAnimatedComponent: () => host },
-  Easing: { bezier: empty },
-  useAnimatedStyle: empty,
-  useSharedValue: empty,
-  withTiming: empty,
-}));
+await mock.module("react-native-reanimated", () =>
+  stub("react-native-reanimated", {
+    ...Object.fromEntries(
+      importedNames("react-native-reanimated")
+        .filter((name) => LAYOUT_ANIMATION.test(name))
+        .map((name) => [name, chain]),
+    ),
+    Easing: namespace({ bezier: () => () => 0 }),
+    FlatList: list,
+    interpolate: () => 0,
+  }),
+);
 
-await mock.module("@expo/ui", () => ({
-  Host: host,
-  Switch: empty,
-  Slider: empty,
-  Picker: Object.assign(host, { Item: empty }),
-}));
+await mock.module("react-native-worklets", () =>
+  stub("react-native-worklets", {
+    scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args),
+  }),
+);
 
-await mock.module("@expo/ui/community/segmented-control", () => ({ SegmentedControl: empty }));
+await mock.module("react-native-gesture-handler", () => stub("react-native-gesture-handler"));
+
+await mock.module("react-native-keyboard-controller", () =>
+  stub("react-native-keyboard-controller"),
+);
+
+await mock.module("@legendapp/list", () => stub("@legendapp/list", { LegendList: list }));
+
+await mock.module("@legendapp/list/react-native", () =>
+  stub("@legendapp/list/react-native", { LegendList: list }),
+);
+
+await mock.module("@legendapp/list/reanimated", () =>
+  stub("@legendapp/list/reanimated", { AnimatedLegendList: list }),
+);
+
+await mock.module("@legendapp/list/keyboard", () =>
+  stub("@legendapp/list/keyboard", { KeyboardAwareLegendList: list }),
+);
+
+await mock.module("@shopify/react-native-skia", () => stub("@shopify/react-native-skia"));
+
+await mock.module("react-native-pulsar", () =>
+  stub("react-native-pulsar", { Presets: namespace({ System: namespace() }) }),
+);
+
+await mock.module("@expo/ui", () =>
+  stub("@expo/ui", {
+    Host: host,
+    Switch: empty,
+    Slider: empty,
+    Picker: Object.assign(component("Picker"), { Item: empty }),
+  }),
+);
+
+await mock.module("@expo/ui/community/segmented-control", () =>
+  stub("@expo/ui/community/segmented-control", { SegmentedControl: empty }),
+);
 
 export const listeners = new Map<string, (event: unknown) => void>();
 
@@ -95,27 +158,35 @@ await mock.module("expo", () => ({
   }),
 }));
 
-await mock.module("expo-file-system", () => ({ File: empty }));
+await mock.module("expo-file-system", () => stub("expo-file-system", { File: empty }));
 
-await mock.module("expo-camera", () => ({
-  CameraView: empty,
-  useCameraPermissions: () => [null, empty],
-}));
+await mock.module("expo-camera", () =>
+  stub("expo-camera", {
+    CameraView: empty,
+    useCameraPermissions: () => [null, empty],
+  }),
+);
 
-await mock.module("expo-clipboard", () => ({ setStringAsync: empty }));
+await mock.module("expo-clipboard", () => stub("expo-clipboard", { setStringAsync: empty }));
 
-await mock.module("expo-crypto", () => ({ randomUUID: () => crypto.randomUUID() }));
+await mock.module("expo-crypto", () =>
+  stub("expo-crypto", { randomUUID: () => crypto.randomUUID() }),
+);
 
-await mock.module("expo-speech", () => ({
-  getAvailableVoicesAsync: empty,
-  speak: empty,
-  stop: empty,
-}));
+await mock.module("expo-speech", () =>
+  stub("expo-speech", {
+    getAvailableVoicesAsync: empty,
+    speak: empty,
+    stop: empty,
+  }),
+);
 
-await mock.module("expo-notifications", () => ({
-  scheduleNotificationAsync: empty,
-  requestPermissionsAsync: empty,
-}));
+await mock.module("expo-notifications", () =>
+  stub("expo-notifications", {
+    scheduleNotificationAsync: empty,
+    requestPermissionsAsync: empty,
+  }),
+);
 
 export const secure = new Map<string, string>();
 
