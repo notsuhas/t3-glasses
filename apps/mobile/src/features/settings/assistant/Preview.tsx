@@ -9,22 +9,25 @@ import { useAgent } from "../../../state/t3/agents.ts";
 import { back } from "../../../ui/navigation/actions.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";
-import { Row } from "../../../ui/primitives/Row.tsx";
-import { Section } from "../../../ui/primitives/Section.tsx";
 import { layout } from "../../../ui/theme/tokens.ts";
+import { Row } from "../layout/Row.tsx";
+import { Section } from "../layout/Section.tsx";
+import { useVoiceLabel } from "../speech/phone-voices.ts";
 import { Rendered } from "./Rendered.tsx";
 import { useTemplate } from "./template.ts";
 
 export function Preview() {
   const { t } = useTranslation();
 
-  const { preview: draft, showPreview } = useSession();
+  const draft = useSession((state) => state.preview);
+  const showPreview = useSession((state) => state.showPreview);
 
   useEffect(() => () => showPreview(null), [showPreview]);
 
   const { provider } = useAgent();
-  const { variables, source } = useTemplate();
-  const settings = useSettings((state) => state.settings);
+  const variables = useTemplate();
+  const source = useSettings((state) => state.settings.assistant.globalInstructions);
+  const voice = useVoiceLabel();
 
   return (
     <Page title={t("assistant.livePreview")}>
@@ -44,7 +47,7 @@ export function Preview() {
         <Row
           label={t("assistant.output")}
           value={t("assistant.spokenVoice", {
-            voice: optionLabel(settings.speech.voiceId ?? t("assistant.defaultVoice")),
+            voice,
           })}
           onPress={() => router.push("/settings/voices")}
         />
@@ -61,7 +64,7 @@ export function Preview() {
         title={t("assistant.whatProviderReceives", { provider: optionLabel(provider) })}
       >
         <View style={layout.panel}>
-          <Rendered draft={draft ?? source} />
+          <Rendered draft={draft ?? source} variables={variables} />
         </View>
       </Section>
 

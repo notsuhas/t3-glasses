@@ -2,17 +2,21 @@ import { router } from "expo-router";
 
 import { useTranslation } from "../../../i18n/setup.ts";
 import { useWearable } from "../../../state/native/device.ts";
-import { useField } from "../../../state/preferences.ts";
-import { Switch } from "../../../ui/controls/Switch.tsx";
 import { Page } from "../../../ui/navigation/Page.tsx";
-import { Row } from "../../../ui/primitives/Row.tsx";
-import { Section } from "../../../ui/primitives/Section.tsx";
 import { Options } from "../controls/Options.tsx";
+import { usePreference } from "../controls/preference.ts";
 import { Select } from "../controls/Select.tsx";
 import { Toggle } from "../controls/Toggle.tsx";
+import { Row } from "../layout/Row.tsx";
+import { Section } from "../layout/Section.tsx";
 
 export function Wear() {
-  const field = useField();
+  const listeningMode = usePreference("speech", "listeningMode");
+  const lookStrictness = usePreference("glasses", "lookStrictness");
+  const photoResolution = usePreference("glasses", "photoResolution");
+  const streamOverWifi = usePreference("glasses", "streamOverWifi");
+  const sessionBehavior = usePreference("glasses", "sessionBehavior");
+  const mock = usePreference("glasses", "mock");
   const { t } = useTranslation();
 
   const { device, glasses } = useWearable();
@@ -33,7 +37,7 @@ export function Wear() {
       </Section>
 
       <Select
-        {...field("speech", "listeningMode")}
+        {...listeningMode}
         title={t("speech.micSource")}
         options={["glasses", "phone", "on-demand"]}
         note={t("speech.glassesMicKeepsTheGlassesInCall")}
@@ -41,7 +45,7 @@ export function Wear() {
 
       <Options
         title={t("speech.cameraTrigger")}
-        {...field("glasses", "lookStrictness")}
+        {...lookStrictness}
         options={[
           ["explicit", t("speech.sayLookToAttachAPhoto")],
           ["deictic", t("speech.warmUpTheCameraBeforeYouAsk")],
@@ -50,30 +54,32 @@ export function Wear() {
         <Select
           inline
           title={t("speech.photoResolution")}
-          {...field("glasses", "photoResolution")}
+          {...photoResolution}
           note={t("speech.smallerPhotosUploadFaster")}
           options={["1080p", "720p", "full"]}
         />
 
         <Toggle
-          {...field("glasses", "streamOverWifi")}
+          {...streamOverWifi}
           label={t("speech.streamOverWiFi")}
           detail={t("speech.useMoreBatteryForLiveVideo")}
         />
       </Options>
 
       <Select
-        {...field("glasses", "sessionBehavior")}
+        {...sessionBehavior}
         title={t("speech.session")}
         options={["while-needed", "always"]}
         note={t("speech.keepingASessionOpenStartsFasterBut")}
       />
 
-      <Row
-        label={t("speech.useMockGlasses")}
-        detail={t("speech.tryControlsWithoutAPairedDevice")}
-        end={<Switch label={t("speech.useMockGlasses")} {...field("glasses", "mock")} />}
-      />
+      <Section>
+        <Toggle
+          {...mock}
+          label={t("speech.useMockGlasses")}
+          detail={t("speech.tryControlsWithoutAPairedDevice")}
+        />
+      </Section>
     </Page>
   );
 }

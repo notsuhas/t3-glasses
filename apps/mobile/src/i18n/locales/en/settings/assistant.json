@@ -1,5 +1,7 @@
 {
-  "replaceUnknownVariablesBeforeSaving": "Replace unknown variables before saving.",
+  "profileSaveFailed": "Couldn’t save this profile. Check the name and try again.",
+  "noSavedProfiles": "Save your current preferences as a profile.",
+  "replaceUnknownVariablesBeforeSaving": "Replace unknown variables or close unfinished placeholders before saving.",
   "valuesFillInWhenYouSendLocation": "Values fill in when you send. Location is {{location}}.",
   "globalInstructions": "Global instructions",
   "template": "Template",

@@ -1,40 +1,59 @@
 import { useState } from "react";
-import { View } from "react-native";
 
-import { useTranslation } from "../../../i18n/setup.ts";
-import { events } from "../../../state/demo/data.ts";
-import { useSettings } from "../../../state/preferences.ts";
+import type { TTranslate } from "../../../i18n/keys.ts";
+import { optionLabel, useTranslation } from "../../../i18n/setup.ts";
 import { useServer } from "../../../state/t3/server.ts";
 import { Choice } from "../../../ui/controls/Choice.tsx";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Chip } from "../../../ui/primitives/Chip.tsx";
 import { Icon } from "../../../ui/primitives/Icon.tsx";
 import { Text } from "../../../ui/primitives/Text.tsx";
-import { colors, layout } from "../../../ui/theme/tokens.ts";
+import { colors } from "../../../ui/theme/tokens.ts";
+import { Row } from "../layout/Row.tsx";
+import { Section } from "../layout/Section.tsx";
+import { useEvents } from "./use-events.ts";
+
+const eventLabels = new Map<string, Parameters<TTranslate>[0]>([
+  ["session", "system.eventGlassesSession"],
+  ["registration", "system.eventGlassesRegistration"],
+  ["captureStarted", "system.eventCaptureStarted"],
+  ["captureStopped", "system.eventCaptureStopped"],
+  ["snapshot", "system.eventSnapshot"],
+  ["synchronized", "system.eventSynchronized"],
+  ["thread.updated", "system.eventThreadUpdated"],
+  ["thread.removed", "system.eventThreadRemoved"],
+  ["project.updated", "system.eventProjectUpdated"],
+  ["project.removed", "system.eventProjectRemoved"],
+]);
 
 export function Events() {
   const { t } = useTranslation();
-
-  const { settings, demo } = useSettings();
   const { host } = useServer();
   const [filter, choose] = useState("all");
-
   const [paused, pause] = useState(false);
+  const { rows, demo, persistent, connected, failed } = useEvents(paused);
+  const visible = rows.filter((event) => filter === "all" || event.category === filter);
+
+  const source = demo
+    ? t("system.demoEvents")
+    : connected
+      ? t("system.liveOnHost", { host })
+      : t("system.localEvents");
 
   return (
-    <Page title={t("system.eventStream")} content={{ gap: 16 }}>
-      <View style={layout.row}>
-        <Icon name="circle.fill" size={8} color={paused ? colors.sub : colors.ok} />
-
-        <Text style={layout.grow}>
-          {paused ? t("system.paused") : t("system.liveOnHost", { host })}
-        </Text>
-
-        <Chip
-          label={paused ? t("system.resume") : t("system.pause")}
-          onPress={() => pause(!paused)}
+    <Page title={t("system.eventStream")}>
+      <Section>
+        <Row
+          label={paused ? t("system.paused") : source}
+          leading={<Icon name="circle.fill" size={8} color={paused ? colors.sub : colors.ok} />}
+          end={
+            <Chip
+              label={paused ? t("system.resume") : t("system.pause")}
+              onPress={() => pause(!paused)}
+            />
+          }
         />
-      </View>
+      </Section>
 
       <Choice
         label={t("system.eventType")}
@@ -43,29 +62,30 @@ export function Events() {
         onChange={choose}
       />
 
-      {(demo ? events : [])
-        .filter((event) => filter === "all" || event[3] === filter)
-        .map(([time, kind, detail]) => (
-          <View key={time} style={{ gap: 4 }}>
-            <View style={layout.row}>
-              <Text kind="code" color={colors.sub}>
-                {time}
-              </Text>
+      {failed && (
+        <Text accessibilityRole="alert" color={colors.red}>
+          {t("system.eventStreamFailed")}
+        </Text>
+      )}
 
-              <Text kind="code" color={colors.blue}>
-                {kind}
-              </Text>
-            </View>
+      <Section note={t(demo || !persistent ? "system.eventsExpire" : "system.eventsSaved")}>
+        {visible.length ? (
+          visible.map(({ key, time, kind, detail }) => {
+            const label = eventLabels.get(kind);
 
-            <Text kind="caption">{detail === "wakePhrase" ? t("system.wakeEvent") : detail}</Text>
-          </View>
-        ))}
-
-      <Text kind="caption">
-        {settings.developer.debugLog
-          ? t("system.debugLoggingIsEnabled")
-          : t("system.debugLoggingIsOffEventsDisappearWhen")}
-      </Text>
+            return (
+              <Row
+                key={key}
+                label={label ? t(label) : kind}
+                detail={detail === "wakePhrase" ? t("system.wakeEvent") : optionLabel(detail)}
+                end={<Text kind="caption">{time}</Text>}
+              />
+            );
+          })
+        ) : (
+          <Row label={t("system.noEvents")} />
+        )}
+      </Section>
     </Page>
   );
 }

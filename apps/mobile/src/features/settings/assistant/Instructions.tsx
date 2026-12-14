@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useRef, useState } from "react";
 import { TextInput, View } from "react-native";
 
-import { INSTRUCTION_VARIABLES } from "@repo/core/instructions";
+import { INSTRUCTION_VARIABLES, renderInstructions } from "@repo/core/instructions";
 
 import { useTranslation } from "../../../i18n/setup.ts";
 import { useSettings } from "../../../state/preferences.ts";
@@ -11,9 +11,9 @@ import { back } from "../../../ui/navigation/actions.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";
 import { Chip } from "../../../ui/primitives/Chip.tsx";
-import { Section } from "../../../ui/primitives/Section.tsx";
 import { Text } from "../../../ui/primitives/Text.tsx";
 import { colors, layout } from "../../../ui/theme/tokens.ts";
+import { Section } from "../layout/Section.tsx";
 import { Rendered } from "./Rendered.tsx";
 import { useTemplate } from "./template.ts";
 
@@ -21,15 +21,16 @@ export function Instructions() {
   const { t } = useTranslation();
 
   const showPreview = useSession((state) => state.showPreview);
-  const { source, variables } = useTemplate();
+  const variables = useTemplate();
+  const source = useSettings((state) => state.settings.assistant.globalInstructions);
   const set = useSettings((state) => state.set);
   const [draft, change] = useState(source);
 
   const selection = useRef({ start: source.length, end: source.length });
 
-  const unknown = [...draft.matchAll(/\{\{(.*?)\}\}/g)].some(
-    (match) => !Object.hasOwn(variables, match[1]?.trim() ?? ""),
-  );
+  const [cursor, setCursor] = useState<{ start: number; end: number }>();
+  const remaining = renderInstructions(draft, {});
+  const invalid = remaining.includes("{{") || remaining.includes("}}");
 
   function insert(name: string) {
     const { start, end } = selection.current;
@@ -39,6 +40,7 @@ export function Instructions() {
     change(draft.slice(0, start) + token + draft.slice(end));
 
     selection.current = { start: next, end: next };
+    setCursor(selection.current);
   }
 
   function save() {
@@ -50,7 +52,14 @@ export function Instructions() {
   return (
     <Page
       title={t("assistant.globalInstructions")}
-      end={<Button tone="link" label={t("common.save")} disabled={unknown} onPress={save} />}
+      end={
+        <Button
+          tone="link"
+          label={t("common.save")}
+          disabled={invalid || draft === source}
+          onPress={save}
+        />
+      }
     >
       <Section title={t("assistant.template")}>
         <TextInput
@@ -58,16 +67,35 @@ export function Instructions() {
           multiline
           autoCorrect={false}
           value={draft}
-          onChangeText={change}
-          onSelectionChange={(event) => {
-            selection.current = event.nativeEvent.selection;
+          onChangeText={(text) => {
+            setCursor(undefined);
+            change(text);
           }}
-          style={[layout.input, { lineHeight: 26, minHeight: 115, maxHeight: 240 }]}
+          selection={cursor}
+          onSelectionChange={(event) => {
+            const next = event.nativeEvent.selection;
+
+            selection.current = next;
+
+            if (cursor?.start === next.start && cursor.end === next.end) setCursor(undefined);
+          }}
+          style={[
+            layout.input,
+            {
+              lineHeight: 26,
+              minHeight: 132,
+              maxHeight: 240,
+              paddingHorizontal: 16,
+              textAlignVertical: "top",
+            },
+          ]}
         />
       </Section>
 
-      {unknown && (
-        <Text color={colors.red}>{t("assistant.replaceUnknownVariablesBeforeSaving")}</Text>
+      {invalid && (
+        <Text accessibilityRole="alert" kind="caption" color={colors.red}>
+          {t("assistant.replaceUnknownVariablesBeforeSaving")}
+        </Text>
       )}
 
       <Section
@@ -98,7 +126,7 @@ export function Instructions() {
         }
       >
         <View style={layout.panel}>
-          <Rendered draft={draft} />
+          <Rendered draft={draft} variables={variables} />
         </View>
       </Section>
     </Page>

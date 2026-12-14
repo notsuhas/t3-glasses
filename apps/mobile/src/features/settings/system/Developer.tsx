@@ -1,21 +1,25 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { Platform, Alert, Share, TextInput } from "react-native";
+import { Alert, Share, TextInput } from "react-native";
 
 import { AppError } from "@repo/core/errors";
 import { parseSettings } from "@repo/core/settings";
 
-import { t } from "../../../i18n/setup.ts";
-import { useField, useSettings } from "../../../state/preferences.ts";
+import { useTranslation, t } from "../../../i18n/setup.ts";
+import { useSettings } from "../../../state/preferences.ts";
 import { useSession } from "../../../state/session.ts";
-import { Switch } from "../../../ui/controls/Switch.tsx";
+import { haptics } from "../../../ui/motion/haptics.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";
-import { Row } from "../../../ui/primitives/Row.tsx";
-import { Section } from "../../../ui/primitives/Section.tsx";
 import { Text } from "../../../ui/primitives/Text.tsx";
-import { layout } from "../../../ui/theme/tokens.ts";
+import { colors, layout } from "../../../ui/theme/tokens.ts";
+import { setHapticPreference } from "../controls/haptic-preference.ts";
+import { usePreference } from "../controls/preference.ts";
 import { Toggle } from "../controls/Toggle.tsx";
+import { Row } from "../layout/Row.tsx";
+import { Section } from "../layout/Section.tsx";
+import { clearEventLog } from "./event-log.ts";
+import { exportableSettings } from "./exportable-settings.ts";
 
 function reset() {
   Alert.alert(
@@ -27,36 +31,53 @@ function reset() {
         text: t("system.reset"),
         style: "destructive",
         onPress: () => {
+          haptics.destructiveConfirm();
           useSession.getState().setAccess(null);
-
           useSettings.getState().reset(false);
+          setHapticPreference(true);
+          clearEventLog();
         },
       },
     ],
   );
 }
 
+function setDemo(value: boolean) {
+  useSettings.getState().update({ demo: value });
+}
+
+async function shareSettings() {
+  try {
+    const { settings } = useSettings.getState();
+
+    await Share.share({ message: JSON.stringify(exportableSettings(settings), null, 2) });
+  } catch {
+    useSession.getState().notify(t("system.settingsExportFailed"));
+  }
+}
+
 export function Developer() {
-  const field = useField();
-  const { settings, demo, update } = useSettings();
-  const { notify } = useSession();
+  const { t } = useTranslation();
+  const debugLog = usePreference("developer", "debugLog");
+  const demo = useSettings((state) => state.demo);
   const [input, change] = useState<string | null>(null);
+  const [error, setError] = useState<"invalid" | "unknown" | "failed">();
 
   function load() {
-    if (!input) return;
+    if (!input?.trim()) return;
 
     try {
       const parsed = parseSettings(JSON.parse(input));
 
       if (parsed instanceof AppError) {
-        notify(t("system.thisFileContainsUnknownSettings"));
+        setError("unknown");
 
         return;
       }
 
-      useSession.getState().setAccess(null);
+      const { settings, update } = useSettings.getState();
 
-      update({
+      const imported = update({
         settings: {
           ...parsed,
           connection: settings.connection,
@@ -64,81 +85,97 @@ export function Developer() {
         },
       });
 
-      change(null);
+      if (!imported) {
+        setError("failed");
 
-      notify(t("system.settingsImported"));
+        return;
+      }
+
+      useSession.getState().setAccess(null);
+
+      if (!parsed.privacy.diagnosticLogs) clearEventLog();
+
+      change(null);
+      setError(undefined);
+      haptics.runFinished();
+      useSession.getState().notify(t("system.settingsImported"));
     } catch {
-      notify(t("system.pasteValidSettingsJSON"));
+      setError("invalid");
     }
   }
 
   return (
     <Page title={t("system.developer")}>
       <Section title={t("system.diagnostics")}>
-        <Row
+        <Toggle
           label={t("system.demo")}
           detail={t("system.demoHint")}
-          end={
-            <Switch
-              label={t("system.demo")}
-              value={demo}
-              onChange={(value) => update({ demo: value })}
-            />
-          }
+          value={demo}
+          onChange={setDemo}
         />
-        <Toggle
-          {...field("developer", "debugLog")}
-          label={t("system.debugLog")}
-          detail={t("system.writeDiagnosticEventsToThisPhone", { context: Platform.OS })}
-        />
+
+        <Toggle {...debugLog} label={t("system.debugLog")} detail={t("system.debugLogDetail")} />
 
         <Row
           label={t("system.eventStream")}
           detail={t("system.inspectEventsAsTheyHappen")}
-          value={t("system.view")}
           onPress={() => router.push("/settings/events")}
         />
       </Section>
 
-      <Section title={t("common.settings")}>
+      <Section title={t("common.settings")} iconRows>
         <Row
           icon="square.and.arrow.up"
           label={t("system.exportSettings")}
           detail={t("system.saveACopyWithoutTokensOrKeys")}
-          onPress={() => {
-            void Share.share({
-              message: JSON.stringify({ ...settings, connection: undefined }, null, 2),
-            });
-          }}
+          onPress={() => void shareSettings()}
         />
 
         <Row
           icon="folder"
           label={t("system.importSettings")}
           detail={t("system.pasteASavedConfiguration")}
-          onPress={() => change(input === null ? "" : null)}
+          onPress={() => {
+            change(input === null ? "" : null);
+            setError(undefined);
+          }}
         />
       </Section>
 
       {input !== null && (
-        <>
+        <Section title={t("system.settingsJSON")} flat>
           <TextInput
             multiline
             accessibilityLabel={t("system.settingsJSON")}
-            style={[layout.input, layout.field]}
+            style={[layout.input, layout.field, { minHeight: 100, textAlignVertical: "top" }]}
             value={input}
             autoCapitalize="none"
             autoCorrect={false}
-            onChangeText={change}
+            onChangeText={(value) => {
+              change(value);
+              setError(undefined);
+            }}
           />
 
-          <Button label={t("system.applySettings")} onPress={load} />
-        </>
+          {error && (
+            <Text accessibilityRole="alert" kind="caption" color={colors.red}>
+              {t(
+                error === "invalid"
+                  ? "system.pasteValidSettingsJSON"
+                  : error === "unknown"
+                    ? "system.thisFileContainsUnknownSettings"
+                    : "system.settingsImportFailed",
+              )}
+            </Text>
+          )}
+
+          <Button label={t("system.applySettings")} disabled={!input.trim()} onPress={load} />
+        </Section>
       )}
 
-      <Button label={t("system.resetToDefaults")} tone="danger" onPress={reset} />
-
-      <Text kind="caption">{t("system.resetProfilesAndPreferencesKeepServerPairings")}</Text>
+      <Section flat note={t("system.resetProfilesAndPreferencesKeepServerPairings")}>
+        <Button label={t("system.resetToDefaults")} tone="danger" onPress={reset} />
+      </Section>
     </Page>
   );
 }

@@ -3,18 +3,21 @@ import { deleteItemAsync } from "expo-secure-store";
 import { Platform, Alert } from "react-native";
 
 import { t } from "../../../i18n/setup.ts";
-import { useField, useSettings } from "../../../state/preferences.ts";
+import { useSettings } from "../../../state/preferences.ts";
 import { useSession } from "../../../state/session.ts";
 import { tokenKey } from "../../../state/t3/pair.ts";
 import { useServer } from "../../../state/t3/server.ts";
 import { client } from "../../../state/threads.ts";
+import { haptics } from "../../../ui/motion/haptics.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";
-import { Row } from "../../../ui/primitives/Row.tsx";
-import { Section } from "../../../ui/primitives/Section.tsx";
-import { Text } from "../../../ui/primitives/Text.tsx";
+import { setHapticPreference } from "../controls/haptic-preference.ts";
+import { usePreference } from "../controls/preference.ts";
 import { secretKeys } from "../controls/Secret.tsx";
 import { Toggle } from "../controls/Toggle.tsx";
+import { Row } from "../layout/Row.tsx";
+import { Section } from "../layout/Section.tsx";
+import { clearEventLog } from "./event-log.ts";
 
 async function clear() {
   try {
@@ -28,8 +31,10 @@ async function clear() {
     useSession.getState().setAccess(null);
 
     client.clear();
+    clearEventLog();
 
     useSettings.getState().reset(true);
+    setHapticPreference(true);
 
     router.dismissTo("/");
   } catch {
@@ -47,6 +52,7 @@ function confirm() {
         text: t("system.clear"),
         style: "destructive",
         onPress: () => {
+          haptics.destructiveConfirm();
           void clear();
         },
       },
@@ -55,12 +61,13 @@ function confirm() {
 }
 
 export function Privacy() {
-  const field = useField();
+  const diagnosticLogs = usePreference("privacy", "diagnosticLogs");
+  const shareLocation = usePreference("privacy", "shareLocation");
   const { host } = useServer();
 
   return (
     <Page title={t("system.privacyData")}>
-      <Section title={t("system.onThisPhone", { context: Platform.OS })}>
+      <Section title={t("system.onThisPhone", { context: Platform.OS })} iconRows>
         <Row
           label={t("system.settingsAndProfiles")}
           icon="person"
@@ -88,20 +95,23 @@ export function Privacy() {
       <Section title={t("system.optionalData")}>
         <Toggle
           label={t("system.diagnosticLogs")}
-          {...field("privacy", "diagnosticLogs")}
+          value={diagnosticLogs.value}
+          onChange={(enabled) => {
+            if (diagnosticLogs.onChange(enabled) && !enabled) clearEventLog();
+          }}
           detail={t("system.saveEventsLocallyForTroubleshooting")}
         />
 
         <Toggle
           label={t("system.locationVariable")}
-          {...field("privacy", "shareLocation")}
+          {...shareLocation}
           detail={t("system.shareLocationOnlyInTemplatesThatUse")}
         />
       </Section>
 
-      <Button label={t("system.clearLocalDatavalue")} tone="danger" onPress={confirm} />
-
-      <Text kind="caption">{t("system.yourT3ThreadsStayOnHost", { host })}</Text>
+      <Section flat note={t("system.yourT3ThreadsStayOnHost", { host })}>
+        <Button label={t("system.clearLocalDatavalue")} tone="danger" onPress={confirm} />
+      </Section>
     </Page>
   );
 }

@@ -7,23 +7,27 @@ import { back } from "../../../ui/navigation/actions.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";
 import { Chip } from "../../../ui/primitives/Chip.tsx";
-import { Section } from "../../../ui/primitives/Section.tsx";
 import { Text } from "../../../ui/primitives/Text.tsx";
 import { layout } from "../../../ui/theme/tokens.ts";
 import { Field } from "../controls/Field.tsx";
 import { Secret } from "../controls/Secret.tsx";
+import { Section } from "../layout/Section.tsx";
 import { Routing } from "./Routing.tsx";
+
+function setModel(field: "baseUrl" | "model", value: string) {
+  const { set, settings } = useSettings.getState();
+
+  return set("brain", {
+    directModel: { ...settings.brain.directModel, [field]: value.trim() || null },
+  });
+}
 
 export function Direct() {
   const { t } = useTranslation();
 
-  const {
-    settings: {
-      brain: { directModel },
-    },
-    set,
-    demo,
-  } = useSettings();
+  const baseUrl = useSettings((state) => state.settings.brain.directModel.baseUrl);
+  const model = useSettings((state) => state.settings.brain.directModel.model);
+  const demo = useSettings((state) => state.demo);
 
   const [tested, test] = useState(false);
 
@@ -44,20 +48,17 @@ export function Direct() {
       >
         <Field
           label={t("brain.baseURL")}
-          value={directModel.baseUrl}
-          onChange={(value) =>
-            set("brain", { directModel: { ...directModel, baseUrl: value || null } })
-          }
+          keyboardType="url"
+          value={baseUrl}
+          onChange={(value) => setModel("baseUrl", value)}
         />
 
         <Secret service="direct" />
 
         <Field
           label={t("brain.model")}
-          value={directModel.model}
-          onChange={(value) =>
-            set("brain", { directModel: { ...directModel, model: value || null } })
-          }
+          value={model}
+          onChange={(value) => setModel("model", value)}
         />
       </Section>
 

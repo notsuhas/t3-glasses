@@ -1,9 +1,10 @@
 import { Linking } from "react-native";
 
 import { t } from "../../../i18n/setup.ts";
+import { useSession } from "../../../state/session.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
-import { Row } from "../../../ui/primitives/Row.tsx";
-import { Section } from "../../../ui/primitives/Section.tsx";
+import { Row } from "../layout/Row.tsx";
+import { Section } from "../layout/Section.tsx";
 
 const libraries = [
   [t("system.expo"), "expo/expo"],
@@ -25,7 +26,9 @@ export function Licenses() {
             label={label}
             value={t("system.mit")}
             onPress={() => {
-              void Linking.openURL("https://github.com/" + repo + "/blob/HEAD/LICENSE");
+              void Linking.openURL("https://github.com/" + repo + "/blob/HEAD/LICENSE").catch(() =>
+                useSession.getState().notify(t("system.couldntOpenLink")),
+              );
             }}
           />
         ))}

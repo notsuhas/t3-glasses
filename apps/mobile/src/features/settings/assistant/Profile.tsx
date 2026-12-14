@@ -2,6 +2,7 @@ import { randomUUID } from "expo-crypto";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { TextInput, View } from "react-native";
+import { useShallow } from "zustand/react/shallow";
 
 import { useTranslation, optionLabel } from "../../../i18n/setup.ts";
 import { useSettings } from "../../../state/preferences.ts";
@@ -9,31 +10,66 @@ import { useAgent } from "../../../state/t3/agents.ts";
 import { back } from "../../../ui/navigation/actions.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";
-import { Row } from "../../../ui/primitives/Row.tsx";
-import { Section } from "../../../ui/primitives/Section.tsx";
 import { Text } from "../../../ui/primitives/Text.tsx";
-import { layout } from "../../../ui/theme/tokens.ts";
+import { colors, layout } from "../../../ui/theme/tokens.ts";
+import { Row } from "../layout/Row.tsx";
+import { Section } from "../layout/Section.tsx";
+import { useVoiceLabel } from "../speech/phone-voices.ts";
 import { profileSlots } from "./slots.ts";
 
 export function Profile() {
   const { t } = useTranslation();
 
   const { create } = useLocalSearchParams<{ create?: string }>();
-  const { settings, set } = useSettings();
-  const { saved, activeId } = settings.profiles;
-  const profile = saved.find((item) => item.id === activeId)?.name ?? "";
+
+  const profile = useSettings(
+    ({ settings }) =>
+      settings.profiles.saved.find((item) => item.id === settings.profiles.activeId)?.name ?? "",
+  );
+
+  const [project, stt, wakePhrase, policy, launchMode] = useSettings(
+    useShallow(({ settings }) => [
+      settings.brain.project,
+      settings.speech.stt,
+      settings.assistant.wakePhrase,
+      settings.threads.policy,
+      settings.permissions.launchMode,
+    ]),
+  );
+
+  const voice = useVoiceLabel();
   const { provider, model, effort } = useAgent();
   const [draft, rename] = useState(create ? "" : profile);
-
+  const [failed, setFailed] = useState(false);
   const name = draft.trim();
-  const duplicate = saved.some((item) => item.name === name && (create || profile !== name));
+
+  const duplicate = useSettings(({ settings }) =>
+    settings.profiles.saved.some(
+      (item) => item.name === name && (create || item.id !== settings.profiles.activeId),
+    ),
+  );
 
   function save() {
+    const { settings, set } = useSettings.getState();
+    const { activeId, saved } = settings.profiles;
     const id = create || !activeId ? randomUUID() : activeId;
     const next = { id, name, ...profileSlots(settings) };
 
-    set("profiles", { activeId: id, saved: [...saved.filter((item) => item.id !== id), next] });
-    back();
+    if (saved.some((item) => item.id !== id && item.name === name)) {
+      setFailed(true);
+
+      return;
+    }
+
+    if (
+      set("profiles", { activeId: id, saved: [...saved.filter((item) => item.id !== id), next] })
+    ) {
+      back();
+
+      return;
+    }
+
+    setFailed(true);
   }
 
   return (
@@ -44,38 +80,38 @@ export function Profile() {
       }
     >
       <Section>
-        <View style={{ paddingVertical: 10 }}>
+        <View style={{ paddingVertical: 10, paddingHorizontal: 16 }}>
           <Text kind="caption">{t("assistant.profileName")}</Text>
 
           <TextInput
             style={layout.input}
             accessibilityLabel={t("assistant.profileName")}
             value={draft}
-            onChangeText={rename}
+            onChangeText={(value) => {
+              rename(value);
+              setFailed(false);
+            }}
           />
 
-          {duplicate && <Text kind="caption">{t("assistant.thisNameIsAlreadyTaken")}</Text>}
+          {(duplicate || failed) && (
+            <Text accessibilityRole="alert" kind="caption" color={colors.red}>
+              {t(duplicate ? "assistant.thisNameIsAlreadyTaken" : "assistant.profileSaveFailed")}
+            </Text>
+          )}
         </View>
       </Section>
 
       <Section title={t("assistant.agent")}>
         <Row
-          compact
           label={t("assistant.provider")}
           value={optionLabel(provider)}
           onPress={() => router.push("/picker")}
         />
 
-        <Row
-          compact
-          label={t("assistant.model")}
-          value={model}
-          onPress={() => router.push("/effort")}
-        />
+        <Row label={t("assistant.model")} value={model} onPress={() => router.push("/effort")} />
 
         {effort ? (
           <Row
-            compact
             label={t("assistant.effort")}
             value={optionLabel(effort)}
             onPress={() => router.push("/effort")}
@@ -83,48 +119,42 @@ export function Profile() {
         ) : null}
 
         <Row
-          compact
           label={t("assistant.project")}
-          value={settings.brain.project}
+          value={project}
           onPress={() => router.push("/settings/brain")}
         />
       </Section>
 
       <Section title={t("assistant.speech")}>
         <Row
-          compact
           label={t("assistant.listenWith")}
-          value={optionLabel(settings.speech.stt)}
+          value={optionLabel(stt)}
           onPress={() => router.push("/settings/speech")}
         />
 
         <Row
-          compact
           label={t("common.voice")}
-          value={optionLabel(settings.speech.voiceId ?? t("assistant.defaultVoice"))}
+          value={voice}
           onPress={() => router.push("/settings/voices")}
         />
 
         <Row
-          compact
           label={t("assistant.startTalking")}
-          value={settings.assistant.wakePhrase}
+          value={wakePhrase}
           onPress={() => router.push("/settings/triggers")}
         />
       </Section>
 
       <Section title={t("assistant.behavior")}>
         <Row
-          compact
           label={t("assistant.newThread")}
-          value={optionLabel(settings.threads.policy)}
+          value={optionLabel(policy)}
           onPress={() => router.push("/settings/threads")}
         />
 
         <Row
-          compact
           label={t("assistant.launchMode")}
-          value={optionLabel(settings.permissions.launchMode)}
+          value={optionLabel(launchMode)}
           onPress={() => router.push("/settings/permissions")}
         />
       </Section>

@@ -1,5 +1,5 @@
 import { NumberControl } from "../../../ui/controls/NumberControl.tsx";
-import { Row } from "../../../ui/primitives/Row.tsx";
+import { Row } from "../layout/Row.tsx";
 
 interface IAmount {
   label: string;

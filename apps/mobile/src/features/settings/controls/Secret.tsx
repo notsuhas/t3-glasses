@@ -1,10 +1,10 @@
 import { setItemAsync } from "expo-secure-store";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Platform, TextInput, View } from "react-native";
 
 import { useTranslation } from "../../../i18n/setup.ts";
 import { useSettings } from "../../../state/preferences.ts";
-import { useSession } from "../../../state/session.ts";
+import { haptics } from "../../../ui/motion/haptics.ts";
 import { Button } from "../../../ui/primitives/Button.tsx";
 import { Text } from "../../../ui/primitives/Text.tsx";
 import { colors, layout } from "../../../ui/theme/tokens.ts";
@@ -19,39 +19,63 @@ interface ISecret {
   service: keyof typeof secretKeys;
 }
 
+function providerFor(service: "gemini" | "openai") {
+  return service === "gemini" ? "geminiLive" : "openAiRealtime";
+}
+
+function remember(service: ISecret["service"]) {
+  const { settings, set } = useSettings.getState();
+  const credentialId = secretKeys[service];
+
+  if (service === "direct")
+    return set("brain", { directModel: { ...settings.brain.directModel, credentialId } });
+
+  const provider = providerFor(service);
+
+  return set("realtime", { [provider]: { ...settings.realtime[provider], credentialId } });
+}
+
 export function Secret(props: ISecret) {
-  const { t } = useTranslation();
-
   const { service } = props;
+  const { t } = useTranslation();
   const [key, change] = useState("");
+  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "failed">("idle");
+  const busy = useRef(false);
 
-  const notify = useSession((state) => state.notify);
+  const configured = useSettings(({ settings }) =>
+    service === "direct"
+      ? Boolean(settings.brain.directModel.credentialId)
+      : Boolean(settings.realtime[providerFor(service)].credentialId),
+  );
 
   async function save() {
+    if (!key.trim() || busy.current) return;
+
+    busy.current = true;
+    setStatus("saving");
+
     try {
-      await setItemAsync(secretKeys[service], key);
+      await setItemAsync(secretKeys[service], key.trim());
 
-      const { settings, set } = useSettings.getState();
-      const credentialId = secretKeys[service];
+      if (remember(service)) {
+        change("");
+        setStatus("saved");
+        haptics.runFinished();
 
-      if (service === "direct")
-        set("brain", { directModel: { ...settings.brain.directModel, credentialId } });
-      else {
-        const provider = service === "gemini" ? "geminiLive" : "openAiRealtime";
-
-        set("realtime", { [provider]: { ...settings.realtime[provider], credentialId } });
+        return;
       }
-
-      change("");
-
-      notify(t("controls.keySaved", { context: Platform.OS }));
     } catch {
-      notify(t("controls.couldntSaveThisKey"));
+      // Keep the draft available for retry.
+    } finally {
+      busy.current = false;
     }
+
+    setStatus("failed");
+    haptics.runFailed();
   }
 
   return (
-    <View style={{ paddingVertical: 10 }}>
+    <View style={{ paddingHorizontal: 16, paddingVertical: 10 }}>
       <Text kind="caption">{t("common.apiKey")}</Text>
 
       <View style={layout.row}>
@@ -60,23 +84,36 @@ export function Secret(props: ISecret) {
           accessibilityLabel={t("common.apiKey")}
           autoCapitalize="none"
           autoCorrect={false}
-          placeholder={t("controls.enterANewKey")}
+          editable={status !== "saving"}
+          placeholder={t(configured ? "settings.replaceSavedKey" : "controls.enterANewKey")}
           placeholderTextColor={colors.sub}
           style={[layout.input, layout.grow]}
           value={key}
-          onChangeText={change}
+          onChangeText={(next) => {
+            change(next);
+            setStatus("idle");
+          }}
         />
 
-        {!!key && (
-          <Button
-            label={t("controls.saveKey")}
-            tone="link"
-            onPress={() => {
-              void save();
-            }}
-          />
-        )}
+        <Button
+          disabled={!key.trim() || status === "saving"}
+          label={t(status === "saving" ? "settings.savingKey" : "controls.saveKey")}
+          tone="link"
+          onPress={() => void save()}
+        />
       </View>
+
+      {status === "failed" && (
+        <Text accessibilityRole="alert" kind="caption" color={colors.red}>
+          {t("controls.couldntSaveThisKey")}
+        </Text>
+      )}
+
+      {status === "saved" && (
+        <Text accessibilityRole="alert" kind="caption">
+          {t("controls.keySaved", { context: Platform.OS })}
+        </Text>
+      )}
     </View>
   );
 }

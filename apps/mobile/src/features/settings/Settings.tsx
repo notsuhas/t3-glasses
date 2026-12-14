@@ -1,17 +1,18 @@
 import { router, type Href } from "expo-router";
 import type { SFSymbol } from "expo-symbols";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import { t } from "../../i18n/setup.ts";
 import { user as sample } from "../../state/demo/data.ts";
 import { useSettings } from "../../state/preferences.ts";
 import { useServer } from "../../state/t3/server.ts";
 import { Page } from "../../ui/navigation/Page.tsx";
-import { Icon } from "../../ui/primitives/Icon.tsx";
-import { Row } from "../../ui/primitives/Row.tsx";
-import { Section } from "../../ui/primitives/Section.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
 import { colors, layout } from "../../ui/theme/tokens.ts";
+import { useHapticPreference, setHapticPreference } from "./controls/haptic-preference.ts";
+import { Toggle } from "./controls/Toggle.tsx";
+import { Row } from "./layout/Row.tsx";
+import { Section } from "./layout/Section.tsx";
 
 const groups: [SFSymbol, string, Href][][] = [
   [
@@ -37,44 +38,46 @@ const groups: [SFSymbol, string, Href][][] = [
 ];
 
 export function Settings() {
-  const { settings, demo } = useSettings();
+  const user = useSettings(({ settings, demo }) =>
+    demo ? sample : settings.assistant.userName || settings.assistant.name,
+  );
+
+  const profile = useSettings(
+    ({ settings }) =>
+      settings.profiles.saved.find((item) => item.id === settings.profiles.activeId)?.name,
+  );
+
   const { host, connected } = useServer();
-
-  const profile = settings.profiles.saved.find(
-    (item) => item.id === settings.profiles.activeId,
-  )?.name;
-
-  const user = demo ? sample : settings.assistant.userName || settings.assistant.name;
+  const haptics = useHapticPreference();
 
   return (
-    <Page title={t("common.settings")} content={{ gap: 12 }}>
-      <Pressable style={layout.row} onPress={() => router.push("/settings/profiles")}>
-        <View
-          style={[
-            layout.center,
-            { backgroundColor: colors.active, width: 62, height: 62, borderRadius: 31 },
-          ]}
-        >
-          <Text kind="heading">{user[0]}</Text>
-        </View>
-
-        <View style={layout.grow}>
-          <Text kind="heading">{user}</Text>
-
-          <Text kind="caption">
-            {connected ? t("settings.hostConnected", { host }) : t("connection.offline")}
-          </Text>
-        </View>
-
-        <Icon name="chevron.right" size={16} />
-      </Pressable>
+    <Page title={t("common.settings")}>
+      <Section>
+        <Row
+          prominent
+          label={user}
+          detail={connected ? t("settings.hostConnected", { host }) : t("connection.offline")}
+          leading={
+            <View
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={[
+                layout.center,
+                { backgroundColor: colors.active, width: 52, height: 52, borderRadius: 26 },
+              ]}
+            >
+              <Text kind="heading">{Array.from(user.trim())[0]?.toLocaleUpperCase()}</Text>
+            </View>
+          }
+          onPress={() => router.push("/settings/profiles")}
+        />
+      </Section>
 
       {groups.map((group) => (
-        <Section key={group[0]?.[1]}>
+        <Section key={group[0]?.[1]} iconRows>
           {group.map(([icon, label, path]) => (
             <Row
               key={label}
-              compact
               icon={icon}
               label={label}
               value={path === "/settings/profiles" ? profile : undefined}
@@ -83,6 +86,15 @@ export function Settings() {
           ))}
         </Section>
       ))}
+
+      <Section>
+        <Toggle
+          label={t("settings.haptics")}
+          detail={t("settings.hapticsDetail")}
+          value={haptics}
+          onChange={setHapticPreference}
+        />
+      </Section>
     </Page>
   );
 }

@@ -1,42 +1,46 @@
 import { router } from "expo-router";
-import { Pressable } from "react-native";
 
 import { useTranslation } from "../../../i18n/setup.ts";
-import { useField } from "../../../state/preferences.ts";
 import { Orb } from "../../../ui/art/Orb.tsx";
+import { Press } from "../../../ui/motion/Press.tsx";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";
-import { Section } from "../../../ui/primitives/Section.tsx";
 import { Text } from "../../../ui/primitives/Text.tsx";
 import { layout } from "../../../ui/theme/tokens.ts";
+import { usePreference } from "../controls/preference.ts";
 import { Select } from "../controls/Select.tsx";
 import { Toggle } from "../controls/Toggle.tsx";
+import { Section } from "../layout/Section.tsx";
 
 function showLock() {
   router.push("/lock");
 }
 
 export function Notifications() {
-  const field = useField();
+  const runFinished = usePreference("notifications", "runFinished");
+  const needsApproval = usePreference("notifications", "needsApproval");
+  const listeningStopped = usePreference("notifications", "listeningStopped");
+  const dailySummary = usePreference("notifications", "dailySummary");
+  const dailySummaryTime = usePreference("notifications", "dailySummaryTime");
   const { t } = useTranslation();
 
   return (
     <Page title={t("connection.notifications")}>
       <Section title={t("connection.whenYourGlassesAreOff")}>
         <Toggle
-          {...field("notifications", "runFinished")}
+          {...runFinished}
           label={t("connection.runFinished")}
           detail={t("connection.showAShortSummaryAndFilesChanged")}
         />
 
         <Toggle
-          {...field("notifications", "needsApproval")}
+          {...needsApproval}
           label={t("connection.needsApproval")}
           detail={t("connection.seeTheCommandBeforeYouDecide")}
         />
 
         <Toggle
-          {...field("notifications", "listeningStopped")}
+          {...listeningStopped}
           label={t("connection.assistantStopped")}
           detail={t("connection.tapTheAlertToStartListeningAgain")}
         />
@@ -44,14 +48,14 @@ export function Notifications() {
 
       <Section title={t("connection.digest")}>
         <Toggle
-          {...field("notifications", "dailySummary")}
+          {...dailySummary}
           label={t("connection.dailySummary")}
           detail={t("connection.getOneRecapOfCompletedAndOpen")}
         />
 
         <Select
           inline
-          {...field("notifications", "dailySummaryTime")}
+          {...dailySummaryTime}
           title={t("connection.deliveryTime")}
           note={t("connection.usesYourLocalTime")}
           options={["18:00", "08:00", "12:00", "21:00"]}
@@ -63,11 +67,15 @@ export function Notifications() {
         flat
         action={<Button tone="link" label={t("connection.lockScreen")} onPress={showLock} />}
       >
-        <Pressable style={[layout.panel, layout.row]} onPress={showLock}>
+        <Press
+          accessibilityLabel={t("connection.lockScreen")}
+          style={[layout.panel, layout.row]}
+          onPress={showLock}
+        >
           <Orb size={40} />
 
           <Text style={layout.grow}>{t("connection.claudeCodeFinishedTheLoginFixTwo")}</Text>
-        </Pressable>
+        </Press>
       </Section>
     </Page>
   );

@@ -2,21 +2,22 @@ import { router } from "expo-router";
 
 import { useTranslation, optionLabel } from "../../../i18n/setup.ts";
 import { direct } from "../../../state/demo/data.ts";
-import { useField, useSettings } from "../../../state/preferences.ts";
+import { useSettings } from "../../../state/preferences.ts";
 import { useAgent } from "../../../state/t3/agents.ts";
 import { useServer } from "../../../state/t3/server.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
-import { Row } from "../../../ui/primitives/Row.tsx";
-import { Section } from "../../../ui/primitives/Section.tsx";
 import { Field } from "../controls/Field.tsx";
+import { usePreference } from "../controls/preference.ts";
+import { Row } from "../layout/Row.tsx";
+import { Section } from "../layout/Section.tsx";
 import { Routing } from "./Routing.tsx";
 
 export function Brain() {
-  const field = useField();
+  const project = usePreference("brain", "project");
   const { t } = useTranslation();
 
   const { provider, model, effort } = useAgent();
-  const { settings } = useSettings();
+  const modelName = useSettings((state) => state.settings.brain.directModel.model);
   const { host } = useServer();
 
   function change() {
@@ -44,12 +45,12 @@ export function Brain() {
           />
         ) : null}
 
-        <Field label={t("brain.newThreadProject")} {...field("brain", "project")} />
+        <Field label={t("brain.newThreadProject")} {...project} />
       </Section>
 
       <Section title={t("common.directModel")}>
         <Row
-          label={settings.brain.directModel.model ?? t("common.directModel")}
+          label={modelName ?? t("common.directModel")}
           icon="bolt"
           detail={t("brain.privateProxyNoTools")}
           value={t("brain.edit")}

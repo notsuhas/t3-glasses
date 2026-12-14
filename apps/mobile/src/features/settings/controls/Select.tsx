@@ -1,7 +1,7 @@
 import type { TOption } from "../../../i18n/keys.ts";
 import { Choice } from "../../../ui/controls/Choice.tsx";
-import { Row } from "../../../ui/primitives/Row.tsx";
-import { Section } from "../../../ui/primitives/Section.tsx";
+import { Row } from "../layout/Row.tsx";
+import { Section } from "../layout/Section.tsx";
 
 interface ISelect<T extends string> {
   title: string;

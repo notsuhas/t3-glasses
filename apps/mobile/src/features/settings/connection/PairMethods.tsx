@@ -2,10 +2,11 @@ import { router } from "expo-router";
 import type { SFSymbol } from "expo-symbols";
 
 import { t } from "../../../i18n/setup.ts";
-import { Row } from "../../../ui/primitives/Row.tsx";
-import { Section } from "../../../ui/primitives/Section.tsx";
+import { Row } from "../layout/Row.tsx";
+import { Section } from "../layout/Section.tsx";
+import type { TPairMethod } from "./pairing/pairing-input.ts";
 
-const methods: [SFSymbol, string, string, string][] = [
+const methods: [SFSymbol, string, string, TPairMethod][] = [
   [
     "qrcode.viewfinder",
     t("connection.scanPairingQR"),
@@ -22,17 +23,21 @@ const methods: [SFSymbol, string, string, string][] = [
 ];
 
 interface IPairMethods {
-  onSelect?: (method: string) => void;
+  onSelect?: (method: TPairMethod) => void;
+  selected?: TPairMethod;
+  disabled?: boolean;
 }
 
 export function PairMethods(props: IPairMethods) {
-  const { onSelect } = props;
+  const { onSelect, selected, disabled } = props;
 
   return (
-    <Section>
+    <Section iconRows>
       {methods.map(([icon, label, detail, method]) => (
         <Row
-          key={label}
+          key={method}
+          disabled={disabled}
+          selected={selected === undefined ? undefined : selected === method}
           icon={icon}
           label={label}
           detail={detail}

@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import type { TOption } from "../../../i18n/keys.ts";
 import { optionLabel } from "../../../i18n/setup.ts";
 import { Chip } from "../../../ui/primitives/Chip.tsx";
-import { Row } from "../../../ui/primitives/Row.tsx";
-import { Section } from "../../../ui/primitives/Section.tsx";
+import { Row } from "../layout/Row.tsx";
+import { Section } from "../layout/Section.tsx";
 
 interface IOptions<T extends string> {
   title: string;

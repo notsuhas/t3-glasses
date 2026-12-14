@@ -1,22 +1,26 @@
 import { useTranslation } from "../../../i18n/setup.ts";
-import { useField } from "../../../state/preferences.ts";
 import { useThreads } from "../../../state/threads.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
-import { Row } from "../../../ui/primitives/Row.tsx";
 import { Amount } from "../controls/Amount.tsx";
 import { Options } from "../controls/Options.tsx";
+import { usePreference } from "../controls/preference.ts";
 import { Select } from "../controls/Select.tsx";
+import { Row } from "../layout/Row.tsx";
 
 export function Threads() {
-  const field = useField();
+  const pinned = usePreference("threads", "pinnedThreadId");
+  const policy = usePreference("threads", "policy");
+  const idleGapMinutes = usePreference("threads", "idleGapMinutes");
+  const midRunSpeech = usePreference("threads", "midRunSpeech");
+  const searchScope = usePreference("threads", "searchScope");
+  const spokenResults = usePreference("threads", "spokenResults");
   const items = useThreads();
-  const pinned = field("threads", "pinnedThreadId");
   const { t } = useTranslation();
 
   return (
     <Page title={t("brain.threads")}>
       <Options
-        {...field("threads", "policy")}
+        {...policy}
         title={t("brain.whenToStartAThread")}
         options={[
           ["idle-gap", t("brain.countFromTheLastRunActivity")],
@@ -26,7 +30,7 @@ export function Threads() {
           ["follow-t3", t("brain.useTheActiveThreadOnYourServer")],
         ]}
       >
-        {field("threads", "policy").value === "pinned" &&
+        {policy.value === "pinned" &&
           items.map((item) => (
             <Row
               key={item.id}
@@ -37,7 +41,7 @@ export function Threads() {
           ))}
         <Amount
           label={t("brain.idleGap")}
-          {...field("threads", "idleGapMinutes")}
+          {...idleGapMinutes}
           min={1}
           max={60}
           unit={t("brain.min")}
@@ -45,14 +49,14 @@ export function Threads() {
       </Options>
 
       <Select
-        {...field("threads", "midRunSpeech")}
+        {...midRunSpeech}
         title={t("brain.speakingDuringARun")}
         options={["steer", "queue", "parallel"]}
         note={t("brain.steerChangesTheCurrentRunQueueWaits")}
       />
 
       <Select
-        {...field("threads", "searchScope")}
+        {...searchScope}
         title={t("brain.searchScope")}
         options={["all-projects", "home-project"]}
       />
@@ -60,7 +64,7 @@ export function Threads() {
       <Amount
         label={t("brain.resultsToReadAloud")}
         detail={t("brain.hearUpToThreeMatches")}
-        {...field("threads", "spokenResults")}
+        {...spokenResults}
         min={1}
         max={3}
       />

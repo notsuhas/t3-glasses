@@ -1,5 +1,5 @@
 import { Switch } from "../../../ui/controls/Switch.tsx";
-import { Row } from "../../../ui/primitives/Row.tsx";
+import { Row } from "../layout/Row.tsx";
 
 interface IToggle {
   label: string;

@@ -1,4 +1,11 @@
 {
+  "stopSample": "Stop sample",
+  "playPhoneSample": "Play phone voice sample",
+  "loadingPhoneVoices": "Loading voices…",
+  "voiceListFailed": "Couldn’t load voices. Tap to retry.",
+  "noPhoneVoices": "No additional voices installed for this language.",
+  "voiceUnavailable": "Voice unavailable",
+  "voicePreviewFailed": "Couldn’t play the sample.",
   "connectedBatteryBattery": "Connected · {{battery}} battery",
   "notConnected": "Not connected",
   "micSource": "Mic source",

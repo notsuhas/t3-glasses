@@ -1,4 +1,8 @@
 {
+  "replaceSavedKey": "Replace saved key",
+  "savingKey": "Saving…",
+  "haptics": "Haptics",
+  "hapticsDetail": "Feel feedback for actions such as starting voice or finishing a run.",
   "hostConnected": "{{host}} · Connected",
   "profiles": "Profiles",
   "assistant": "Assistant",

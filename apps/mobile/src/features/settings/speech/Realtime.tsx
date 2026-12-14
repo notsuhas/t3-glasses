@@ -1,33 +1,36 @@
 import { View } from "react-native";
 
 import { useTranslation } from "../../../i18n/setup.ts";
-import { useField, useSettings } from "../../../state/preferences.ts";
+import { useSettings } from "../../../state/preferences.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Chip } from "../../../ui/primitives/Chip.tsx";
-import { Section } from "../../../ui/primitives/Section.tsx";
 import { Text } from "../../../ui/primitives/Text.tsx";
 import { layout } from "../../../ui/theme/tokens.ts";
 import { Options } from "../controls/Options.tsx";
+import { usePreference } from "../controls/preference.ts";
 import { Secret } from "../controls/Secret.tsx";
 import { Select } from "../controls/Select.tsx";
+import { Section } from "../layout/Section.tsx";
 
 export function Realtime() {
-  const field = useField();
+  const mode = usePreference("realtime", "mode");
   const { t } = useTranslation();
 
-  const {
-    settings: { realtime },
-    set,
-  } = useSettings();
-
-  const gemini = realtime.mode === "gemini-live";
+  const gemini = mode.value === "gemini-live";
   const provider = gemini ? "geminiLive" : "openAiRealtime";
   const service = gemini ? "gemini" : "openai";
+  const voice = useSettings((state) => state.settings.realtime[provider].voice);
+
+  function selectVoice(next: string) {
+    const { settings, set } = useSettings.getState();
+
+    set("realtime", { [provider]: { ...settings.realtime[provider], voice: next } });
+  }
 
   return (
     <Page title={t("speech.realtime")}>
       <Options
-        {...field("realtime", "mode")}
+        {...mode}
         title={t("speech.conversationMode")}
         options={[
           ["off", t("speech.useSeparateSpeechAndAgentSteps"), t("speech.default")],
@@ -41,8 +44,8 @@ export function Realtime() {
 
         <Select
           inline
-          value={realtime[provider].voice}
-          onChange={(voice) => set("realtime", { [provider]: { ...realtime[provider], voice } })}
+          value={voice}
+          onChange={selectVoice}
           title={t("common.voice")}
           options={gemini ? ["puck", "kore", "aoede"] : ["marin", "cedar", "alloy"]}
         />

@@ -1,17 +1,18 @@
 import { router } from "expo-router";
 
 import { t, optionLabel } from "../../../i18n/setup.ts";
-import { useField, useSettings } from "../../../state/preferences.ts";
+import { useSettings } from "../../../state/preferences.ts";
 import { useSession } from "../../../state/session.ts";
 import { useLaunchMode, useAgent } from "../../../state/t3/agents.ts";
 import { Switch } from "../../../ui/controls/Switch.tsx";
 import { Page } from "../../../ui/navigation/Page.tsx";
-import { Row } from "../../../ui/primitives/Row.tsx";
-import { Section } from "../../../ui/primitives/Section.tsx";
 import { Text } from "../../../ui/primitives/Text.tsx";
 import { Amount } from "../controls/Amount.tsx";
+import { usePreference } from "../controls/preference.ts";
 import { Select } from "../controls/Select.tsx";
 import { Toggle } from "../controls/Toggle.tsx";
+import { Row } from "../layout/Row.tsx";
+import { Section } from "../layout/Section.tsx";
 
 const explanations: Record<string, string> = {
   "approval-required": t("brain.askBeforeEditsAndCommands"),
@@ -20,10 +21,13 @@ const explanations: Record<string, string> = {
 };
 
 export function Permissions() {
-  const field = useField();
+  const unansweredApprovals = usePreference("permissions", "unansweredApprovals");
+  const approvalTimeoutSeconds = usePreference("permissions", "approvalTimeoutSeconds");
+  const confirmCrossProject = usePreference("permissions", "confirmCrossProject");
   const { provider } = useAgent();
-  const { set } = useSettings();
-  const { fullAccess, setAccess } = useSession();
+  const set = useSettings((state) => state.set);
+  const fullAccess = useSession((state) => state.fullAccess);
+  const setAccess = useSession((state) => state.setAccess);
   const { modes, selected, dangerous } = useLaunchMode();
 
   return (
@@ -67,7 +71,7 @@ export function Permissions() {
 
       <Section title={t("brain.approvals")} flat>
         <Select
-          {...field("permissions", "unansweredApprovals")}
+          {...unansweredApprovals}
           title={t("brain.ifYouDontAnswer")}
           options={["stay-pending", "decline"]}
         />
@@ -75,7 +79,7 @@ export function Permissions() {
         <Amount
           label={t("brain.autoDeclineAfter")}
           detail={t("brain.onlyUsedWhenSetToDecline")}
-          {...field("permissions", "approvalTimeoutSeconds")}
+          {...approvalTimeoutSeconds}
           min={15}
           max={300}
           step={15}
@@ -85,7 +89,7 @@ export function Permissions() {
 
       <Section title={t("access.confirmations")}>
         <Toggle
-          {...field("permissions", "confirmCrossProject")}
+          {...confirmCrossProject}
           label={t("brain.crossProjectLaunches")}
           detail={t("brain.confirmBeforeSwitchingProjects")}
         />

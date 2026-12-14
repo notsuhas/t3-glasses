@@ -1,29 +1,48 @@
 import { View } from "react-native";
 
 import { useTranslation } from "../../../i18n/setup.ts";
+import { useT3 } from "../../../state/t3/context.ts";
 import { useServer } from "../../../state/t3/server.ts";
 import { Icon } from "../../../ui/primitives/Icon.tsx";
 import { Text } from "../../../ui/primitives/Text.tsx";
-import { colors, layout } from "../../../ui/theme/tokens.ts";
+import { colors } from "../../../ui/theme/tokens.ts";
+import { Row } from "../layout/Row.tsx";
+import { Section } from "../layout/Section.tsx";
 
 export function Server() {
   const { t } = useTranslation();
+  const { status } = useT3();
+  const { host, address, version, connected } = useServer();
+  const connecting = !connected && (status === "connecting" || status === "waiting");
 
-  const { host, version, connected } = useServer();
+  const state = connected
+    ? t("common.connected")
+    : connecting
+      ? t("connection.serverConnecting")
+      : t("connection.offline");
 
   return (
-    <View style={[layout.row, layout.panel]}>
-      <Icon name="server.rack" />
+    <Section>
+      <Row
+        icon="server.rack"
+        label={host}
+        detail={address && address !== host ? address : undefined}
+        end={
+          <View style={{ alignItems: "flex-end", gap: 3 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+              <Icon
+                name="circle.fill"
+                size={7}
+                color={connected ? colors.ok : connecting ? colors.blue : colors.sub}
+              />
 
-      <View style={layout.grow}>
-        <Text bold>{host}</Text>
+              <Text kind="caption">{state}</Text>
+            </View>
 
-        <Text kind="caption">{t("system.vVersion", { version })}</Text>
-      </View>
-
-      <Icon name="circle.fill" size={8} color={connected ? colors.ok : colors.sub} />
-
-      <Text kind="caption">{t(connected ? "common.connected" : "connection.offline")}</Text>
-    </View>
+            {connected && <Text kind="caption">{t("system.vVersion", { version })}</Text>}
+          </View>
+        }
+      />
+    </Section>
   );
 }

@@ -5,8 +5,8 @@ import { useTranslation } from "../../../i18n/setup.ts";
 import { useServer } from "../../../state/t3/server.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";
-import { Row } from "../../../ui/primitives/Row.tsx";
-import { Section } from "../../../ui/primitives/Section.tsx";
+import { Row } from "../layout/Row.tsx";
+import { Section } from "../layout/Section.tsx";
 import { Server } from "./Server.tsx";
 
 export function Token() {

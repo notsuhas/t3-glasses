@@ -1,26 +1,36 @@
 import { router } from "expo-router";
 import { Platform } from "react-native";
+import { useShallow } from "zustand/react/shallow";
 
 import { useTranslation, optionLabel } from "../../../i18n/setup.ts";
-import { useField, useSettings } from "../../../state/preferences.ts";
+import { useSettings } from "../../../state/preferences.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
-import { Row } from "../../../ui/primitives/Row.tsx";
-import { Section } from "../../../ui/primitives/Section.tsx";
 import { Options } from "../controls/Options.tsx";
+import { usePreference } from "../controls/preference.ts";
 import { Select } from "../controls/Select.tsx";
 import { Toggle } from "../controls/Toggle.tsx";
+import { Row } from "../layout/Row.tsx";
+import { Section } from "../layout/Section.tsx";
+import { useVoiceLabel } from "./phone-voices.ts";
 
 export function Speech() {
-  const field = useField();
+  const stt = usePreference("speech", "stt");
+  const language = usePreference("speech", "language");
+  const bargeIn = usePreference("speech", "bargeIn");
+  const readCodeAloud = usePreference("speech", "readCodeAloud");
   const { t } = useTranslation();
 
-  const settings = useSettings((state) => state.settings);
+  const [engine, speed] = useSettings(
+    useShallow(({ settings }) => [settings.speech.tts, settings.speech.speed]),
+  );
+
+  const voice = useVoiceLabel();
 
   return (
     <Page title={t("speech.voiceSpeech")}>
       <Options
         title={t("speech.speechToText")}
-        {...field("speech", "stt")}
+        {...stt}
         options={[
           [
             "speech-analyzer",
@@ -34,7 +44,7 @@ export function Speech() {
       >
         <Select
           inline
-          {...field("speech", "language")}
+          {...language}
           title={t("common.language")}
           options={["en-US", "en-GB", "en-IN", "es"]}
           note={t("speech.useOneLanguageForRecognition")}
@@ -43,10 +53,10 @@ export function Speech() {
 
       <Section title={t("speech.speechOutput")}>
         <Row
-          label={optionLabel(settings.speech.tts)}
+          label={optionLabel(engine)}
           detail={t("speech.voiceAndSpeed", {
-            voice: optionLabel(settings.speech.voiceId ?? t("assistant.defaultVoice")),
-            speed: String(settings.speech.speed),
+            voice,
+            speed: String(speed),
           })}
           icon="speaker.wave.2"
           value={t("common.choose")}
@@ -56,13 +66,13 @@ export function Speech() {
 
       <Section title={t("speech.whileSpeaking")}>
         <Toggle
-          {...field("speech", "bargeIn")}
+          {...bargeIn}
           label={t("speech.bargeIn")}
           detail={t("speech.startTalkingToInterruptAReply")}
         />
 
         <Toggle
-          {...field("speech", "readCodeAloud")}
+          {...readCodeAloud}
           label={t("speech.readCodeAloud")}
           detail={t("speech.includeCodeBlocksInSpokenReplies")}
         />

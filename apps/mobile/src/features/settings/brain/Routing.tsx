@@ -1,14 +1,14 @@
 import { useTranslation } from "../../../i18n/setup.ts";
-import { useField } from "../../../state/preferences.ts";
 import { Options } from "../controls/Options.tsx";
+import { usePreference } from "../controls/preference.ts";
 
 export function Routing() {
-  const field = useField();
+  const quickQuestionRouting = usePreference("brain", "quickQuestionRouting");
   const { t } = useTranslation();
 
   return (
     <Options
-      {...field("brain", "quickQuestionRouting")}
+      {...quickQuestionRouting}
       title={t("brain.quickQuestions")}
       options={[
         ["agent", t("brain.keepThreadHistoryAndTools"), t("brain.t3")],
