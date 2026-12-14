@@ -10,6 +10,16 @@ import { measureVoiceOrigin } from "../use-origin.ts";
 
 const homeOrb = 146;
 
+interface INavigationState {
+  getState(): { routes: readonly { name: string }[] } | undefined;
+}
+
+function previousRoute(navigation: INavigationState) {
+  const routes = navigation.getState()?.routes ?? [];
+
+  return routes[routes.length - 2]?.name;
+}
+
 export function useVoiceTransition() {
   const reduced = useReduced();
   const navigation = useNavigation();
@@ -38,14 +48,14 @@ export function useVoiceTransition() {
   });
 
   const placeOrb = useCallback(() => {
-    if (reachedLayout.current || closing.current) return;
+    const settled = () => closing.current || reachedLayout.current;
 
-    const routes = navigation.getState()?.routes ?? [];
-    const previous = routes[routes.length - 2];
-    const fromHome = previous?.name === "index";
+    if (settled()) return;
+
+    const fromHome = previousRoute(navigation) === "index";
 
     orbRef.current?.measureInWindow((x, y, width, height) => {
-      if (closing.current || reachedLayout.current || width <= 0) return;
+      if (settled() || width <= 0) return;
 
       reachedLayout.current = true;
 
