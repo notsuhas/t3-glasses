@@ -4,8 +4,8 @@ import { useMemo } from "react";
 import { Platform } from "react-native";
 
 const labelModifier = Platform.select({
-  ios: accessibilityLabel,
-  default: (label: string) => semantics({ contentDescription: label }),
+  android: (label: string) => semantics({ contentDescription: label }),
+  default: accessibilityLabel,
 });
 
 export function useLabel(label: string) {

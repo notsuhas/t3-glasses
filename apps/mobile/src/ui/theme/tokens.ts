@@ -1,28 +1,38 @@
-import { StyleSheet } from "react-native";
+import { Platform, StyleSheet } from "react-native";
 
 export const colors = {
   ink: "rgba(248,250,255,1)",
-  sub: "rgba(170,178,190,1)",
-  paper: "rgba(14,15,18,1)",
-  fog: "rgba(36,39,45,1)",
-  blue: "rgba(64,148,255,1)",
+  sub: "rgba(163,170,174,1)",
+  paper: "rgba(10,19,23,1)",
+  sidebar: "rgba(6,12,15,1)",
+  chrome: "rgba(10,19,23,0.92)",
+  fog: "rgba(35,43,46,1)",
+  blue: "rgba(38,148,254,1)",
   ice: "rgba(18,42,74,1)",
-  rose: "rgba(72,24,30,1)",
-  red: "rgba(255,105,115,1)",
+  rose: "rgba(51,20,29,1)",
+  red: "rgba(255,99,115,1)",
   ok: "rgba(70,200,140,1)",
-  line: "rgba(239,246,255,0.09)",
+  line: "rgba(255,255,255,0.08)",
   highlight: "rgba(255,255,255,0.11)",
-  panel: "rgba(28,31,37,1)",
+  panel: "rgba(25,33,37,1)",
   active: "rgba(0,100,224,1)",
   violet: "rgba(151,110,255,1)",
-  dim: "rgba(26,33,44,0.45)",
+  dim: "rgba(10,19,23,0.45)",
+  track: "rgba(53,72,85,1)",
   clear: "rgba(0,0,0,0)",
   shadow: "0 6px 30px rgba(0,0,0,0.4)",
 };
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24 };
 
-export const radius = { control: 12, group: 20, card: 24, glass: 32, pill: 999 };
+export const radius = {
+  control: 14,
+  group: 20,
+  card: 20,
+  glass: 32,
+  pill: 999,
+  screen: Platform.select({ ios: 55, default: 0 }),
+};
 
 export const layout = StyleSheet.create({
   grow: { flex: 1, minWidth: 0 },
@@ -40,7 +50,7 @@ export const layout = StyleSheet.create({
   },
   field: {
     backgroundColor: colors.fog,
-    borderRadius: radius.card,
+    borderRadius: 24,
     paddingHorizontal: space.lg,
     minHeight: 48,
   },
@@ -49,9 +59,9 @@ export const layout = StyleSheet.create({
   pad: { paddingHorizontal: space.xl },
   page: { flex: 1, backgroundColor: colors.paper },
   circle: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     justifyContent: "center",
     alignItems: "center",
   },

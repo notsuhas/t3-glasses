@@ -27,7 +27,7 @@ export function Text(props: IText) {
         fonts[kind],
         kind === "caption" || kind === "fine" ? styles.secondary : styles.primary,
         color && { color },
-        bold && kind !== "title" && styles.bold,
+        bold && styles.bold,
         center && styles.center,
         style,
       ]}
