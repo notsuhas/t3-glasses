@@ -1,20 +1,17 @@
 import { randomUUID } from "expo-crypto";
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { TextInput, View } from "react-native";
-import { useShallow } from "zustand/react/shallow";
 
-import { useTranslation, optionLabel } from "../../../i18n/setup.ts";
+import { useTranslation } from "../../../i18n/setup.ts";
 import { useSettings } from "../../../state/preferences.ts";
-import { useAgent } from "../../../state/t3/agents.ts";
 import { back } from "../../../ui/navigation/actions.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";
 import { Text } from "../../../ui/primitives/Text.tsx";
 import { colors, layout } from "../../../ui/theme/tokens.ts";
-import { Row } from "../layout/Row.tsx";
 import { Section } from "../layout/Section.tsx";
-import { useVoiceLabel } from "../speech/phone-voices.ts";
+import { CurrentSlots } from "./profile/CurrentSlots.tsx";
 import { profileSlots } from "./slots.ts";
 
 export function Profile() {
@@ -27,18 +24,6 @@ export function Profile() {
       settings.profiles.saved.find((item) => item.id === settings.profiles.activeId)?.name ?? "",
   );
 
-  const [project, stt, wakePhrase, policy, launchMode] = useSettings(
-    useShallow(({ settings }) => [
-      settings.brain.project,
-      settings.speech.stt,
-      settings.assistant.wakePhrase,
-      settings.threads.policy,
-      settings.permissions.launchMode,
-    ]),
-  );
-
-  const voice = useVoiceLabel();
-  const { provider, model, effort } = useAgent();
   const [draft, rename] = useState(create ? "" : profile);
   const [failed, setFailed] = useState(false);
   const name = draft.trim();
@@ -101,63 +86,7 @@ export function Profile() {
         </View>
       </Section>
 
-      <Section title={t("assistant.agent")}>
-        <Row
-          label={t("assistant.provider")}
-          value={optionLabel(provider)}
-          onPress={() => router.push("/picker")}
-        />
-
-        <Row label={t("assistant.model")} value={model} onPress={() => router.push("/effort")} />
-
-        {effort ? (
-          <Row
-            label={t("assistant.effort")}
-            value={optionLabel(effort)}
-            onPress={() => router.push("/effort")}
-          />
-        ) : null}
-
-        <Row
-          label={t("assistant.project")}
-          value={project}
-          onPress={() => router.push("/settings/brain")}
-        />
-      </Section>
-
-      <Section title={t("assistant.speech")}>
-        <Row
-          label={t("assistant.listenWith")}
-          value={optionLabel(stt)}
-          onPress={() => router.push("/settings/speech")}
-        />
-
-        <Row
-          label={t("common.voice")}
-          value={voice}
-          onPress={() => router.push("/settings/voices")}
-        />
-
-        <Row
-          label={t("assistant.startTalking")}
-          value={wakePhrase}
-          onPress={() => router.push("/settings/triggers")}
-        />
-      </Section>
-
-      <Section title={t("assistant.behavior")}>
-        <Row
-          label={t("assistant.newThread")}
-          value={optionLabel(policy)}
-          onPress={() => router.push("/settings/threads")}
-        />
-
-        <Row
-          label={t("assistant.launchMode")}
-          value={optionLabel(launchMode)}
-          onPress={() => router.push("/settings/permissions")}
-        />
-      </Section>
+      <CurrentSlots />
     </Page>
   );
 }

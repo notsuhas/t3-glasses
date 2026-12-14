@@ -1,14 +1,12 @@
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { TextInput, View } from "react-native";
 
 import { useTranslation } from "../../../i18n/setup.ts";
 import { back } from "../../../ui/navigation/actions.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";
-import { colors, layout } from "../../../ui/theme/tokens.ts";
-import { Section } from "../layout/Section.tsx";
-import { pairMethod, pairingLink, type TPairMethod } from "./pairing/pairing-input.ts";
+import { PairFields } from "./pairing/PairFields.tsx";
+import { pairMethod, type TPairMethod } from "./pairing/pairing-input.ts";
 import { Scan } from "./pairing/Scan.tsx";
 import { usePairing } from "./pairing/use-pairing.ts";
 import { PairMethods } from "./PairMethods.tsx";
@@ -24,8 +22,8 @@ export function Add() {
   const { state, connect, reset } = usePairing();
   const manual = method === "url";
   const credential = manual ? code : link;
-  const label = t(manual ? "connection.code" : "connection.pastePairingLink");
   const pending = state === "pairing";
+  const error = state === "invalid" || state === "failed";
 
   function pick(next: TPairMethod) {
     if (pending) return;
@@ -50,58 +48,28 @@ export function Add() {
       {method === "qr" ? (
         <Scan enabled={state === "idle"} onScan={(value) => void connect(value, true)} />
       ) : (
-        <Section title={t(manual ? "connection.manualConnection" : "connection.pairingLink")}>
-          <View style={{ gap: 8, padding: 16 }}>
-            {manual && (
-              <TextInput
-                accessibilityLabel={t("connection.serverURL")}
-                placeholder={t("connection.serverURL")}
-                placeholderTextColor={colors.sub}
-                autoCapitalize="none"
-                autoCorrect={false}
-                editable={!pending}
-                keyboardType="url"
-                style={layout.input}
-                value={address}
-                onChangeText={(text) => {
-                  setAddress(text);
-                  reset();
-                }}
-              />
-            )}
+        <PairFields
+          manual={manual}
+          pending={pending}
+          address={address}
+          credential={credential}
+          setAddress={(text) => {
+            setAddress(text);
+            reset();
+          }}
+          setCredential={(text) => {
+            if (manual) setCode(text);
+            else setLink(text);
 
-            <TextInput
-              accessibilityLabel={label}
-              secureTextEntry
-              autoCapitalize="none"
-              autoCorrect={false}
-              editable={!pending}
-              value={credential}
-              onChangeText={(text) => {
-                if (manual) setCode(text);
-                else setLink(text);
-
-                reset();
-              }}
-              placeholder={label}
-              placeholderTextColor={colors.sub}
-              style={layout.input}
-            />
-
-            <Button
-              disabled={!credential.trim() || (manual && !address.trim()) || pending}
-              label={t("connection.connect")}
-              onPress={() =>
-                void connect(manual ? pairingLink(address, credential) : credential, false)
-              }
-            />
-          </View>
-        </Section>
+            reset();
+          }}
+          onSubmit={(value) => void connect(value, false)}
+        />
       )}
 
       {pending && <PairStatus tone="progress" message={t("connection.pairingInProgress")} />}
 
-      {(state === "invalid" || state === "failed") && (
+      {error && (
         <PairStatus
           tone="error"
           message={t(
@@ -114,7 +82,7 @@ export function Add() {
         />
       )}
 
-      {method === "qr" && (state === "invalid" || state === "failed") && (
+      {method === "qr" && error && (
         <Button label={t("connection.scanAgain")} tone="soft" onPress={reset} />
       )}
     </Page>

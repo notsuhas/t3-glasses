@@ -2,9 +2,6 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Alert, Share, TextInput } from "react-native";
 
-import { AppError } from "@repo/core/errors";
-import { parseSettings } from "@repo/core/settings";
-
 import { useTranslation, t } from "../../../i18n/setup.ts";
 import { useSettings } from "../../../state/preferences.ts";
 import { useSession } from "../../../state/session.ts";
@@ -19,7 +16,7 @@ import { Toggle } from "../controls/Toggle.tsx";
 import { Row } from "../layout/Row.tsx";
 import { Section } from "../layout/Section.tsx";
 import { clearEventLog } from "./event-log.ts";
-import { exportableSettings } from "./exportable-settings.ts";
+import { exportableSettings, importSettings } from "./portable-settings.ts";
 
 function reset() {
   Alert.alert(
@@ -66,42 +63,18 @@ export function Developer() {
   function load() {
     if (!input?.trim()) return;
 
-    try {
-      const parsed = parseSettings(JSON.parse(input));
+    const result = importSettings(input);
 
-      if (parsed instanceof AppError) {
-        setError("unknown");
+    if (result !== "success") {
+      setError(result);
 
-        return;
-      }
-
-      const { settings, update } = useSettings.getState();
-
-      const imported = update({
-        settings: {
-          ...parsed,
-          connection: settings.connection,
-          permissions: { ...parsed.permissions, dangerousMode: false },
-        },
-      });
-
-      if (!imported) {
-        setError("failed");
-
-        return;
-      }
-
-      useSession.getState().setAccess(null);
-
-      if (!parsed.privacy.diagnosticLogs) clearEventLog();
-
-      change(null);
-      setError(undefined);
-      haptics.runFinished();
-      useSession.getState().notify(t("system.settingsImported"));
-    } catch {
-      setError("invalid");
+      return;
     }
+
+    change(null);
+    setError(undefined);
+    haptics.runFinished();
+    useSession.getState().notify(t("system.settingsImported"));
   }
 
   return (

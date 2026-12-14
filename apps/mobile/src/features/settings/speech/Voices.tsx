@@ -1,6 +1,6 @@
 import { Platform } from "react-native";
 
-import { useTranslation, optionLabel } from "../../../i18n/setup.ts";
+import { useTranslation } from "../../../i18n/setup.ts";
 import { useSettings } from "../../../state/preferences.ts";
 import { useServer } from "../../../state/t3/server.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
@@ -12,6 +12,7 @@ import { usePreference } from "../controls/preference.ts";
 import { Row } from "../layout/Row.tsx";
 import { Section } from "../layout/Section.tsx";
 import { usePhoneVoices, findPhoneVoice } from "./phone-voices.ts";
+import { PhoneVoiceList } from "./PhoneVoiceList.tsx";
 import { useVoicePreview } from "./use-voice-preview.ts";
 
 export function Voices() {
@@ -21,11 +22,9 @@ export function Voices() {
   const voiceId = usePreference("speech", "voiceId");
   const language = useSettings((state) => state.settings.speech.language);
   const { host } = useServer();
-  const { data = [], isPending, isError, refetch } = usePhoneVoices();
+  const { data = [] } = usePhoneVoices();
   const { play, cancel, playing, failed } = useVoicePreview(speed.value, language);
   const selected = findPhoneVoice(data, voiceId.value);
-  const languageCode = language.split("-")[0];
-  const voices = data.filter((voice) => voice.language.split("-")[0] === languageCode);
 
   return (
     <Page title={t("speech.voiceSpeed")}>
@@ -69,35 +68,15 @@ export function Voices() {
       )}
 
       {tts.value === "phone" && (
-        <Section title={optionLabel(language)} note={t("speech.tapAVoiceToHearASample")}>
-          <Row
-            label={t("assistant.defaultVoice")}
-            selected={!voiceId.value}
-            onPress={() => {
-              voiceId.onChange(null);
-              void play();
-            }}
-          />
-
-          {isPending && <Row label={t("speech.loadingPhoneVoices")} />}
-
-          {isError && <Row label={t("speech.voiceListFailed")} onPress={() => void refetch()} />}
-
-          {!isPending && !isError && !voices.length && <Row label={t("speech.noPhoneVoices")} />}
-
-          {voices.map((voice) => (
-            <Row
-              key={voice.identifier}
-              label={voice.name}
-              detail={optionLabel(voice.language)}
-              selected={selected?.identifier === voice.identifier}
-              onPress={() => {
-                voiceId.onChange(voice.identifier);
-                void play(voice.identifier);
-              }}
-            />
-          ))}
-        </Section>
+        <PhoneVoiceList
+          language={language}
+          selected={selected?.identifier}
+          hasSelection={!!voiceId.value}
+          onSelect={(id) => {
+            voiceId.onChange(id);
+            void play(id ?? undefined);
+          }}
+        />
       )}
     </Page>
   );
