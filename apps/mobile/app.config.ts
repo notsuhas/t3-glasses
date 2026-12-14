@@ -6,6 +6,7 @@ import withSystem from "@repo/native-system/app.plugin.ts";
 
 import { nativeColor } from "./config/color.ts";
 import { readLocalConfig } from "./config/local.ts";
+import { withOnnxruntime } from "./config/onnxruntime.ts";
 import english from "./locales/en.json" with { type: "json" };
 
 const local = readLocalConfig();
@@ -83,10 +84,12 @@ const config: ExpoConfig = {
   experiments: { typedRoutes: true },
 };
 
-export default withSystem(
-  withGlasses(config, {
-    metaAppId: local.metaAppId,
-    clientToken: local.metaClientToken,
-    appLinkScheme: local.appLinkScheme,
-  }),
+export default withOnnxruntime(
+  withSystem(
+    withGlasses(config, {
+      metaAppId: local.metaAppId,
+      clientToken: local.metaClientToken,
+      appLinkScheme: local.appLinkScheme,
+    }),
+  ),
 );
