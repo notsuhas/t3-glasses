@@ -1,50 +1,131 @@
-import type { ReactNode, Ref } from "react";
+import { useCallback, type ReactNode, type Ref } from "react";
 import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
+  type LayoutChangeEvent,
+  type ScrollView,
+  StyleSheet,
   View,
   type StyleProp,
   type ViewStyle,
 } from "react-native";
+import { KeyboardAvoidingView } from "react-native-keyboard-controller";
+import Animated, {
+  clamp,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useDerivedValue,
+  useSharedValue,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { layout } from "../theme/tokens.ts";
-import { Header, type IHeader } from "./Header.tsx";
+import { useReduced } from "../motion/use-reduced.ts";
+import { Text } from "../primitives/Text.tsx";
+import { colors, layout, space } from "../theme/tokens.ts";
+import { Header, headerHeight, type IHeader } from "./Header.tsx";
 
 interface IPage extends IHeader {
   children: ReactNode;
   footer?: ReactNode;
   content?: StyleProp<ViewStyle>;
   hideHeader?: boolean;
+  largeTitle?: boolean;
   scrollRef?: Ref<React.ComponentRef<typeof ScrollView>>;
 }
 
+const styles = StyleSheet.create({
+  canvas: { flexGrow: 1 },
+  offset: { paddingTop: headerHeight },
+  content: { ...layout.pad, flexGrow: 1, gap: space.xl, paddingTop: space.md },
+  chrome: { position: "absolute", top: 0, left: 0, right: 0 },
+  edge: {
+    ...StyleSheet.absoluteFill,
+    bottom: -space.lg,
+    backgroundImage: `linear-gradient(to bottom, ${colors.paper}, ${colors.chrome} 63%, ${colors.clear})`,
+  },
+  title: { transformOrigin: "left center" },
+});
+
 export function Page(props: IPage) {
-  const { children, footer, content, hideHeader, scrollRef, ...header } = props;
-  const { top, bottom } = useSafeAreaInsets();
+  const { children, footer, content, hideHeader, largeTitle, scrollRef, ...header } = props;
+  const { top, bottom, left, right } = useSafeAreaInsets();
+  const reduced = useReduced();
+  const expanded = !hideHeader && !!header.title && (largeTitle ?? !header.detail);
+  const scroll = useSharedValue(0);
+  const distance = useSharedValue(headerHeight);
+
+  const measure = useCallback(
+    (event: LayoutChangeEvent) => {
+      const { y, height } = event.nativeEvent.layout;
+
+      distance.set(Math.max(1, y + height));
+    },
+    [distance],
+  );
+
+  const onScroll = useAnimatedScrollHandler((event) => {
+    scroll.set(event.contentOffset.y);
+  });
+
+  const progress = useDerivedValue(() => clamp(scroll.get() / distance.get(), 0, 1));
+
+  const large = useAnimatedStyle(() => ({
+    opacity: 1 - clamp(progress.get() * 1.5, 0, 1),
+    transform: [{ scale: reduced ? 1 : 1 - 0.08 * progress.get() }],
+  }));
+
+  const compact = useAnimatedStyle(() => ({
+    opacity: clamp((progress.get() - 0.45) / 0.55, 0, 1),
+    transform: [{ translateY: reduced ? 0 : 6 * (1 - progress.get()) }],
+  }));
+
+  const inset = Math.max(bottom, space.md);
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.select({ ios: "padding", android: "height", default: "height" })}
-      style={[layout.page, { paddingTop: top }]}
+      behavior="padding"
+      keyboardVerticalOffset={footer ? space.md - inset : 0}
+      style={[layout.page, { paddingTop: top, paddingLeft: left, paddingRight: right }]}
     >
-      {!hideHeader && <Header {...header} />}
+      <View style={layout.grow}>
+        <Animated.ScrollView
+          ref={scrollRef}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
+          contentInsetAdjustmentBehavior="never"
+          onScroll={expanded ? onScroll : undefined}
+          scrollEventThrottle={16}
+          contentContainerStyle={[styles.canvas, !hideHeader && styles.offset]}
+        >
+          <View
+            style={[
+              styles.content,
+              { paddingBottom: footer ? space.xl : bottom + space.xl },
+              content,
+            ]}
+          >
+            {expanded && (
+              <Animated.View
+                onLayout={measure}
+                style={[styles.title, large]}
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+              >
+                <Text kind="title">{header.title}</Text>
+              </Animated.View>
+            )}
 
-      <ScrollView
-        ref={scrollRef}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="interactive"
-        contentContainerStyle={[
-          layout.pad,
-          { paddingTop: 16, paddingBottom: footer ? 22 : bottom + 22, gap: 22, flexGrow: 1 },
-          content,
-        ]}
-      >
-        {children}
-      </ScrollView>
+            {children}
+          </View>
+        </Animated.ScrollView>
 
-      {footer && <View style={{ paddingBottom: Math.max(bottom, 12) }}>{footer}</View>}
+        {!hideHeader && (
+          <View style={styles.chrome}>
+            <View style={styles.edge} pointerEvents="none" />
+            <Header {...header} titleStyle={expanded ? compact : header.titleStyle} />
+          </View>
+        )}
+      </View>
+
+      {footer && <View style={{ paddingBottom: inset }}>{footer}</View>}
     </KeyboardAvoidingView>
   );
 }
