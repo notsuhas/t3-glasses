@@ -9,6 +9,7 @@ interface IAmount {
   min: number;
   max: number;
   unit?: string;
+  format?: (value: number) => string;
   step?: number;
   slider?: boolean;
 }

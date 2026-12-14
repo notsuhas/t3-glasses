@@ -34,14 +34,17 @@ export function Triggers() {
           })}
         />
 
-        <Amount
-          label={t("speech.sensitivity")}
-          {...wakeSensitivity}
-          min={0}
-          max={1}
-          step={0.05}
-          slider
-        />
+        {wakeWord.value && (
+          <Amount
+            label={t("speech.sensitivity")}
+            {...wakeSensitivity}
+            min={0}
+            max={1}
+            step={0.05}
+            format={(value) => t("glasses.percent", { level: Math.round(value * 100) })}
+            slider
+          />
+        )}
 
         <Toggle
           {...heyMeta}

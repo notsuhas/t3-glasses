@@ -23,13 +23,14 @@ interface INumberControl {
   max: number;
   step?: number;
   unit?: string;
+  format?: (value: number) => string;
   slider?: boolean;
   onChange: (value: number) => void;
 }
 
 export function NumberControl(props: INumberControl) {
-  const { label, value, min, max, unit = "", step = 1, slider, onChange } = props;
-  const spoken = `${value}${unit}`;
+  const { label, value, min, max, unit = "", format, step = 1, slider, onChange } = props;
+  const spoken = format ? format(value) : `${value}${unit}`;
   const modifiers = useLabel(label, spoken);
 
   const change = useCallback(
