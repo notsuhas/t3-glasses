@@ -3,12 +3,12 @@ import { useEffect, useRef, useState } from "react";
 
 import type { TShellItem } from "@repo/t3-client";
 
-import { now } from "../../../platform/clock.ts";
-import { events } from "../../../state/demo/data.ts";
-import { useDevice } from "../../../state/native/device.ts";
-import { useSettings } from "../../../state/preferences.ts";
-import { useT3 } from "../../../state/t3/context.ts";
-import { eventLimit, savedEvents, saveEvent, type TEvent } from "./event-log.ts";
+import { now } from "../../../../platform/clock.ts";
+import { events } from "../../../../state/demo/data.ts";
+import { useDevice } from "../../../../state/native/device.ts";
+import { useSettings } from "../../../../state/preferences.ts";
+import { useT3 } from "../../../../state/t3/context.ts";
+import { eventLimit, savedEvents, saveEvent, type TEvent } from "../event-log.ts";
 
 const sample: TEvent[] = events.map(([time, kind, detail, category]) => ({
   key: time,
