@@ -1,3 +1,5 @@
+import { StyleSheet } from "react-native";
+
 import { Text } from "../../ui/primitives/Text.tsx";
 import { colors } from "../../ui/theme/tokens.ts";
 
@@ -7,28 +9,43 @@ interface IMatch {
   heading?: boolean;
 }
 
+const styles = StyleSheet.create({
+  label: { flexShrink: 1 },
+  highlight: { backgroundColor: colors.ice, color: colors.ink, fontWeight: "600" },
+});
+
 export function Match(props: IMatch) {
   const { value, query, heading } = props;
-  const index = value.toLowerCase().indexOf(query.toLowerCase());
-  const end = index + query.length;
+  const kind = heading ? "section" : "body";
+  const words = query.match(/[\p{L}\p{N}]+/gu) ?? [];
+  const parts = query ? value.split(/([\p{L}\p{N}]+)/gu) : [value];
 
   return (
-    <Text kind={heading ? "section" : "body"} style={{ flexShrink: 1 }}>
-      {index < 0 || !query ? (
-        value
-      ) : (
-        <>
-          {value.slice(0, index)}
-          <Text
-            kind={heading ? "section" : "body"}
-            style={{ backgroundColor: "rgba(255,234,152,.75)" }}
-            color={colors.paper}
-          >
-            {value.slice(index, end)}
+    <Text
+      kind={kind}
+      color={heading ? colors.ink : colors.sub}
+      numberOfLines={heading ? 2 : 3}
+      style={styles.label}
+    >
+      {parts.map((part, index) => {
+        const lower = part.toLowerCase();
+        const match = words.find((word) => lower.includes(word));
+
+        if (!match) return part;
+
+        const start = lower.indexOf(match);
+        const end = start + match.length;
+
+        return (
+          <Text key={index} kind={kind} color={heading ? colors.ink : colors.sub}>
+            {part.slice(0, start)}
+            <Text kind={kind} style={styles.highlight}>
+              {part.slice(start, end)}
+            </Text>
+            {part.slice(end)}
           </Text>
-          {value.slice(end)}
-        </>
-      )}
+        );
+      })}
     </Text>
   );
 }

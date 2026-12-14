@@ -48,3 +48,26 @@ export function search(items: IThread[], term: string, remote?: TSearchMatch[]) 
     return match.snippet ? [{ ...item, snippet: match.snippet }] : [item];
   });
 }
+
+export function filterThreads(items: IThread[], project: string, period: string, instant: number) {
+  if (project === "allProjects" && period === "all") return items;
+
+  const start = new Date(instant);
+
+  const daysSinceMonday = (start.getDay() + 6) % 7;
+
+  start.setDate(start.getDate() - daysSinceMonday);
+  start.setHours(0, 0, 0, 0);
+
+  return items.filter((item) => {
+    if (project !== "allProjects" && project !== item.project) return false;
+
+    if (period === "thisWeek") {
+      if (item.updatedAtMs !== undefined) return item.updatedAtMs >= start.getTime();
+
+      return item.group === "today" || (item.group === "yesterday" && daysSinceMonday > 0);
+    }
+
+    return period === "all" || period === item.group;
+  });
+}
