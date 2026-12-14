@@ -3,7 +3,7 @@ import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTranslation } from "../../i18n/setup.ts";
-import { loginResult } from "../../state/preview/data.ts";
+import { loginResult } from "../../state/demo/data.ts";
 import { saveThread, useThread } from "../../state/threads.ts";
 import { Orb } from "../../ui/art/Orb.tsx";
 import { Glass } from "../../ui/glass/Glass.tsx";

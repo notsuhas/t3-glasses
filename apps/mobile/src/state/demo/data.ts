@@ -1,7 +1,6 @@
 import { BRAND } from "@repo/core/brand";
 
 import type { IProvider, ISelection } from "../../features/picker/model.ts";
-import type { IProfile } from "../../features/settings/model.ts";
 import type { IThread } from "../../features/thread/model.ts";
 
 export const user = "Alex";
@@ -15,14 +14,7 @@ export const server = {
   issued: "Dec 14, 2026",
 };
 
-export const glasses = {
-  owner: user,
-  battery: "82%",
-  caseBattery: "96%",
-  trigger: "9:40",
-};
-
-const modes = ["approvalRequired", "autoAcceptEdits", "auto"];
+const modes: IProvider["modes"] = ["approval-required", "auto-accept-edits", "auto", "full-access"];
 
 export const providers: IProvider[] = [
   {
@@ -65,12 +57,6 @@ export const direct: ISelection = {
 };
 
 const codex = { provider: "Codex", model: "GPT-5.4", effort: "high" };
-
-export const profiles: IProfile[] = [
-  { name: "Fast", values: { ...direct, voice: "samantha" } },
-  { name: "Deep", values: { ...defaultAgent, voice: "ava" } },
-  { name: "On the train", values: { ...codex, engine: "whisperOnDevice", mic: "phone" } },
-];
 
 export const initialReply = "On it. I’ll let you know when it’s done.";
 

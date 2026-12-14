@@ -1,121 +1,105 @@
 import { useLocalSearchParams } from "expo-router";
-import { useState } from "react";
-import { Platform } from "react-native";
-import { TextInput, View } from "react-native";
+import { useRef, useState } from "react";
+import { TextInput } from "react-native";
 
-import { useTranslation } from "../../../i18n/setup.ts";
-import { useSettings } from "../../../state/preferences.ts";
+import { t } from "../../../i18n/setup.ts";
+import { pair } from "../../../state/t3/pair.ts";
 import { back } from "../../../ui/navigation/actions.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";
-import { Icon } from "../../../ui/primitives/Icon.tsx";
 import { Section } from "../../../ui/primitives/Section.tsx";
 import { Text } from "../../../ui/primitives/Text.tsx";
-import { colors, layout } from "../../../ui/theme/tokens.ts";
+import { layout, colors } from "../../../ui/theme/tokens.ts";
 import { PairMethods } from "./PairMethods.tsx";
+import { Scan } from "./Scan.tsx";
 
-function origin(input: string) {
-  try {
-    const url = new URL(input);
-
-    if (url.protocol === "https:" || url.protocol === "http:") return url.origin;
-  } catch {
-    return undefined;
-  }
-
-  return undefined;
+function pairingInput(manual: boolean, address: string, link: string) {
+  return {
+    heading: t(manual ? "connection.manualConnection" : "connection.pairingLink"),
+    label: t(manual ? "connection.code" : "connection.pastePairingLink"),
+    credential: manual ? address.trim() + "#token=" + encodeURIComponent(link.trim()) : link,
+  };
 }
 
 export function Add() {
-  const { t } = useTranslation();
-
   const params = useLocalSearchParams<{ method?: string }>();
-  const { address, host, update } = useSettings();
-  const [method, select] = useState(params.method ?? "url");
+  const [method, select] = useState(params.method ?? "link");
+  const [link, change] = useState("");
+  const [address, edit] = useState("");
+  const [pending, wait] = useState(false);
+  const [error, fail] = useState(false);
+  const busy = useRef(false);
+  const manual = method === "url";
+  const { heading, label, credential } = pairingInput(manual, address, link);
 
-  const [url, change] = useState(address);
+  async function connect(value: string) {
+    if (busy.current) return;
 
-  const [name, rename] = useState(host);
+    busy.current = true;
+    wait(true);
+    fail(false);
 
-  const [link, paste] = useState("");
-
-  const source = origin(method === "link" ? link : method === "qr" ? address : url);
-
-  function connect() {
-    if (!source) return;
-
-    update({ address: source, host: name.trim() || source });
-
-    back();
+    try {
+      await pair(value);
+      back();
+    } catch {
+      busy.current = false;
+      wait(false);
+      fail(true);
+    }
   }
 
   return (
     <Page title={t("connection.addServer")}>
-      <PairMethods onSelect={select} />
-
-      {method === "qr" && (
-        <View style={[layout.center, layout.stack]}>
-          <Icon name="qrcode.viewfinder" size={102} color={colors.blue} />
-
-          <Text kind="caption">{t("connection.previewQRHost", { host })}</Text>
-        </View>
-      )}
-
-      <Section
-        title={method === "link" ? t("connection.pairingLink") : t("connection.manualConnection")}
-        note={t("connection.previewOnlyNoTokenIsSavedOr")}
-      >
-        {method === "link" ? (
+      <PairMethods
+        onSelect={(next) => {
+          select(next);
+          fail(false);
+          change("");
+        }}
+      />
+      {method === "qr" ? (
+        <Scan
+          enabled={!error && !pending}
+          onScan={(value) => {
+            void connect(value);
+          }}
+        />
+      ) : (
+        <Section title={heading}>
+          {manual && (
+            <TextInput
+              accessibilityLabel={t("connection.serverURL")}
+              placeholder={t("connection.serverURL")}
+              placeholderTextColor={colors.sub}
+              autoCapitalize="none"
+              autoCorrect={false}
+              style={layout.input}
+              value={address}
+              onChangeText={edit}
+            />
+          )}
           <TextInput
-            accessibilityLabel={t("connection.pairingLink")}
-            style={layout.input}
+            accessibilityLabel={label}
             secureTextEntry
             autoCapitalize="none"
             autoCorrect={false}
             value={link}
-            placeholder={t("connection.pastePairingLink")}
+            onChangeText={change}
+            placeholder={label}
             placeholderTextColor={colors.sub}
-            onChangeText={paste}
-          />
-        ) : (
-          <View style={{ paddingVertical: 10 }}>
-            <Text kind="caption">{t("connection.serverURL")}</Text>
-
-            <TextInput
-              accessibilityLabel={t("connection.serverURL")}
-              editable={method !== "qr"}
-              style={layout.input}
-              autoCapitalize="none"
-              autoCorrect={false}
-              value={url}
-              onChangeText={change}
-            />
-          </View>
-        )}
-
-        <View style={{ paddingVertical: 10 }}>
-          <Text kind="caption">
-            {t(
-              Platform.OS === "ios"
-                ? "connection.nameOnThisIPhone"
-                : "connection.nameOnThisIPhoneAndroid",
-            )}
-          </Text>
-
-          <TextInput
-            accessibilityLabel={t("common.serverName")}
             style={layout.input}
-            value={name}
-            onChangeText={rename}
           />
-        </View>
-      </Section>
-
-      <Button label={t("connection.connect")} disabled={!source} onPress={connect} />
-
-      <Text kind="caption" center>
-        {t("connection.approveThePairingRequestInT3Code")}
-      </Text>
+          <Button
+            disabled={!link || pending}
+            label={t("connection.connect")}
+            onPress={() => {
+              void connect(credential);
+            }}
+          />
+        </Section>
+      )}
+      {error && <Text color={colors.red}>{t("connection.pairFailed")}</Text>}
     </Page>
   );
 }

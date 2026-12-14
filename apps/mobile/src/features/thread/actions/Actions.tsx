@@ -29,7 +29,12 @@ export function Actions() {
             <Row
               icon="shield"
               label={t("brain.approvals")}
-              onPress={() => router.replace({ pathname: "/approval", params: { id } })}
+              onPress={() =>
+                router.replace({
+                  pathname: "/approval",
+                  params: { id: thread.id, requestId: thread.request?.id },
+                })
+              }
             />
           )}
 

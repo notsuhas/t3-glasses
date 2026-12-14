@@ -12,5 +12,8 @@
   "approvedRebuildingTheProject": "Approved. Rebuilding the project.",
   "automaticallyDeclinedAfterTheApprovalTimeout": "Automatically declined after the approval timeout.",
   "secondsLeft_one": "{{count}} second left",
-  "secondsLeft_other": "{{count}} seconds left"
+  "secondsLeft_other": "{{count}} seconds left",
+  "request": "{{kind}} in {{project}}",
+  "unavailable": "T3 did not include the command. Review this request in T3 before approving.",
+  "session": "Allow for this session"
 }

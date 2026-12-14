@@ -1,11 +1,10 @@
 import { router } from "expo-router";
 import type { SFSymbol } from "expo-symbols";
-import { Platform } from "react-native";
-import { Pressable, View } from "react-native";
+import { Platform, Pressable, View } from "react-native";
 
 import { useTranslation, optionLabel } from "../../i18n/setup.ts";
+import { useWearable } from "../../state/native/device.ts";
 import { useSettings } from "../../state/preferences.ts";
-import { glasses } from "../../state/preview/data.ts";
 import { Look } from "../../ui/art/Look.tsx";
 import { Shades } from "../../ui/art/Shades.tsx";
 import { Glass } from "../../ui/glass/Glass.tsx";
@@ -32,21 +31,26 @@ function look() {
 export function Glasses() {
   const { t } = useTranslation();
 
-  const { device, values } = useSettings();
+  const { settings, demo } = useSettings();
+  const { device, glasses, session } = useWearable();
   const paired = device !== "phone";
 
   const tiles: [SFSymbol, string, string][][] = [
     [
-      ["waveform", t("glasses.wakeWord"), values.wake === false ? t("common.off") : t("common.on")],
+      [
+        "waveform",
+        t("glasses.wakeWord"),
+        !settings.triggers.wakeWord ? t("common.off") : t("common.on"),
+      ],
       [
         "circle.circle",
         t("glasses.captureButton"),
-        values.capture ? t("common.on") : t("common.off"),
+        settings.triggers.captureButton ? t("common.on") : t("common.off"),
       ],
     ],
     [
       ["camera", t("glasses.camera"), t("glasses.onRequest")],
-      ["mic", t("glasses.mic"), optionLabel(String(values.mic ?? "glasses"))],
+      ["mic", t("glasses.mic"), optionLabel(settings.speech.listeningMode)],
     ],
   ];
 
@@ -60,7 +64,7 @@ export function Glasses() {
 
   const footer = (
     <Group style={[layout.row, layout.pad]}>
-      <IconButton name="plus" label={t("glasses.recentLooks")} onPress={look} />
+      {demo && <IconButton name="plus" label={t("glasses.recentLooks")} onPress={look} />}
 
       <Glass interactive style={layout.grow}>
         <Pressable style={{ padding: 15 }} onPress={newChat}>
@@ -74,7 +78,7 @@ export function Glasses() {
     <Page menu end={end} footer={footer} content={{ gap: 17, paddingTop: 10 }}>
       <View style={{ gap: 5 }}>
         <Text kind="title" center style={{ fontSize: 28 }}>
-          {t("common.deviceName", { user: glasses.owner })}
+          {glasses.name}
         </Text>
 
         {paired ? (
@@ -83,11 +87,7 @@ export function Glasses() {
 
             <Icon name="battery.75" size={19} />
 
-            <Text kind="caption">{t("glasses.batteryCase", { battery: glasses.battery })}</Text>
-
-            <Icon name="battery.100" size={19} />
-
-            <Text kind="caption">{glasses.caseBattery}</Text>
+            <Text kind="caption">{glasses.battery}</Text>
           </View>
         ) : (
           <Button label={t("glasses.connectGlasses")} tone="link" onPress={() => revisit(2)} />
@@ -133,38 +133,40 @@ export function Glasses() {
         </View>
       </View>
 
-      <Section
-        flat
-        title={t("glasses.recentLooks")}
-        action={<Button tone="link" label={t("common.seeAll")} onPress={look} />}
-      >
-        <Pressable
-          style={{
-            flexDirection: "row",
-            gap: 2,
-            height: 182,
-            borderRadius: 24,
-            overflow: "hidden",
-          }}
-          onPress={look}
+      {demo && (
+        <Section
+          flat
+          title={t("glasses.recentLooks")}
+          action={<Button tone="link" label={t("common.seeAll")} onPress={look} />}
         >
-          <View style={{ flex: 2 }}>
-            <Look />
-          </View>
-
-          {[1, 2].map((index) => (
-            <View key={index} style={[layout.grow, { gap: 2 }]}>
-              <View style={layout.grow}>
-                <Look index={index} />
-              </View>
-
-              <View style={layout.grow}>
-                <Look index={index + 2} />
-              </View>
+          <Pressable
+            style={{
+              flexDirection: "row",
+              gap: 2,
+              height: 182,
+              borderRadius: 24,
+              overflow: "hidden",
+            }}
+            onPress={look}
+          >
+            <View style={{ flex: 2 }}>
+              <Look />
             </View>
-          ))}
-        </Pressable>
-      </Section>
+
+            {[1, 2].map((index) => (
+              <View key={index} style={[layout.grow, { gap: 2 }]}>
+                <View style={layout.grow}>
+                  <Look index={index} />
+                </View>
+
+                <View style={layout.grow}>
+                  <Look index={index + 2} />
+                </View>
+              </View>
+            ))}
+          </Pressable>
+        </Section>
+      )}
 
       <Section flat title={t("glasses.session")}>
         <View style={layout.row}>
@@ -172,13 +174,11 @@ export function Glasses() {
 
           <Text kind="caption" style={layout.grow}>
             {paired
-              ? t("glasses.connectedHFPActive")
-              : t(Platform.OS === "ios" ? "glasses.usingIPhone" : "glasses.usingIPhoneAndroid")}
+              ? t(session === "started" ? "glasses.sessionOpen" : "glasses.sessionClosed")
+              : t("glasses.usingPhone", { context: Platform.OS })}
           </Text>
 
-          <Text kind="caption">
-            “{String(values.phrase ?? t("common.wakePhrase"))}” · {glasses.trigger}
-          </Text>
+          <Text kind="caption">“{settings.assistant.wakePhrase}”</Text>
         </View>
       </Section>
     </Page>

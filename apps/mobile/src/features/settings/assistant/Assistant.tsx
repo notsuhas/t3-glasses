@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 
 import { useTranslation } from "../../../i18n/setup.ts";
+import { useField } from "../../../state/preferences.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Row } from "../../../ui/primitives/Row.tsx";
 import { Section } from "../../../ui/primitives/Section.tsx";
@@ -10,23 +11,20 @@ import { Select } from "../controls/Select.tsx";
 import { Toggle } from "../controls/Toggle.tsx";
 
 export function Assistant() {
+  const field = useField();
   const { t } = useTranslation();
 
   return (
     <Page title={t("assistant.assistant")}>
       <Section title={t("assistant.names")}>
-        <Field
-          name="assistant"
-          label={t("assistant.assistantName")}
-          initial={t("common.appName")}
-        />
+        <Field {...field("assistant", "userName")} label={t("assistant.userName")} />
+        <Field {...field("assistant", "name")} label={t("assistant.assistantName")} />
 
-        <Field name="phrase" label={t("assistant.wakePhrase")} initial={t("common.wakePhrase")} />
+        <Field {...field("assistant", "wakePhrase")} label={t("assistant.wakePhrase")} />
 
         <Field
-          name="launch"
+          {...field("assistant", "heyMetaAppName")}
           label={t("assistant.launchNameInCompanionApp")}
-          initial={t("common.appName")}
         />
       </Section>
 
@@ -41,24 +39,23 @@ export function Assistant() {
 
       <Options
         title={t("assistant.replyStyle")}
-        name="reply"
+        {...field("assistant", "replyStyle")}
         options={[
-          ["dispatchReportBack", t("assistant.startAnotherTaskWhileThisOneRuns")],
-          ["waitAndAnswer", t("assistant.stayInTheConversationUntilItFinishes")],
+          ["dispatch-and-report", t("assistant.startAnotherTaskWhileThisOneRuns")],
+          ["wait-and-answer", t("assistant.stayInTheConversationUntilItFinishes")],
         ]}
       />
 
       <Select
         title={t("assistant.spokenLength")}
-        name="length"
+        {...field("assistant", "spokenLength")}
         options={["short", "medium", "full"]}
       />
 
       <Toggle
-        name="announce"
+        {...field("assistant", "announceWhenDone")}
         label={t("assistant.announceWhenDone")}
         detail={t("assistant.hearTheResultThroughYourGlasses")}
-        enabled
       />
     </Page>
   );

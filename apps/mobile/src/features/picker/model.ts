@@ -1,3 +1,5 @@
+import type { TRuntimeMode } from "@repo/t3-client";
+
 export interface ISelection {
   provider: string;
   model: string;
@@ -7,5 +9,6 @@ export interface ISelection {
 export interface IProvider {
   name: string;
   models: [string, string, string][];
-  modes: string[];
+  label?: string;
+  modes: TRuntimeMode[];
 }

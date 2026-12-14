@@ -1,12 +1,11 @@
-import { useSettings } from "../../../state/preferences.ts";
 import { NumberControl } from "../../../ui/controls/NumberControl.tsx";
 import { Row } from "../../../ui/primitives/Row.tsx";
 
 interface IAmount {
   label: string;
   detail?: string;
-  initial: number;
-  name: string;
+  value: number;
+  onChange: (value: number) => void;
   min: number;
   max: number;
   unit?: string;
@@ -15,21 +14,13 @@ interface IAmount {
 }
 
 export function Amount(props: IAmount) {
-  const { label, detail, initial, name, ...range } = props;
-  const { values, set } = useSettings();
+  const { label, detail, value, onChange, ...range } = props;
 
   return (
     <Row
       label={label}
       detail={detail}
-      end={
-        <NumberControl
-          {...range}
-          label={label}
-          value={Number(values[name] ?? initial)}
-          onChange={(value) => set({ [name]: value })}
-        />
-      }
+      end={<NumberControl {...range} label={label} value={value} onChange={onChange} />}
     />
   );
 }

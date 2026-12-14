@@ -3,9 +3,8 @@ import { router } from "expo-router";
 import { View } from "react-native";
 
 import { useTranslation } from "../../../i18n/setup.ts";
-import { useSettings } from "../../../state/preferences.ts";
-import { server } from "../../../state/preview/data.ts";
 import { useSession } from "../../../state/session.ts";
+import { useServer } from "../../../state/t3/server.ts";
 import { Orb } from "../../../ui/art/Orb.tsx";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Row } from "../../../ui/primitives/Row.tsx";
@@ -15,7 +14,7 @@ import { Text } from "../../../ui/primitives/Text.tsx";
 export function About() {
   const { t } = useTranslation();
 
-  const host = useSettings((state) => state.host);
+  const { host, version } = useServer();
   const notify = useSession((state) => state.notify);
 
   return (
@@ -36,7 +35,7 @@ export function About() {
         <Row
           label={t("system.t3Code")}
           detail={host}
-          value={t("system.vVersion", { version: server.version })}
+          value={t("system.vVersion", { version })}
           onPress={() => router.push("/settings/connection")}
         />
       </Section>

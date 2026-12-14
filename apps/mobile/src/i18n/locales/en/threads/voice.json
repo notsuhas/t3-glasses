@@ -1,13 +1,15 @@
 {
   "openThread": "Open thread",
   "stop": "Stop",
-  "usingYourIPhoneMic": "Using your iPhone mic",
-  "usingYourIPhoneMicAndroid": "Using your phone mic",
   "usingYourGlassesMic": "Using your glasses mic",
   "doubleTapToStopSpeech": "Double tap to stop speech.",
   "illLetYouKnowWhenItsDone": "I’ll let you know when it’s done.",
   "askSomethingElse": "Ask something else",
   "listenAgain": "Listen again",
   "providerIsFixingTheLoginTestIn": "{{provider}} is fixing the login test in mobile-app.",
-  "value": "…"
+  "value": "…",
+  "capture": "Microphone active. Voice transcription isn’t available yet.",
+  "usingYourPhoneMic": "Using your phone mic",
+  "usingYourPhoneMic_ios": "Using your iPhone mic",
+  "usingYourPhoneMic_android": "Using your phone mic"
 }

@@ -36,7 +36,7 @@ export function NumberControl(props: INumberControl) {
         {unit}
       </Text>
 
-      {slider || Platform.OS !== "ios" ? (
+      {slider || Platform.select({ ios: false, android: true, default: true }) ? (
         <Host colorScheme="dark" accessibilityLabel={label} style={{ width: 115, height: 40 }}>
           <Slider {...range} />
         </Host>

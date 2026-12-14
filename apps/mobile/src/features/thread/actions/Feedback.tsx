@@ -3,8 +3,8 @@ import { router } from "expo-router";
 import { Linking, Share, View } from "react-native";
 
 import { useTranslation } from "../../../i18n/setup.ts";
-import { useSettings } from "../../../state/preferences.ts";
 import { useSession } from "../../../state/session.ts";
+import { useServer } from "../../../state/t3/server.ts";
 import { Chip } from "../../../ui/primitives/Chip.tsx";
 import { IconButton } from "../../../ui/primitives/IconButton.tsx";
 import { layout } from "../../../ui/theme/tokens.ts";
@@ -19,7 +19,7 @@ export function Feedback(props: IFeedback) {
   const { id, status, summary } = thread;
   const { t } = useTranslation();
 
-  const address = useSettings((state) => state.address);
+  const { address } = useServer();
   const notify = useSession((state) => state.notify);
 
   function openServer() {

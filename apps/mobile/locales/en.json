@@ -5,7 +5,8 @@
     "NSMicrophoneUsageDescription": "{{appName}} listens for its wake word and your requests.",
     "NSBluetoothAlwaysUsageDescription": "{{appName}} talks to your glasses over Bluetooth.",
     "NSSpeechRecognitionUsageDescription": "{{appName}} turns your speech into text on this iPhone.",
-    "NSLocalNetworkUsageDescription": "{{appName}} reaches your T3 server on your network."
+    "NSLocalNetworkUsageDescription": "{{appName}} reaches your T3 server on your network.",
+    "NSCameraUsageDescription": "{{appName}} uses the camera to scan a T3 pairing code."
   },
   "android": {
     "app_name": "{{appName}}"

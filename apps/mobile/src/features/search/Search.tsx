@@ -13,7 +13,7 @@ import { Icon } from "../../ui/primitives/Icon.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
 import { colors, layout } from "../../ui/theme/tokens.ts";
 import { Match } from "./Match.tsx";
-import { search } from "./results.ts";
+import { useResults } from "./use-results.ts";
 
 const all = "allProjects";
 
@@ -22,18 +22,18 @@ export function Search() {
 
   const { q } = useLocalSearchParams<{ q?: string }>();
   const threads = useThreads();
-  const values = useSettings((state) => state.values);
+  const settings = useSettings((state) => state.settings);
   const [query, setQuery] = useState(q ?? "");
 
   const [scope, setScope] = useState(
-    values.scope === "assistantProject" ? String(values.project ?? t("common.appName")) : all,
+    settings.threads.searchScope === "home-project" ? settings.brain.project : all,
   );
 
   const [period, setPeriod] = useState("thisWeek");
 
   const term = query.trim();
 
-  const results = search(
+  const results = useResults(
     threads.filter(
       (item) =>
         (scope === all || scope === item.project) &&
@@ -69,7 +69,7 @@ export function Search() {
         <Pressable
           hitSlop={8}
           accessibilityLabel={t("search.voiceSearch")}
-          onPress={() => router.push("/choose")}
+          onPress={() => router.push({ pathname: "/choose", params: { q: query } })}
         >
           <Icon name="mic" />
         </Pressable>

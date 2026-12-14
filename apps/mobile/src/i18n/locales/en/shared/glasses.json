@@ -12,6 +12,15 @@
   "connectGlasses": "Connect glasses",
   "session": "Session",
   "connectedHFPActive": "Connected · HFP active",
-  "usingIPhone": "Using iPhone",
-  "usingIPhoneAndroid": "Using phone"
+  "unavailable": "Couldn’t connect to the glasses. Check registration and permissions.",
+  "percent": "{{level}}%",
+  "micFallback": "No sound from the glasses. Using the phone microphone.",
+  "sessionOpen": "Device session active",
+  "sessionClosed": "Device session idle",
+  "audioUnavailable": "Microphone unavailable. Check permissions.",
+  "registerRequest": "Allow the companion app to register these glasses?",
+  "allow": "Allow",
+  "usingPhone": "Using phone",
+  "usingPhone_ios": "Using iPhone",
+  "usingPhone_android": "Using phone"
 }

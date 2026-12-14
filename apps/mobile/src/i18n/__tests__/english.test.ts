@@ -13,6 +13,9 @@ test("device locale fallback, brand interpolation and spoken approval preserve a
   const t: TTranslate = (key, params) => locale.t(key, params ?? {});
   const prompt = "Run {{appName}} & retry?";
 
+  expect(t("glasses.usingPhone", { context: "ios" })).toBe("Using iPhone");
+  expect(t("glasses.usingPhone", { context: "android" })).toBe("Using phone");
+  expect(t("glasses.usingPhone", { context: "other" })).toBe("Using phone");
   expect(t("common.appName")).toBe("Echo");
   expect(t("common.wakePhrase")).toBe("Hey Echo");
   expect(t("notifications.restartAssistant")).toBe("Echo stopped. Tap to restart.");

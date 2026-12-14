@@ -2,7 +2,8 @@ import { router } from "expo-router";
 import { Platform } from "react-native";
 
 import { t, optionLabel } from "../../../i18n/setup.ts";
-import { useSettings } from "../../../state/preferences.ts";
+import { useField, useSettings } from "../../../state/preferences.ts";
+import { useServer } from "../../../state/t3/server.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";
 import { Row } from "../../../ui/primitives/Row.tsx";
@@ -18,21 +19,19 @@ function sample() {
 }
 
 export function Voices() {
-  const { values, set, host } = useSettings();
+  const field = useField();
+  const { settings, set } = useSettings();
+  const { host } = useServer();
 
   return (
     <Page title={t("speech.voiceSpeed")}>
       <Options
         title={t("speech.voiceEngine")}
-        name="engineVoice"
+        {...field("speech", "tts")}
         options={[
           [
-            "phoneVoice",
-            t(
-              Platform.OS === "ios"
-                ? "speech.speakDirectlyOnIPhone"
-                : "speech.speakDirectlyOnIPhoneAndroid",
-            ),
+            "phone",
+            t("speech.speakDirectlyOnPhone", { context: Platform.OS }),
             t("speech.offline"),
           ],
           ["t3Local", t("speech.generateAudioOnHost", { host }), t("speech.free")],
@@ -41,7 +40,7 @@ export function Voices() {
       />
 
       <Section
-        title={optionLabel(String(values.language ?? "englishUS"))}
+        title={optionLabel(settings.speech.language)}
         note={t("speech.tapAVoiceToHearASample")}
       >
         {["ava", "samantha", "evan"].map((voice) => (
@@ -50,9 +49,9 @@ export function Voices() {
             icon="speaker.wave.2"
             label={optionLabel(voice)}
             detail={voice === "samantha" ? t("speech.standard") : t("speech.enhanced")}
-            selected={(values.voice ?? "ava") === voice}
+            selected={settings.speech.voiceId === voice}
             onPress={() => {
-              set({ voice });
+              set("speech", { voiceId: voice });
 
               sample();
             }}
@@ -65,8 +64,7 @@ export function Voices() {
           slider
           label={t("speech.speed")}
           detail={t("speech.slowerSpeechTakesLonger")}
-          name="speed"
-          initial={1}
+          {...field("speech", "speed")}
           min={0.5}
           max={2}
           step={0.1}

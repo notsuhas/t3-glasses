@@ -2,24 +2,21 @@ import type { ReactNode } from "react";
 
 import type { TOption } from "../../../i18n/keys.ts";
 import { optionLabel } from "../../../i18n/setup.ts";
-import { useSettings } from "../../../state/preferences.ts";
 import { Chip } from "../../../ui/primitives/Chip.tsx";
 import { Row } from "../../../ui/primitives/Row.tsx";
 import { Section } from "../../../ui/primitives/Section.tsx";
 
-interface IOptions {
+interface IOptions<T extends string> {
   title: string;
-  name: string;
-  options: [TOption, string, string?][];
-  initial?: TOption;
+  value: T | null;
+  onChange: (value: T) => void;
+  options: [T & TOption, string, string?][];
   children?: ReactNode;
   note?: string;
 }
 
-export function Options(props: IOptions) {
-  const { title, name, options, initial, children, note } = props;
-  const { values, set } = useSettings();
-  const selected = values[name] ?? initial ?? options[0]?.[0];
+export function Options<T extends string>(props: IOptions<T>) {
+  const { title, value, onChange, options, children, note } = props;
 
   return (
     <Section title={title} note={note}>
@@ -28,9 +25,9 @@ export function Options(props: IOptions) {
           key={label}
           label={optionLabel(label)}
           detail={detail}
-          selected={selected === label}
+          selected={value === label}
           end={tag && <Chip tone="muted" label={tag} />}
-          onPress={() => set({ [name]: label })}
+          onPress={() => onChange(label)}
         />
       ))}
 

@@ -10,7 +10,11 @@ const fonts = StyleSheet.create({
   reply: { fontSize: 17, lineHeight: 25, letterSpacing: -0.26 },
   caption: { fontSize: 14, lineHeight: 19, letterSpacing: -0.15 },
   fine: { fontSize: 12, lineHeight: 16, fontWeight: "500" },
-  code: { fontSize: 14, lineHeight: 21, fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace" },
+  code: {
+    fontSize: 14,
+    lineHeight: 21,
+    fontFamily: Platform.select({ ios: "Menlo", android: "monospace", default: "monospace" }),
+  },
   transcript: {
     fontSize: 27,
     lineHeight: 35,

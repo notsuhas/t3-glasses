@@ -1,18 +1,20 @@
+import { useState } from "react";
 import { TextInput, View } from "react-native";
 
-import { useSettings } from "../../../state/preferences.ts";
+import { t } from "../../../i18n/setup.ts";
+import { useSession } from "../../../state/session.ts";
 import { Text } from "../../../ui/primitives/Text.tsx";
 import { layout } from "../../../ui/theme/tokens.ts";
 
 interface IField {
   label: string;
-  name: string;
-  initial: string;
+  value: string | null;
+  onChange: (value: string) => boolean;
 }
 
 export function Field(props: IField) {
-  const { label, name, initial } = props;
-  const { values, set } = useSettings();
+  const { label, value, onChange } = props;
+  const [draft, change] = useState<string | null>(null);
 
   return (
     <View style={{ paddingVertical: 9 }}>
@@ -22,8 +24,13 @@ export function Field(props: IField) {
         accessibilityLabel={label}
         autoCorrect={false}
         autoCapitalize="none"
-        value={String(values[name] ?? initial)}
-        onChangeText={(value) => set({ [name]: value })}
+        value={draft ?? value ?? ""}
+        onChangeText={change}
+        onEndEditing={({ nativeEvent }) => {
+          if (!onChange(nativeEvent.text)) useSession.getState().notify(t("controls.invalid"));
+
+          change(null);
+        }}
         style={layout.input}
       />
     </View>

@@ -1,11 +1,14 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { Platform } from "react-native";
-import { Alert, Share, TextInput } from "react-native";
+import { Platform, Alert, Share, TextInput } from "react-native";
+
+import { AppError } from "@repo/core/errors";
+import { parseSettings } from "@repo/core/settings";
 
 import { t } from "../../../i18n/setup.ts";
-import { useSettings } from "../../../state/preferences.ts";
+import { useField, useSettings } from "../../../state/preferences.ts";
 import { useSession } from "../../../state/session.ts";
+import { Switch } from "../../../ui/controls/Switch.tsx";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";
 import { Row } from "../../../ui/primitives/Row.tsx";
@@ -13,7 +16,6 @@ import { Section } from "../../../ui/primitives/Section.tsx";
 import { Text } from "../../../ui/primitives/Text.tsx";
 import { layout } from "../../../ui/theme/tokens.ts";
 import { Toggle } from "../controls/Toggle.tsx";
-import { preferences } from "../model.ts";
 
 function reset() {
   Alert.alert(
@@ -35,7 +37,8 @@ function reset() {
 }
 
 export function Developer() {
-  const { values, set } = useSettings();
+  const field = useField();
+  const { settings, demo, update } = useSettings();
   const { notify } = useSession();
   const [input, change] = useState<string | null>(null);
 
@@ -43,19 +46,23 @@ export function Developer() {
     if (!input) return;
 
     try {
-      const parsed = preferences.parse(JSON.parse(input));
+      const parsed = parseSettings(JSON.parse(input));
 
-      const known = Object.keys(parsed).every(
-        (key) => Object.hasOwn(values, key) && typeof values[key] === typeof parsed[key],
-      );
-
-      if (!known) {
+      if (parsed instanceof AppError) {
         notify(t("system.thisFileContainsUnknownSettings"));
 
         return;
       }
 
-      set(parsed);
+      useSession.getState().setAccess(null);
+
+      update({
+        settings: {
+          ...parsed,
+          connection: settings.connection,
+          permissions: { ...parsed.permissions, dangerousMode: false },
+        },
+      });
 
       change(null);
 
@@ -68,14 +75,21 @@ export function Developer() {
   return (
     <Page title={t("system.developer")}>
       <Section title={t("system.diagnostics")}>
+        <Row
+          label={t("system.demo")}
+          detail={t("system.demoHint")}
+          end={
+            <Switch
+              label={t("system.demo")}
+              value={demo}
+              onChange={(value) => update({ demo: value })}
+            />
+          }
+        />
         <Toggle
-          name="debug"
+          {...field("developer", "debugLog")}
           label={t("system.debugLog")}
-          detail={t(
-            Platform.OS === "ios"
-              ? "system.writeDiagnosticEventsToThisIPhone"
-              : "system.writeDiagnosticEventsToThisIPhoneAndroid",
-          )}
+          detail={t("system.writeDiagnosticEventsToThisPhone", { context: Platform.OS })}
         />
 
         <Row
@@ -86,27 +100,15 @@ export function Developer() {
         />
       </Section>
 
-      <Section title={t("system.glassesIntegration")}>
-        <Row
-          label={t("system.companionAppID")}
-          detail={t("system.registrationHint")}
-          value={t("system.preview")}
-        />
-
-        <Row
-          label={t("system.clientToken")}
-          detail={t("system.usedByTheGlassesSDK")}
-          value={t("system.preview")}
-        />
-      </Section>
-
       <Section title={t("common.settings")}>
         <Row
           icon="square.and.arrow.up"
           label={t("system.exportSettings")}
           detail={t("system.saveACopyWithoutTokensOrKeys")}
           onPress={() => {
-            void Share.share({ message: JSON.stringify(values, null, 2) });
+            void Share.share({
+              message: JSON.stringify({ ...settings, connection: undefined }, null, 2),
+            });
           }}
         />
 

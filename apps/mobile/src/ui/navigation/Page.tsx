@@ -26,7 +26,7 @@ export function Page(props: IPage) {
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      behavior={Platform.select({ ios: "padding", android: "height", default: "height" })}
       style={[layout.page, { paddingTop: top }]}
     >
       {!hideHeader && <Header {...header} />}

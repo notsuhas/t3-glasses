@@ -2,12 +2,12 @@ import { router } from "expo-router";
 import { View } from "react-native";
 
 import { optionLabel, useTranslation } from "../../i18n/setup.ts";
-import { saveThread } from "../../state/threads.ts";
 import { Button } from "../../ui/primitives/Button.tsx";
 import { Icon } from "../../ui/primitives/Icon.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
 import { colors, layout } from "../../ui/theme/tokens.ts";
 import type { IThread } from "../thread/model.ts";
+import { useRespond } from "./respond.ts";
 import { useCountdown } from "./use-countdown.ts";
 
 interface ICard {
@@ -21,17 +21,13 @@ export function Card(props: ICard) {
   const remaining = useCountdown(thread);
 
   function confirm() {
-    router.push({ pathname: "/approval", params: { id: thread.id } });
-  }
-
-  function deny() {
-    saveThread({
-      ...thread,
-      status: "denied",
-      decision: "deny",
-      summary: t("approvals.youDeniedThisCommandTheBuildFolder"),
+    router.push({
+      pathname: "/approval",
+      params: { id: thread.id, requestId: thread.request?.id },
     });
   }
+
+  const respond = useRespond(thread);
 
   return (
     <View style={layout.stack}>
@@ -49,7 +45,7 @@ export function Card(props: ICard) {
         </Text>
 
         <Text kind="code" style={{ padding: 14, borderRadius: 16, backgroundColor: colors.fog }}>
-          {t("approvals.rmRfBuild")}
+          {thread.request ? thread.request.kind : t("approvals.rmRfBuild")}
         </Text>
 
         {remaining ? (
@@ -60,7 +56,7 @@ export function Card(props: ICard) {
 
         <View style={layout.row}>
           <View style={layout.grow}>
-            <Button tone="soft" label={t("common.deny")} onPress={deny} />
+            <Button tone="soft" label={t("common.deny")} onPress={() => respond("deny")} />
           </View>
 
           <View style={layout.grow}>
@@ -68,12 +64,18 @@ export function Card(props: ICard) {
           </View>
         </View>
 
-        <Button tone="link" label={t("common.alwaysForThisThread")} onPress={confirm} />
+        <Button
+          tone="link"
+          label={t(thread.request ? "approvals.session" : "common.alwaysForThisThread")}
+          onPress={confirm}
+        />
       </View>
 
-      <Text center color={colors.sub}>
-        {t("approvals.sayApproveOrDeny")}
-      </Text>
+      {!thread.request && (
+        <Text center color={colors.sub}>
+          {t("approvals.sayApproveOrDeny")}
+        </Text>
+      )}
     </View>
   );
 }

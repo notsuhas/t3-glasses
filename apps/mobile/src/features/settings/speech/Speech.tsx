@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { Platform } from "react-native";
 
 import { useTranslation, optionLabel } from "../../../i18n/setup.ts";
-import { useSettings } from "../../../state/preferences.ts";
+import { useField, useSettings } from "../../../state/preferences.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Row } from "../../../ui/primitives/Row.tsx";
 import { Section } from "../../../ui/primitives/Section.tsx";
@@ -11,45 +11,42 @@ import { Select } from "../controls/Select.tsx";
 import { Toggle } from "../controls/Toggle.tsx";
 
 export function Speech() {
+  const field = useField();
   const { t } = useTranslation();
 
-  const values = useSettings((state) => state.values);
+  const settings = useSettings((state) => state.settings);
 
   return (
     <Page title={t("speech.voiceSpeech")}>
       <Options
         title={t("speech.speechToText")}
-        name="engine"
+        {...field("speech", "stt")}
         options={[
           [
-            Platform.OS === "ios" ? "iosSpeechAnalyzer" : "androidSpeech",
-            t(
-              Platform.OS === "ios"
-                ? "speech.transcribeOnThisIPhone"
-                : "speech.transcribeOnThisIPhoneAndroid",
-            ),
+            "speech-analyzer",
+            t("speech.transcribeOnThisPhone", { context: Platform.OS }),
             t("speech.offline"),
           ],
-          ["whisperOnDevice", t("speech.downloadAModelAndUseMoreBattery"), t("speech.offline")],
+          ["whisper-on-device", t("speech.downloadAModelAndUseMoreBattery"), t("speech.offline")],
           ["t3Server", t("speech.sendAudioToYourServer"), t("speech.network")],
           ["glassesSpeech", t("speech.useTheGlassesSpeechService"), t("speech.experimental")],
         ]}
       >
         <Select
           inline
-          name="language"
+          {...field("speech", "language")}
           title={t("common.language")}
-          options={["englishUS", "englishUK", "englishIndia", "spanish"]}
+          options={["en-US", "en-GB", "en-IN", "es"]}
           note={t("speech.useOneLanguageForRecognition")}
         />
       </Options>
 
       <Section title={t("speech.speechOutput")}>
         <Row
-          label={optionLabel(String(values.engineVoice ?? "phoneVoice"))}
+          label={optionLabel(settings.speech.tts)}
           detail={t("speech.voiceAndSpeed", {
-            voice: optionLabel(String(values.voice ?? "ava")),
-            speed: String(values.speed ?? 1),
+            voice: optionLabel(settings.speech.voiceId ?? t("assistant.defaultVoice")),
+            speed: String(settings.speech.speed),
           })}
           icon="speaker.wave.2"
           value={t("common.choose")}
@@ -59,14 +56,13 @@ export function Speech() {
 
       <Section title={t("speech.whileSpeaking")}>
         <Toggle
-          name="barge"
+          {...field("speech", "bargeIn")}
           label={t("speech.bargeIn")}
           detail={t("speech.startTalkingToInterruptAReply")}
-          enabled
         />
 
         <Toggle
-          name="readCode"
+          {...field("speech", "readCodeAloud")}
           label={t("speech.readCodeAloud")}
           detail={t("speech.includeCodeBlocksInSpokenReplies")}
         />

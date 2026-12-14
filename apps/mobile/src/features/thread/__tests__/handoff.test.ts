@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { threads } from "../../../state/preview/data.ts";
+import { threads } from "../../../state/demo/data.ts";
 import { finish, selectModel } from "../model.ts";
 
 test("switching during a run preserves context and applies the model only once", () => {

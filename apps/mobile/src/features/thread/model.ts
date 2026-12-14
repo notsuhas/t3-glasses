@@ -8,7 +8,10 @@ export interface IThread extends ISelection {
   group: "today" | "yesterday" | "earlier";
   duration: string;
   time: string;
-  status: "running" | "done" | "needsApproval" | "cancelled" | "denied";
+  status: "running" | "done" | "needsApproval" | "cancelled" | "denied" | "failed" | "idle";
+  runId?: string;
+  request?: { id: string; kind: string; createdAt: string };
+  updatedAtMs?: number;
   prompt: string;
   summary: string;
   snippet?: string;

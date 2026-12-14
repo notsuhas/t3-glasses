@@ -1,8 +1,7 @@
-import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
 import { Pressable, View } from "react-native";
 
 import { useTranslation, optionLabel } from "../../../i18n/setup.ts";
-import { loginResult, completedReply } from "../../../state/preview/data.ts";
+import { loginResult, completedReply } from "../../../state/demo/data.ts";
 import { saveThread } from "../../../state/threads.ts";
 import { Icon } from "../../../ui/primitives/Icon.tsx";
 import { Text } from "../../../ui/primitives/Text.tsx";
@@ -21,8 +20,6 @@ export function Progress(props: IProgress) {
 
   function complete() {
     const summary = login ? loginResult : completedReply(thread.project);
-
-    void notificationAsync(NotificationFeedbackType.Success);
 
     saveThread({
       ...finish(thread, "done", summary),

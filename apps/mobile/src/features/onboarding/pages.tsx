@@ -4,13 +4,12 @@ import { t } from "../../i18n/setup.ts";
 import { Orb } from "../../ui/art/Orb.tsx";
 import { Shades } from "../../ui/art/Shades.tsx";
 import { Icon } from "../../ui/primitives/Icon.tsx";
-import { Section } from "../../ui/primitives/Section.tsx";
 import { colors, layout } from "../../ui/theme/tokens.ts";
 import { PairMethods } from "../settings/connection/PairMethods.tsx";
 import { Server } from "../settings/connection/Server.tsx";
-import { Field } from "../settings/controls/Field.tsx";
 import { Access } from "./Access.tsx";
 import { Defaults } from "./Defaults.tsx";
+import { Project } from "./Project.tsx";
 import { Registration } from "./Registration.tsx";
 
 export const pages = [
@@ -23,7 +22,7 @@ export const pages = [
   {
     title: t("onboarding.connectYourT3"),
     body: t("onboarding.openPairingInT3CodeOnYour"),
-    action: t("onboarding.continueWithPreviewServer"),
+    action: t("onboarding.useDemoServer"),
     art: (
       <View style={[layout.center, { paddingTop: 40 }]}>
         <View
@@ -70,22 +69,18 @@ export const pages = [
   {
     title: t("onboarding.projectHeading"),
     body: t("onboarding.projectDescription"),
-    action: t("onboarding.createOrUseProject"),
+    action: t("onboarding.useProject"),
     art: (
       <View style={layout.center}>
         <Icon name="folder" size={74} color={colors.blue} />
       </View>
     ),
-    content: (
-      <Section>
-        <Field name="project" label={t("onboarding.projectName")} initial={t("common.appName")} />
-      </Section>
-    ),
+    content: <Project />,
   },
   {
     title: t("onboarding.youreReady"),
     body: t("onboarding.startListening"),
-    action: "done",
+    action: t("common.done"),
     art: <Orb size={199} />,
   },
 ];

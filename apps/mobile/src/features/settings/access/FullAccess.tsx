@@ -1,6 +1,7 @@
 import { useTranslation } from "../../../i18n/setup.ts";
-import { useAgent, useSettings } from "../../../state/preferences.ts";
 import { useSession } from "../../../state/session.ts";
+import { useAgent } from "../../../state/t3/agents.ts";
+import { useServer } from "../../../state/t3/server.ts";
 import { back } from "../../../ui/navigation/actions.ts";
 import { Sheet } from "../../../ui/navigation/Sheet.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";
@@ -11,7 +12,7 @@ export function FullAccess() {
   const { t } = useTranslation();
 
   const { provider } = useAgent();
-  const host = useSettings((state) => state.host);
+  const { host } = useServer();
   const setAccess = useSession((state) => state.setAccess);
 
   function confirm() {

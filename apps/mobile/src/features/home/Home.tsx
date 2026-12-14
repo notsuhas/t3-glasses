@@ -4,8 +4,8 @@ import { Pressable, View } from "react-native";
 
 import { useTranslation } from "../../i18n/setup.ts";
 import { greeting } from "../../platform/clock.ts";
+import { user as sample } from "../../state/demo/data.ts";
 import { useSettings } from "../../state/preferences.ts";
-import { user } from "../../state/preview/data.ts";
 import { useThreads } from "../../state/threads.ts";
 import { Orb } from "../../ui/art/Orb.tsx";
 import { openThread } from "../../ui/navigation/actions.ts";
@@ -22,26 +22,19 @@ import { GlassesPill } from "./GlassesPill.tsx";
 export function Home() {
   const { t } = useTranslation();
 
-  const step = useSettings((state) => state.step);
+  const { step, demo, settings } = useSettings();
+  const user = demo ? sample : settings.assistant.userName;
   const threads = useThreads();
   const [typing, setTyping] = useState(false);
 
   if (step < steps.length) return <Redirect href="/setup" />;
 
   const running = threads.filter((thread) => thread.status === "running").slice(0, 2);
-  const latest = threads[0];
 
-  const suggestions = [
-    {
-      label: t("home.continueTitle", { title: latest?.title }),
-      action: () => latest && openThread(latest.id),
-    },
-    {
-      label: t("home.whatChangedInMobileApp"),
-      action: () => router.push({ pathname: "/search", params: { q: "mobile-app" } }),
-    },
-    { label: t("home.reviewTheNewRoutesInApi"), action: () => router.push("/picker") },
-  ];
+  const suggestions = threads.slice(0, 3).map((item) => ({
+    label: t("home.continueTitle", { title: item.title }),
+    action: () => openThread(item.id),
+  }));
 
   return (
     <Page
@@ -56,7 +49,7 @@ export function Home() {
 
         {!typing && (
           <Text center kind="title" style={{ fontSize: 29 }}>
-            {t("common.greeting", { salutation: greeting(), user })}
+            {user ? t("common.greeting", { salutation: greeting(), user }) : greeting()}
           </Text>
         )}
       </View>

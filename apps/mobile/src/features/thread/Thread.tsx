@@ -1,31 +1,31 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useRef, useState, type ComponentRef } from "react";
+import { useRef, type ComponentRef } from "react";
 import type { ScrollView } from "react-native";
-import { Pressable } from "react-native";
 
 import { useTranslation, optionLabel } from "../../i18n/setup.ts";
-import { useThread } from "../../state/threads.ts";
+import { useSettings } from "../../state/preferences.ts";
+import { useMessages, useThread } from "../../state/threads.ts";
 import { Glass } from "../../ui/glass/Glass.tsx";
 import { newChat } from "../../ui/navigation/actions.ts";
 import { Page } from "../../ui/navigation/Page.tsx";
-import { Icon } from "../../ui/primitives/Icon.tsx";
 import { IconButton } from "../../ui/primitives/IconButton.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
-import { colors, layout } from "../../ui/theme/tokens.ts";
+import { layout } from "../../ui/theme/tokens.ts";
 import { Card } from "../approvals/Card.tsx";
 import { Feedback } from "./actions/Feedback.tsx";
 import { Bubble } from "./Bubble.tsx";
 import { Composer } from "./Composer.tsx";
 import { Result } from "./work/Result.tsx";
+import { Transcript } from "./work/Transcript.tsx";
 
 export function Thread() {
   const { t } = useTranslation();
 
   const { id } = useLocalSearchParams<{ id: string }>();
   const thread = useThread(id);
+  const messages = useMessages(id);
+  const demo = useSettings((state) => state.demo);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-
-  const [thinking, setThinking] = useState(false);
 
   if (!thread)
     return (
@@ -64,32 +64,20 @@ export function Thread() {
         />
       }
     >
-      <Bubble message={thread.prompt} attachment={thread.attachment} />
-
-      <Pressable style={layout.row} onPress={() => setThinking(!thinking)}>
-        <Icon name="sparkles" size={19} color={colors.violet} />
-
-        <Text kind="caption">{t(thinking ? "thread.hideThinking" : "thread.showThinking")}</Text>
-
-        <Icon name={thinking ? "chevron.down" : "chevron.right"} size={14} color={colors.sub} />
-      </Pressable>
-
-      {thinking && (
-        <Text kind="caption">
-          {thread.snippet ??
-            t("thread.providerWithEffort", {
-              provider: optionLabel(thread.provider),
-              model: thread.model,
-              effort: optionLabel(thread.effort),
-            })}
-        </Text>
+      {demo ? (
+        <Transcript thread={thread} />
+      ) : (
+        messages?.map((message) =>
+          message.role === "user" ? (
+            <Bubble key={message.id} message={message.text} />
+          ) : (
+            <Text key={message.id} kind="reply" selectable>
+              {message.text}
+            </Text>
+          ),
+        )
       )}
-
-      <Text kind="reply" selectable>
-        {thread.summary}
-      </Text>
-
-      {approval ? <Card thread={thread} /> : <Result thread={thread} />}
+      {approval ? <Card thread={thread} /> : demo && <Result thread={thread} />}
 
       {!approval && <Feedback thread={thread} />}
 

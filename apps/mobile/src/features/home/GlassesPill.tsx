@@ -2,8 +2,7 @@ import { router } from "expo-router";
 import { Pressable } from "react-native";
 
 import { useTranslation } from "../../i18n/setup.ts";
-import { useSettings } from "../../state/preferences.ts";
-import { glasses } from "../../state/preview/data.ts";
+import { useWearable } from "../../state/native/device.ts";
 import { Glass } from "../../ui/glass/Glass.tsx";
 import { Icon } from "../../ui/primitives/Icon.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
@@ -12,7 +11,7 @@ import { layout } from "../../ui/theme/tokens.ts";
 export function GlassesPill() {
   const { t } = useTranslation();
 
-  const device = useSettings((state) => state.device);
+  const { device, glasses } = useWearable();
 
   return (
     <Glass interactive>

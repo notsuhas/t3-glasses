@@ -4,8 +4,11 @@ import { TextInput, View } from "react-native";
 
 import { useTranslation } from "../../i18n/setup.ts";
 import { localTime, now } from "../../platform/clock.ts";
-import { useAgent, useSettings } from "../../state/preferences.ts";
-import { initialReply } from "../../state/preview/data.ts";
+import { initialReply } from "../../state/demo/data.ts";
+import { useSettings } from "../../state/preferences.ts";
+import { notifyError } from "../../state/streams/announce.ts";
+import { useAgent } from "../../state/t3/agents.ts";
+import { useDispatch } from "../../state/t3/dispatch.ts";
 import { saveThread } from "../../state/threads.ts";
 import { Glass } from "../../ui/glass/Glass.tsx";
 import { Group } from "../../ui/glass/Group.tsx";
@@ -35,17 +38,15 @@ export function Composer(props: IComposer) {
   const [look, setLook] = useState(false);
 
   const agent = useAgent();
-  const values = useSettings((state) => state.values);
+  const settings = useSettings((state) => state.settings);
   const prompt = draft.trim() || (look ? t("thread.lookAtThis") : "");
-  const voice = values.inApp !== false;
+  const voice = settings.triggers.inApp;
 
-  function send() {
-    if (!prompt) {
-      listen();
+  const demo = useSettings((state) => state.demo);
+  const dispatch = useDispatch();
+  const [sending, wait] = useState(false);
 
-      return;
-    }
-
+  function simulate() {
     if (thread) {
       saveThread({
         ...thread,
@@ -60,7 +61,7 @@ export function Composer(props: IComposer) {
         id,
         prompt,
         title: prompt.slice(0, 48),
-        project: String(values.project ?? t("common.appName")),
+        project: settings.brain.project,
         duration: t("thread.justNow"),
         group: "today",
         time: localTime(),
@@ -71,6 +72,35 @@ export function Composer(props: IComposer) {
 
       openThread(id);
     }
+  }
+
+  const currentId = thread?.id;
+
+  async function send() {
+    if (sending) return;
+
+    if (!prompt) {
+      listen();
+
+      return;
+    }
+
+    if (!demo) {
+      wait(true);
+
+      try {
+        const id = await dispatch(prompt, look, currentId);
+
+        if (!id) return;
+        if (id !== currentId) openThread(id);
+      } catch {
+        notifyError();
+
+        return;
+      } finally {
+        wait(false);
+      }
+    } else simulate();
 
     setLook(false);
 
@@ -97,12 +127,13 @@ export function Composer(props: IComposer) {
       )}
 
       <TextInput
+        editable={!sending}
         value={draft}
         onChangeText={setDraft}
         onFocus={() => onTyping?.(true)}
         onBlur={() => onTyping?.(false)}
         placeholder={t("thread.askAssistant", {
-          assistant: String(values.assistant ?? t("common.appName")),
+          assistant: settings.assistant.name,
         })}
         placeholderTextColor={colors.sub}
         style={[layout.input, { fontSize: 18, maxHeight: 100 }]}
@@ -123,7 +154,9 @@ export function Composer(props: IComposer) {
             tint={colors.active}
             name={prompt ? "arrow.up" : "waveform"}
             label={prompt ? t("thread.send") : t("thread.startVoice")}
-            onPress={send}
+            onPress={() => {
+              void send();
+            }}
           />
         )}
       </Group>

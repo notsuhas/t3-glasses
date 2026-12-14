@@ -1,11 +1,12 @@
 import { router } from "expo-router";
 import { deleteItemAsync } from "expo-secure-store";
-import { Platform } from "react-native";
-import { Alert } from "react-native";
+import { Platform, Alert } from "react-native";
 
 import { t } from "../../../i18n/setup.ts";
-import { useSettings } from "../../../state/preferences.ts";
+import { useField, useSettings } from "../../../state/preferences.ts";
 import { useSession } from "../../../state/session.ts";
+import { tokenKey } from "../../../state/t3/pair.ts";
+import { useServer } from "../../../state/t3/server.ts";
 import { client } from "../../../state/threads.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";
@@ -17,7 +18,12 @@ import { Toggle } from "../controls/Toggle.tsx";
 
 async function clear() {
   try {
-    await Promise.all(Object.values(secretKeys).map((key) => deleteItemAsync(key)));
+    await Promise.all(
+      [
+        ...Object.values(secretKeys),
+        ...useSettings.getState().settings.connection.servers.map((item) => tokenKey(item.id)),
+      ].map((key) => deleteItemAsync(key)),
+    );
 
     useSession.getState().setAccess(null);
 
@@ -34,11 +40,7 @@ async function clear() {
 function confirm() {
   Alert.alert(
     t("system.clearLocalData"),
-    t(
-      Platform.OS === "ios"
-        ? "system.thisRemovesYourSettingsProfilesAndSaved"
-        : "system.thisRemovesYourSettingsProfilesAndSavedAndroid",
-    ),
+    t("system.thisRemovesYourSettingsProfilesAndSaved", { context: Platform.OS }),
     [
       { text: t("common.cancel"), style: "cancel" },
       {
@@ -53,13 +55,12 @@ function confirm() {
 }
 
 export function Privacy() {
-  const host = useSettings((state) => state.host);
+  const field = useField();
+  const { host } = useServer();
 
   return (
     <Page title={t("system.privacyData")}>
-      <Section
-        title={t(Platform.OS === "ios" ? "system.onThisIPhone" : "system.onThisIPhoneAndroid")}
-      >
+      <Section title={t("system.onThisPhone", { context: Platform.OS })}>
         <Row
           label={t("system.settingsAndProfiles")}
           icon="person"
@@ -71,11 +72,7 @@ export function Privacy() {
           label={t("system.pairingTokensAndAPIKeys")}
           icon="lock"
           value={t("system.local")}
-          detail={t(
-            Platform.OS === "ios"
-              ? "system.storedInTheIPhoneKeychain"
-              : "system.storedInTheIPhoneKeychainAndroid",
-          )}
+          detail={t("system.storedSecurely", { context: Platform.OS })}
         />
       </Section>
 
@@ -91,13 +88,13 @@ export function Privacy() {
       <Section title={t("system.optionalData")}>
         <Toggle
           label={t("system.diagnosticLogs")}
-          name="debug"
+          {...field("privacy", "diagnosticLogs")}
           detail={t("system.saveEventsLocallyForTroubleshooting")}
         />
 
         <Toggle
           label={t("system.locationVariable")}
-          name="location"
+          {...field("privacy", "shareLocation")}
           detail={t("system.shareLocationOnlyInTemplatesThatUse")}
         />
       </Section>

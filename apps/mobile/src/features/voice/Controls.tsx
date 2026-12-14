@@ -1,7 +1,7 @@
 import { Platform, View } from "react-native";
 
 import { useTranslation } from "../../i18n/setup.ts";
-import { useSettings } from "../../state/preferences.ts";
+import { useDevice } from "../../state/native/device.ts";
 import { Group } from "../../ui/glass/Group.tsx";
 import { back } from "../../ui/navigation/actions.ts";
 import { Button } from "../../ui/primitives/Button.tsx";
@@ -20,10 +20,10 @@ export function Controls(props: IControls) {
   const { t } = useTranslation();
 
   const { sent, speaking, listen } = props;
-  const phone = useSettings((state) => state.device === "phone" || state.values.mic === "phone");
+  const phone = useDevice((state) => state.source !== "glasses");
 
   const input = phone
-    ? t(Platform.OS === "ios" ? "voice.usingYourIPhoneMic" : "voice.usingYourIPhoneMicAndroid")
+    ? t("voice.usingYourPhoneMic", { context: Platform.OS })
     : t("voice.usingYourGlassesMic");
 
   const hint = speaking ? t("voice.doubleTapToStopSpeech") : input;

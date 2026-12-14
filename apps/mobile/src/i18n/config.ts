@@ -11,6 +11,7 @@ export function options(language: string, appName: string): InitOptions {
     supportedLngs: Object.keys(resources),
     fallbackLng: "en",
     initAsync: false,
+    nsSeparator: false,
     interpolation: { escapeValue: false, defaultVariables: { appName } },
   };
 }

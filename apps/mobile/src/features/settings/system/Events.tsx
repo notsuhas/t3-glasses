@@ -2,8 +2,9 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { useTranslation } from "../../../i18n/setup.ts";
+import { events } from "../../../state/demo/data.ts";
 import { useSettings } from "../../../state/preferences.ts";
-import { events } from "../../../state/preview/data.ts";
+import { useServer } from "../../../state/t3/server.ts";
 import { Choice } from "../../../ui/controls/Choice.tsx";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Chip } from "../../../ui/primitives/Chip.tsx";
@@ -14,7 +15,8 @@ import { colors, layout } from "../../../ui/theme/tokens.ts";
 export function Events() {
   const { t } = useTranslation();
 
-  const { host, values } = useSettings();
+  const { settings, demo } = useSettings();
+  const { host } = useServer();
   const [filter, choose] = useState("all");
 
   const [paused, pause] = useState(false);
@@ -41,7 +43,7 @@ export function Events() {
         onChange={choose}
       />
 
-      {events
+      {(demo ? events : [])
         .filter((event) => filter === "all" || event[3] === filter)
         .map(([time, kind, detail]) => (
           <View key={time} style={{ gap: 4 }}>
@@ -60,7 +62,7 @@ export function Events() {
         ))}
 
       <Text kind="caption">
-        {values.debug
+        {settings.developer.debugLog
           ? t("system.debugLoggingIsEnabled")
           : t("system.debugLoggingIsOffEventsDisappearWhen")}
       </Text>

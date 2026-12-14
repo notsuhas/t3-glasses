@@ -1,13 +1,10 @@
-import { MenuView } from "@expo/ui/community/menu";
 import { router } from "expo-router";
+import { Pressable } from "react-native";
 
 import { optionLabel, useTranslation } from "../../i18n/setup.ts";
-import { useSettings, useAgent } from "../../state/preferences.ts";
-import { direct, defaultAgent } from "../../state/preview/data.ts";
-import { saveThread } from "../../state/threads.ts";
+import { useAgent } from "../../state/t3/agents.ts";
 import { Glass } from "../../ui/glass/Glass.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
-import type { ISelection } from "../picker/model.ts";
 import type { IThread } from "./model.ts";
 
 interface IMode {
@@ -20,39 +17,13 @@ export function Mode(props: IMode) {
   const { thread } = props;
   const agent = useAgent();
   const { provider, model } = thread ?? agent;
-  const set = useSettings((state) => state.set);
-
-  function choose(selection: ISelection) {
-    if (!thread) {
-      set({ ...selection });
-
-      return;
-    }
-
-    if (thread.status === "running") {
-      router.push({ pathname: "/busy", params: { id: thread.id, ...selection } });
-
-      return;
-    }
-
-    saveThread({ ...thread, ...selection });
-  }
 
   return (
     <Glass interactive style={{ flexShrink: 1, width: 174 }}>
-      <MenuView
-        colorScheme="dark"
-        style={{ height: 46 }}
-        actions={[
-          { id: "agent", title: t("common.claudeCode") },
-          { id: "direct", title: t("thread.directModelNoTools") },
-          { id: "all", title: t("thread.allAgentsModels") },
-        ]}
-        onPressAction={({ nativeEvent }) => {
-          if (nativeEvent.event === "all")
-            router.push({ pathname: "/picker", params: { id: thread?.id ?? "" } });
-          else choose(nativeEvent.event === "direct" ? direct : defaultAgent);
-        }}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t("thread.allAgentsModels")}
+        onPress={() => router.push({ pathname: "/picker", params: { id: thread?.id ?? "" } })}
       >
         <Text
           numberOfLines={1}
@@ -60,7 +31,7 @@ export function Mode(props: IMode) {
         >
           {optionLabel(provider)} · {model}
         </Text>
-      </MenuView>
+      </Pressable>
     </Glass>
   );
 }

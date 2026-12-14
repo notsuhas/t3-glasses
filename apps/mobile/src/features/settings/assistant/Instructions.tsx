@@ -42,7 +42,7 @@ export function Instructions() {
   }
 
   function save() {
-    set({ instructions: draft });
+    if (!set("assistant", { globalInstructions: draft })) return;
 
     back();
   }

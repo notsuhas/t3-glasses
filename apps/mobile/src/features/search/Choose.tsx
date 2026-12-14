@@ -1,6 +1,8 @@
+import { useLocalSearchParams } from "expo-router";
 import { Pressable, View } from "react-native";
 
 import { useTranslation } from "../../i18n/setup.ts";
+import { useSettings } from "../../state/preferences.ts";
 import { useThreads } from "../../state/threads.ts";
 import { Orb } from "../../ui/art/Orb.tsx";
 import { back, openThread } from "../../ui/navigation/actions.ts";
@@ -11,13 +13,18 @@ import { Text } from "../../ui/primitives/Text.tsx";
 import { layout } from "../../ui/theme/tokens.ts";
 import { Halo } from "../voice/Halo.tsx";
 import { Stop } from "../voice/Stop.tsx";
+import { useResults } from "./use-results.ts";
 
 export function Choose() {
   const { t } = useTranslation();
 
-  const choices = useThreads()
-    .filter((item) => item.title.toLowerCase().includes("login"))
-    .slice(0, 2);
+  const { q } = useLocalSearchParams<{ q?: string }>();
+  const { demo, settings } = useSettings();
+
+  const choices = useResults(useThreads(), q || (demo ? "login" : "")).slice(
+    0,
+    settings.threads.spokenResults,
+  );
 
   return (
     <Halo>
@@ -34,7 +41,9 @@ export function Choose() {
       >
         <Orb size={136} />
 
-        <Text kind="transcript">{t("search.didYouMeanTheLoginTestIn")}</Text>
+        <Text kind="transcript">
+          {t(demo && !q ? "search.didYouMeanTheLoginTestIn" : "search.findAThread")}
+        </Text>
 
         <View style={layout.stack}>
           {choices.map((item, index) => (

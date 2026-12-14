@@ -1,9 +1,9 @@
 import { setItemAsync } from "expo-secure-store";
 import { useState } from "react";
-import { Platform } from "react-native";
-import { TextInput, View } from "react-native";
+import { Platform, TextInput, View } from "react-native";
 
 import { useTranslation } from "../../../i18n/setup.ts";
+import { useSettings } from "../../../state/preferences.ts";
 import { useSession } from "../../../state/session.ts";
 import { Button } from "../../../ui/primitives/Button.tsx";
 import { Text } from "../../../ui/primitives/Text.tsx";
@@ -31,11 +31,20 @@ export function Secret(props: ISecret) {
     try {
       await setItemAsync(secretKeys[service], key);
 
+      const { settings, set } = useSettings.getState();
+      const credentialId = secretKeys[service];
+
+      if (service === "direct")
+        set("brain", { directModel: { ...settings.brain.directModel, credentialId } });
+      else {
+        const provider = service === "gemini" ? "geminiLive" : "openAiRealtime";
+
+        set("realtime", { [provider]: { ...settings.realtime[provider], credentialId } });
+      }
+
       change("");
 
-      notify(
-        t(Platform.OS === "ios" ? "controls.savedInKeychain" : "controls.savedInKeychainAndroid"),
-      );
+      notify(t("controls.keySaved", { context: Platform.OS }));
     } catch {
       notify(t("controls.couldntSaveThisKey"));
     }

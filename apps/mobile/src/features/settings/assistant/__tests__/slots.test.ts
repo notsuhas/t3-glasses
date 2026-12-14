@@ -1,27 +1,24 @@
 import { expect, test } from "bun:test";
 
+import { DEFAULT_SETTINGS } from "@repo/core/settings";
+
 import { activate, profileSlots } from "../slots.ts";
 
-test("unconfigured profile slots revert to defaults without losing shared settings", () => {
+test("profiles reset slot defaults, preserve shared data and never grant full access", () => {
+  const saved = { id: "deep", name: "Deep", ...profileSlots(DEFAULT_SETTINGS) };
+
   const current = {
-    provider: "Codex",
-    engine: "Whisper on-device",
-    mic: "Phone",
-    debug: true,
-    instructions: "Keep answers short.",
+    ...DEFAULT_SETTINGS,
+    developer: { debugLog: true },
+    speech: { ...DEFAULT_SETTINGS.speech, stt: "whisper" },
+    profiles: { saved: [saved], activeId: null },
   };
 
-  const deep = { provider: "Claude Code", model: "Opus" };
+  saved.permissions = { ...saved.permissions, dangerousMode: true };
 
-  expect(profileSlots(current)).toEqual({
-    provider: "Codex",
-    engine: "Whisper on-device",
-    mic: "Phone",
-  });
-
-  expect(activate(current, deep)).toEqual({
-    ...deep,
-    debug: true,
-    instructions: current.instructions,
+  expect(activate(current, saved)).toEqual({
+    ...current,
+    speech: DEFAULT_SETTINGS.speech,
+    profiles: { ...current.profiles, activeId: saved.id },
   });
 });

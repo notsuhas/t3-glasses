@@ -1,8 +1,10 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
 
-import { useTranslation } from "../../i18n/setup.ts";
+import { t, useTranslation } from "../../i18n/setup.ts";
+import { useWearable, register } from "../../state/native/device.ts";
 import { useSettings } from "../../state/preferences.ts";
+import { useT3 } from "../../state/t3/context.ts";
 import { back } from "../../ui/navigation/actions.ts";
 import { Page } from "../../ui/navigation/Page.tsx";
 import { Button } from "../../ui/primitives/Button.tsx";
@@ -12,14 +14,35 @@ import { colors, layout } from "../../ui/theme/tokens.ts";
 import { pages } from "./pages.tsx";
 import { steps } from "./steps.ts";
 
+function useProject(project: string, demo: boolean) {
+  const { shell } = useT3();
+
+  return demo || shell.projects.some((row) => row.id === project || row.title === project);
+}
+
+function buttonLabel(index: number, unpaired: boolean, registered: boolean, action: string) {
+  if (index === 1 && !unpaired) return t("common.continue");
+  if (index === 2 && registered) return t("common.continue");
+
+  return action;
+}
+
+function useStep() {
+  const { step: requested } = useLocalSearchParams<{ step?: string }>();
+  const step = useSettings((state) => state.step);
+  const repeat = step >= steps.length;
+  const index = repeat ? Number(requested ?? 0) : step;
+
+  return { repeat, index, page: pages[index] ?? pages[0] };
+}
+
 export function Setup() {
   const { t } = useTranslation();
 
-  const { step: requested } = useLocalSearchParams<{ step?: string }>();
-  const { step, update } = useSettings();
-  const repeat = step >= steps.length;
-  const index = repeat ? Number(requested ?? 0) : step;
-  const page = pages[index] ?? pages[0];
+  const { repeat, index, page } = useStep();
+  const { update, demo, settings, set } = useSettings();
+  const hasProject = useProject(settings.brain.project, demo);
+  const { registered } = useWearable();
 
   if (!page) return null;
 
@@ -39,8 +62,18 @@ export function Setup() {
     move(index + 1);
   }
 
-  function choose(device: "mock" | "phone" | "glasses") {
-    update({ device });
+  const unpaired = index === 1 && !settings.connection.activeServerId;
+
+  const missingProject = index === 5 && !hasProject;
+
+  function proceed() {
+    if (unpaired) update({ demo: true });
+
+    if (index === 2 && !registered) {
+      register();
+
+      return;
+    }
 
     next();
   }
@@ -52,7 +85,11 @@ export function Setup() {
     <View style={[layout.pad, { gap: 14, paddingBottom: 10 }]}>
       <Dots count={steps.length} active={index} />
 
-      <Button label={page.action} onPress={pairing ? () => choose("glasses") : next} />
+      <Button
+        disabled={missingProject}
+        label={buttonLabel(index, unpaired, registered, page.action)}
+        onPress={proceed}
+      />
 
       {welcome && (
         <Text kind="caption" center>
@@ -65,10 +102,13 @@ export function Setup() {
           <Button
             label={t("onboarding.useMockGlasses")}
             tone="link"
-            onPress={() => choose("mock")}
+            onPress={() => {
+              set("glasses", { mock: true });
+              next();
+            }}
           />
 
-          <Button label={t("common.skip")} tone="link" onPress={() => choose("phone")} />
+          <Button label={t("common.skip")} tone="link" onPress={next} />
         </View>
       )}
 

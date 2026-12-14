@@ -1,53 +1,45 @@
-import type { SFSymbol } from "expo-symbols";
-import { Platform } from "react-native";
+import { requestPermissionsAsync } from "expo-notifications";
+import { useState } from "react";
+
+import { audio } from "@repo/native-audio";
 
 import { t } from "../../i18n/setup.ts";
 import { useSettings } from "../../state/preferences.ts";
-import { Chip } from "../../ui/primitives/Chip.tsx";
 import { Row } from "../../ui/primitives/Row.tsx";
 import { Section } from "../../ui/primitives/Section.tsx";
 
-const permissions: [SFSymbol, string, string][] = [
-  ["mic", t("onboarding.microphone"), t("onboarding.hearYourRequestsAndWakePhrase")],
-  [
-    "antenna.radiowaves.left.and.right",
-    t("onboarding.bluetooth"),
-    t("onboarding.connectToYourGlasses"),
-  ],
-  [
-    "waveform",
-    t("onboarding.speechRecognition"),
-    t(
-      Platform.OS === "ios"
-        ? "onboarding.turnYourWordsIntoTextOnIPhone"
-        : "onboarding.turnYourWordsIntoTextOnIPhoneAndroid",
-    ),
-  ],
-  ["bell", t("onboarding.notifications"), t("onboarding.getResultsWhenYourGlassesAreOff")],
-  ["wifi", t("onboarding.localNetwork"), t("onboarding.reachYourT3ServerOverWiFi")],
-];
-
 export function Access() {
-  const { values, set } = useSettings();
+  const [mic, setMic] = useState(false);
+  const [notifications, setNotifications] = useState(false);
 
   return (
-    <Section note={t("onboarding.previewOnlyDevicePermissionsWontChange")}>
-      {permissions.map(([icon, label, detail]) => {
-        const key = "permission." + icon;
-        const allowed = Boolean(values[key]);
-
-        return (
-          <Row
-            key={key}
-            label={label}
-            icon={icon}
-            detail={detail}
-            selected={allowed}
-            end={!allowed && <Chip label={t("onboarding.allow")} tone="tint" />}
-            onPress={() => set({ [key]: !allowed })}
-          />
-        );
-      })}
+    <Section>
+      <Row
+        icon="mic"
+        label={t("onboarding.microphone")}
+        detail={t("onboarding.hearYourRequestsAndWakePhrase")}
+        selected={mic}
+        onPress={() => {
+          void audio
+            .requestMicPermission()
+            .then((granted) => {
+              setMic(granted);
+              useSettings.getState().update({ micEnabled: granted });
+            })
+            .catch(() => setMic(false));
+        }}
+      />
+      <Row
+        icon="bell"
+        label={t("onboarding.notifications")}
+        detail={t("onboarding.getResultsWhenYourGlassesAreOff")}
+        selected={notifications}
+        onPress={() => {
+          void requestPermissionsAsync()
+            .then((result) => setNotifications(result.granted))
+            .catch(() => setNotifications(false));
+        }}
+      />
     </Section>
   );
 }

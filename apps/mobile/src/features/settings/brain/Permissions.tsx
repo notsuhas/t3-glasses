@@ -1,9 +1,9 @@
 import { router } from "expo-router";
 
 import { t, optionLabel } from "../../../i18n/setup.ts";
-import { useAgent, useSettings } from "../../../state/preferences.ts";
-import { providers } from "../../../state/preview/data.ts";
+import { useField, useSettings } from "../../../state/preferences.ts";
 import { useSession } from "../../../state/session.ts";
+import { useLaunchMode, useAgent } from "../../../state/t3/agents.ts";
 import { Switch } from "../../../ui/controls/Switch.tsx";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Row } from "../../../ui/primitives/Row.tsx";
@@ -14,22 +14,21 @@ import { Select } from "../controls/Select.tsx";
 import { Toggle } from "../controls/Toggle.tsx";
 
 const explanations: Record<string, string> = {
-  approvalRequired: t("brain.askBeforeEditsAndCommands"),
-  autoAcceptEdits: t("brain.allowEditsAskBeforeCommands"),
+  "approval-required": t("brain.askBeforeEditsAndCommands"),
+  "auto-accept-edits": t("brain.allowEditsAskBeforeCommands"),
   auto: t("brain.letT3DecideWhenToAsk"),
 };
 
 export function Permissions() {
+  const field = useField();
   const { provider } = useAgent();
-  const { values, set } = useSettings();
+  const { set } = useSettings();
   const { fullAccess, setAccess } = useSession();
-  const modes = providers.find((item) => item.name === provider)?.modes ?? [];
-  const requested = String(values.mode ?? "auto");
-  const selected = modes.includes(requested) ? requested : modes[0];
+  const { modes, selected, dangerous } = useLaunchMode();
 
   return (
     <Page title={t("common.permissions")}>
-      {modes.length ? (
+      {modes.length || dangerous ? (
         <Section
           title={t("brain.providerLaunchMode", { provider })}
           note={t("brain.onlyModesSupportedByProviderAppearHere", { provider })}
@@ -43,22 +42,24 @@ export function Permissions() {
               onPress={() => {
                 setAccess(null);
 
-                set({ mode });
+                set("permissions", { launchMode: mode });
               }}
             />
           ))}
 
-          <Row
-            label={t("brain.dangerousMode")}
-            detail={t("brain.fullAccessSkipsApprovalChecks")}
-            end={
-              <Switch
-                label={t("brain.dangerousMode")}
-                value={fullAccess === provider}
-                onChange={(value) => (value ? router.push("/full-access") : setAccess(null))}
-              />
-            }
-          />
+          {dangerous && (
+            <Row
+              label={t("brain.dangerousMode")}
+              detail={t("brain.fullAccessSkipsApprovalChecks")}
+              end={
+                <Switch
+                  label={t("brain.dangerousMode")}
+                  value={fullAccess === provider}
+                  onChange={(value) => (value ? router.push("/full-access") : setAccess(null))}
+                />
+              }
+            />
+          )}
         </Section>
       ) : (
         <Text>{t("brain.directModelsHaveNoToolsOrLaunch")}</Text>
@@ -66,16 +67,15 @@ export function Permissions() {
 
       <Section title={t("brain.approvals")} flat>
         <Select
-          name="unanswered"
+          {...field("permissions", "unansweredApprovals")}
           title={t("brain.ifYouDontAnswer")}
-          options={["stayPending", "decline"]}
+          options={["stay-pending", "decline"]}
         />
 
         <Amount
           label={t("brain.autoDeclineAfter")}
           detail={t("brain.onlyUsedWhenSetToDecline")}
-          initial={60}
-          name="timeout"
+          {...field("permissions", "approvalTimeoutSeconds")}
           min={15}
           max={300}
           step={15}
@@ -85,10 +85,9 @@ export function Permissions() {
 
       <Section title={t("access.confirmations")}>
         <Toggle
-          name="crossProject"
+          {...field("permissions", "confirmCrossProject")}
           label={t("brain.crossProjectLaunches")}
           detail={t("brain.confirmBeforeSwitchingProjects")}
-          enabled
         />
       </Section>
     </Page>

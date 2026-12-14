@@ -1,6 +1,7 @@
 import type { ExpoConfig } from "expo/config";
 
 import { BRAND } from "@repo/core/brand";
+import withGlasses from "@repo/native-glasses/app.plugin.ts";
 
 import { readLocalConfig } from "./config/local.ts";
 import english from "./locales/en.json" with { type: "json" };
@@ -39,8 +40,14 @@ const config: ExpoConfig = {
   },
   plugins: [
     "expo-router",
+    "expo-dev-client",
+    "expo-system-ui",
+    [
+      "expo-camera",
+      { cameraPermission: en.ios.NSCameraUsageDescription, recordAudioAndroid: false },
+    ],
     ["expo-localization", { supportedLocales: ["en"] }],
-    "expo-secure-store",
+    ["expo-secure-store", { faceIDPermission: false }],
     "expo-splash-screen",
     "expo-status-bar",
     "expo-font",
@@ -49,5 +56,13 @@ const config: ExpoConfig = {
   ],
   experiments: { typedRoutes: true },
 };
+
+if (local.metaClientToken) {
+  withGlasses(config, {
+    metaAppId: local.metaAppId,
+    clientToken: local.metaClientToken,
+    appLinkScheme: local.appLinkScheme,
+  });
+}
 
 export default config;

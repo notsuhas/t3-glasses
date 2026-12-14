@@ -1,10 +1,12 @@
-import "../src/i18n/setup.ts";
-import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
-import { client } from "../src/state/threads.ts";
+import "../src/i18n/setup.ts";
+import { useMic } from "../src/state/native/mic.ts";
+import { useRegistration } from "../src/state/native/registration.ts";
+import { useGlassesSession } from "../src/state/native/session.ts";
+import { Provider } from "../src/state/t3/Provider.tsx";
 import { GlassProvider } from "../src/ui/glass/Provider.tsx";
 import { useReduced } from "../src/ui/motion/use-reduced.ts";
 import { Toast } from "../src/ui/navigation/Toast.tsx";
@@ -23,9 +25,13 @@ const detents = {
 export default function RootLayout() {
   const reduced = useReduced();
 
+  useRegistration();
+  useGlassesSession();
+  useMic();
+
   return (
     <GestureHandlerRootView>
-      <QueryClientProvider client={client}>
+      <Provider>
         <GlassProvider>
           <StatusBar style="light" />
 
@@ -67,7 +73,7 @@ export default function RootLayout() {
 
           <Toast />
         </GlassProvider>
-      </QueryClientProvider>
+      </Provider>
     </GestureHandlerRootView>
   );
 }

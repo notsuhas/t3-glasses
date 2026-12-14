@@ -2,6 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { useTranslation } from "../../../i18n/setup.ts";
+import { useSettings } from "../../../state/preferences.ts";
 import { back } from "../../../ui/navigation/actions.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";
@@ -15,6 +16,14 @@ import { Routing } from "./Routing.tsx";
 
 export function Direct() {
   const { t } = useTranslation();
+
+  const {
+    settings: {
+      brain: { directModel },
+    },
+    set,
+    demo,
+  } = useSettings();
 
   const [tested, test] = useState(false);
 
@@ -33,14 +42,26 @@ export function Direct() {
         title={t("brain.openaiCompatibleEndpoint")}
         note={t("brain.onlyRequestsRoutedHereGoToThis")}
       >
-        <Field label={t("brain.baseURL")} name="endpoint" initial={t("brain.httpsProxyLocalV1")} />
+        <Field
+          label={t("brain.baseURL")}
+          value={directModel.baseUrl}
+          onChange={(value) =>
+            set("brain", { directModel: { ...directModel, baseUrl: value || null } })
+          }
+        />
 
         <Secret service="direct" />
 
-        <Field label={t("brain.model")} name="directModel" initial={t("brain.gpt54Mini")} />
+        <Field
+          label={t("brain.model")}
+          value={directModel.model}
+          onChange={(value) =>
+            set("brain", { directModel: { ...directModel, model: value || null } })
+          }
+        />
       </Section>
 
-      <Button tone="soft" label={t("brain.testConnection")} onPress={() => test(true)} />
+      {demo && <Button tone="soft" label={t("brain.testConnection")} onPress={() => test(true)} />}
 
       {tested && (
         <Text kind="caption" center>

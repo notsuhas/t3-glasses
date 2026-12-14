@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
 import { useTranslation } from "../../../i18n/setup.ts";
-import { useSettings } from "../../../state/preferences.ts";
+import { useField, useSettings } from "../../../state/preferences.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Chip } from "../../../ui/primitives/Chip.tsx";
 import { Section } from "../../../ui/primitives/Section.tsx";
@@ -12,20 +12,27 @@ import { Secret } from "../controls/Secret.tsx";
 import { Select } from "../controls/Select.tsx";
 
 export function Realtime() {
+  const field = useField();
   const { t } = useTranslation();
 
-  const gemini = useSettings((state) => state.values.realtime === "geminiLive");
+  const {
+    settings: { realtime },
+    set,
+  } = useSettings();
+
+  const gemini = realtime.mode === "gemini-live";
+  const provider = gemini ? "geminiLive" : "openAiRealtime";
   const service = gemini ? "gemini" : "openai";
 
   return (
     <Page title={t("speech.realtime")}>
       <Options
-        name="realtime"
+        {...field("realtime", "mode")}
         title={t("speech.conversationMode")}
         options={[
           ["off", t("speech.useSeparateSpeechAndAgentSteps"), t("speech.default")],
-          ["geminiLive", t("speech.sendLiveAudioToGoogle"), t("speech.key")],
-          ["openaiRealtime", t("speech.sendLiveAudioToOpenAI"), t("speech.paid")],
+          ["gemini-live", t("speech.sendLiveAudioToGoogle"), t("speech.key")],
+          ["openai-realtime", t("speech.sendLiveAudioToOpenAI"), t("speech.paid")],
         ]}
       />
 
@@ -34,7 +41,8 @@ export function Realtime() {
 
         <Select
           inline
-          name={service + "Voice"}
+          value={realtime[provider].voice}
+          onChange={(voice) => set("realtime", { [provider]: { ...realtime[provider], voice } })}
           title={t("common.voice")}
           options={gemini ? ["puck", "kore", "aoede"] : ["marin", "cedar", "alloy"]}
         />

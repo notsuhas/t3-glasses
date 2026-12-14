@@ -1,0 +1,65 @@
+import { router } from "expo-router";
+import { stop } from "expo-speech";
+import { useEffect } from "react";
+
+import { deriveInputSources, deriveSessionNeed } from "@repo/core/glasses";
+import { createPressDebouncer, glasses, type TInputSource } from "@repo/native-glasses";
+
+import { schedule } from "../../platform/clock.ts";
+import { useSettings } from "../preferences.ts";
+import { useDevice, useWearable, wearableError } from "./device.ts";
+
+export function useGlassesSession() {
+  const { active, session } = useWearable();
+  const { settings } = useSettings();
+  const lookInProgress = useDevice((state) => state.looking);
+  const needed = deriveSessionNeed(settings, { lookInProgress });
+  const id = active?.deviceId;
+  const { captureButton, touchpadDoubleTap } = settings.triggers;
+
+  useEffect(() => {
+    if (!id || !needed) return;
+
+    void glasses.startSession(id).catch(wearableError);
+
+    return () => {
+      void glasses.stopSession().catch(wearableError);
+    };
+  }, [id, needed]);
+
+  useEffect(() => {
+    const inputs = deriveInputSources({ captureButton, touchpadDoubleTap });
+
+    if (session !== "started" || inputs.kind === "skip") return;
+
+    const sources: TInputSource[] = inputs.sources.map((item) =>
+      item === "capture-button" ? "captureButton" : "captouch",
+    );
+
+    const presses = createPressDebouncer({
+      schedule: (delay, run) => schedule(run, delay),
+      onPress: (press) => {
+        if (press === "hold") {
+          void stop();
+
+          return;
+        }
+
+        router.push(press === "doublePress" ? "/glasses" : "/voice");
+      },
+    });
+
+    const listener = glasses.addListener("onInput", (event) => {
+      if (event.type === "capture") presses.press(event.press, event.timestampMs);
+      if (event.type === "select" && event.source === "captouch") void stop();
+    });
+
+    void glasses.addInputs(sources).catch(wearableError);
+
+    return () => {
+      listener.remove();
+      presses.dispose();
+      void glasses.removeInputs().catch(wearableError);
+    };
+  }, [captureButton, touchpadDoubleTap, session]);
+}

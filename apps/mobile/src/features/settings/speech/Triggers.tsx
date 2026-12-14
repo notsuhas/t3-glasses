@@ -2,64 +2,62 @@ import { router } from "expo-router";
 import { Platform } from "react-native";
 
 import { useTranslation } from "../../../i18n/setup.ts";
-import { useSettings } from "../../../state/preferences.ts";
+import { useField, useSettings } from "../../../state/preferences.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Row } from "../../../ui/primitives/Row.tsx";
 import { Section } from "../../../ui/primitives/Section.tsx";
 import { Text } from "../../../ui/primitives/Text.tsx";
 import { colors } from "../../../ui/theme/tokens.ts";
-import { Select } from "../controls/Select.tsx";
+import { Amount } from "../controls/Amount.tsx";
 import { Toggle } from "../controls/Toggle.tsx";
 
 export function Triggers() {
+  const field = useField();
   const { t } = useTranslation();
 
-  const values = useSettings((state) => state.values);
+  const settings = useSettings((state) => state.settings);
 
   return (
     <Page title={t("speech.triggers")}>
       <Section title={t("common.voice")}>
         <Toggle
-          name="wake"
+          {...field("triggers", "wakeWord")}
           label={t("speech.wakeWord")}
-          enabled
-          detail={t(
-            Platform.OS === "ios"
-              ? "speech.listenForPhraseOnIPhone"
-              : "speech.listenForPhraseOnIPhoneAndroid",
-            { phrase: String(values.phrase ?? t("common.wakePhrase")) },
-          )}
+          detail={t("speech.listenForPhraseOnPhone", {
+            context: Platform.OS,
+            phrase: settings.assistant.wakePhrase,
+          })}
         />
 
-        <Select
-          title={t("speech.sensitivity")}
-          name="sensitivity"
-          initial={"medium"}
-          options={["low", "medium", "high"]}
+        <Amount
+          label={t("speech.sensitivity")}
+          {...field("triggers", "wakeSensitivity")}
+          min={0}
+          max={1}
+          step={0.05}
+          slider
         />
 
         <Toggle
-          name="voiceLaunch"
+          {...field("triggers", "heyMeta")}
           label={t("speech.voiceLaunch")}
-          enabled
           detail={t("speech.sayStartLaunchToTheGlassesAssistant", {
-            launch: String(values.launch ?? t("common.appName")),
+            launch: settings.assistant.heyMetaAppName,
           })}
         />
       </Section>
 
       <Section title={t("common.glasses")}>
         <Toggle
-          name="capture"
+          {...field("triggers", "captureButton")}
           label={t("speech.captureButton")}
           detail={t("speech.pressOnceToSpeak")}
         />
 
         <Toggle
-          name="doubleTap"
+          {...field("triggers", "touchpadDoubleTap")}
           label={t("speech.touchpadDoubleTap")}
           detail={t("speech.stopSpeechAndKeepTheRunGoing")}
-          enabled
         />
       </Section>
 
@@ -70,7 +68,7 @@ export function Triggers() {
         {t("speech.enablingCaptureTakesTheButtonFromThe")}
       </Text>
 
-      <Section title={t(Platform.OS === "ios" ? "speech.onIPhone" : "speech.onIPhoneAndroid")}>
+      <Section title={t("speech.onPhone", { context: Platform.OS })}>
         <Row
           label={t("speech.actionButtonShortcut")}
           detail={t("speech.holdToStartListening")}
@@ -79,10 +77,9 @@ export function Triggers() {
         />
 
         <Toggle
-          name="inApp"
+          {...field("triggers", "inApp")}
           label={t("speech.inAppButton")}
           detail={t("speech.showTheBlueVoiceButton")}
-          enabled
         />
       </Section>
     </Page>

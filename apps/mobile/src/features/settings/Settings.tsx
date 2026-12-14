@@ -3,8 +3,9 @@ import type { SFSymbol } from "expo-symbols";
 import { Pressable, View } from "react-native";
 
 import { t } from "../../i18n/setup.ts";
+import { user as sample } from "../../state/demo/data.ts";
 import { useSettings } from "../../state/preferences.ts";
-import { user } from "../../state/preview/data.ts";
+import { useServer } from "../../state/t3/server.ts";
 import { Page } from "../../ui/navigation/Page.tsx";
 import { Icon } from "../../ui/primitives/Icon.tsx";
 import { Row } from "../../ui/primitives/Row.tsx";
@@ -36,7 +37,14 @@ const groups: [SFSymbol, string, Href][][] = [
 ];
 
 export function Settings() {
-  const { profile, host } = useSettings();
+  const { settings, demo } = useSettings();
+  const { host, connected } = useServer();
+
+  const profile = settings.profiles.saved.find(
+    (item) => item.id === settings.profiles.activeId,
+  )?.name;
+
+  const user = demo ? sample : settings.assistant.userName || settings.assistant.name;
 
   return (
     <Page title={t("common.settings")} content={{ gap: 12 }}>
@@ -53,7 +61,9 @@ export function Settings() {
         <View style={layout.grow}>
           <Text kind="heading">{user}</Text>
 
-          <Text kind="caption">{t("settings.hostConnected", { host })}</Text>
+          <Text kind="caption">
+            {connected ? t("settings.hostConnected", { host }) : t("connection.offline")}
+          </Text>
         </View>
 
         <Icon name="chevron.right" size={16} />

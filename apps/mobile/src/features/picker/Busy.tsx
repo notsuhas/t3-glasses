@@ -1,12 +1,11 @@
 import { useLocalSearchParams } from "expo-router";
 
 import { optionLabel, useTranslation } from "../../i18n/setup.ts";
-import { saveThread, useThread } from "../../state/threads.ts";
-import { back } from "../../ui/navigation/actions.ts";
+import { useSwitch } from "../../state/t3/switch.ts";
+import { useThread } from "../../state/threads.ts";
 import { Sheet } from "../../ui/navigation/Sheet.tsx";
 import { Button } from "../../ui/primitives/Button.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
-import { selectModel } from "../thread/model.ts";
 
 export function Busy() {
   const { t } = useTranslation();
@@ -19,11 +18,11 @@ export function Busy() {
   }>();
 
   const thread = useThread(id);
+  const { change, saving } = useSwitch(thread);
 
   function apply(interrupt: boolean) {
-    if (thread) saveThread(selectModel(thread, { provider, model, effort }, interrupt));
-
-    back();
+    if (thread && !saving)
+      void change({ provider, model, effort }, interrupt ? "interrupt" : "wait");
   }
 
   return (

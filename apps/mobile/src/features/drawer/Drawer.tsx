@@ -4,7 +4,7 @@ import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { t, optionLabel } from "../../i18n/setup.ts";
-import { useSettings } from "../../state/preferences.ts";
+import { useServer } from "../../state/t3/server.ts";
 import { useThreads } from "../../state/threads.ts";
 import { back, newChat } from "../../ui/navigation/actions.ts";
 import { Chip } from "../../ui/primitives/Chip.tsx";
@@ -22,7 +22,7 @@ const items: [SFSymbol, string, Href][] = [
 export function Drawer() {
   const { top, bottom } = useSafeAreaInsets();
   const threads = useThreads();
-  const host = useSettings((state) => state.host);
+  const { host, connected } = useServer();
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.dim, flexDirection: "row" }}>
@@ -86,9 +86,11 @@ export function Drawer() {
         </Pressable>
 
         <Pressable style={layout.row} onPress={() => router.replace("/settings/connection")}>
-          <Icon name="circle.fill" size={8} color={colors.ok} />
+          <Icon name="circle.fill" size={8} color={connected ? colors.ok : colors.sub} />
 
-          <Text kind="caption">{t("drawer.hostConnected", { host })}</Text>
+          <Text kind="caption">
+            {connected ? t("drawer.hostConnected", { host }) : t("connection.offline")}
+          </Text>
         </Pressable>
       </View>
 

@@ -1,8 +1,11 @@
 import { router } from "expo-router";
-import { Platform, View } from "react-native";
+import { View } from "react-native";
 
 import { useTranslation, optionLabel } from "../../../i18n/setup.ts";
-import { useAgent, useSettings } from "../../../state/preferences.ts";
+import { useSettings } from "../../../state/preferences.ts";
+import { useSession } from "../../../state/session.ts";
+import { useAgent } from "../../../state/t3/agents.ts";
+import { useServer } from "../../../state/t3/server.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";
 import { Chip } from "../../../ui/primitives/Chip.tsx";
@@ -19,7 +22,10 @@ function edit() {
 export function Profiles() {
   const { t } = useTranslation();
 
-  const { profile, values, saved, update, host } = useSettings();
+  const { settings, update } = useSettings();
+  const { saved, activeId } = settings.profiles;
+  const profile = saved.find((item) => item.id === activeId)?.name ?? t("assistant.unsaved");
+  const { host } = useServer();
   const { provider, model } = useAgent();
 
   return (
@@ -29,20 +35,21 @@ export function Profiles() {
           <Row
             key={item.name}
             label={item.name}
-            selected={item.name === profile}
+            selected={item.id === activeId}
             detail={[
-              optionLabel(String(item.values.provider)),
-              item.values.model,
-              optionLabel(String(item.values.voice ?? "ava")),
+              optionLabel(item.brain.agent.providerId ?? ""),
+              item.brain.agent.modelId,
+              optionLabel(item.speech.voiceId ?? t("assistant.defaultVoice")),
             ].join(" · ")}
             onPress={() => {
-              if (item.name === profile) {
+              if (item.id === activeId) {
                 edit();
 
                 return;
               }
 
-              update({ profile: item.name, values: activate(values, item.values) });
+              useSession.getState().setAccess(null);
+              update({ settings: activate(settings, item) });
             }}
           />
         ))}
@@ -68,18 +75,17 @@ export function Profiles() {
               provider: optionLabel(provider),
               model,
               host,
-              engine: optionLabel(
-                String(
-                  values.engine ?? (Platform.OS === "ios" ? "iosSpeechAnalyzer" : "androidSpeech"),
-                ),
-              ),
+              engine: optionLabel(settings.speech.stt),
             })}
           </Text>
 
           <View style={layout.wrap}>
-            <Chip tone="muted" label={optionLabel(String(values.voice ?? "ava"))} />
+            <Chip
+              tone="muted"
+              label={optionLabel(settings.speech.voiceId ?? t("assistant.defaultVoice"))}
+            />
 
-            <Chip tone="muted" label={String(values.project ?? t("common.appName"))} />
+            <Chip tone="muted" label={settings.brain.project} />
           </View>
         </View>
       </Section>

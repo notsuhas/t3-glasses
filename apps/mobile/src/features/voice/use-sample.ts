@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useSettings } from "../../state/preferences.ts";
 
 export function useSample(active: boolean, reply: string) {
-  const { speed = 1, voice = "ava" } = useSettings((state) => state.values);
+  const { speed, voiceId: voice } = useSettings((state) => state.settings.speech);
 
   useEffect(() => {
     if (!active) return;

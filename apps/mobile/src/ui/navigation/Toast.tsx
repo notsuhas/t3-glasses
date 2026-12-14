@@ -3,6 +3,7 @@ import { Pressable } from "react-native";
 import Animated, { FadeIn, FadeInUp, FadeOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { schedule } from "../../platform/clock.ts";
 import { useSession } from "../../state/session.ts";
 import { Glass } from "../glass/Glass.tsx";
 import { motion } from "../motion/tokens.ts";
@@ -20,9 +21,7 @@ export function Toast() {
   useEffect(() => {
     if (!toast) return;
 
-    const timeout = setTimeout(() => notify(""), toastDuration);
-
-    return () => clearTimeout(timeout);
+    return schedule(() => notify(""), toastDuration);
   }, [toast, notify]);
 
   if (!toast) return null;

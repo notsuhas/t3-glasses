@@ -28,8 +28,6 @@
   "spokenLength": "Spoken length",
   "announceWhenDone": "Announce when done",
   "hearTheResultThroughYourGlasses": "Hear the result through your glasses.",
-  "iphone": "iPhone",
-  "iphoneAndroid": "phone",
   "voice": "voice",
   "spoken": "spoken",
   "unavailable": "Unavailable",
@@ -51,5 +49,11 @@
   "profiles": "Profiles",
   "savedProfiles": "Saved profiles",
   "profileHint": "Choosing a profile changes what {{appName}} uses for your next request.",
-  "activeProfile": "Active profile"
+  "activeProfile": "Active profile",
+  "userName": "Your name",
+  "defaultVoice": "System default",
+  "unsaved": "Current settings",
+  "phone": "phone",
+  "phone_ios": "iPhone",
+  "phone_android": "phone"
 }

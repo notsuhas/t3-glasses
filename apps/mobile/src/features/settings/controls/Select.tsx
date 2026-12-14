@@ -1,29 +1,31 @@
 import type { TOption } from "../../../i18n/keys.ts";
-import { useSettings } from "../../../state/preferences.ts";
 import { Choice } from "../../../ui/controls/Choice.tsx";
 import { Row } from "../../../ui/primitives/Row.tsx";
 import { Section } from "../../../ui/primitives/Section.tsx";
 
-interface ISelect {
+interface ISelect<T extends string> {
   title: string;
-  name: string;
-  options: TOption[];
-  initial?: TOption;
+  value: T | null;
+  onChange: (value: T) => void;
+  options: (T & TOption)[];
   note?: string;
   inline?: boolean;
 }
 
-export function Select(props: ISelect) {
-  const { title, name, options, initial, note, inline = false } = props;
-  const { values, set } = useSettings();
+export function Select<T extends string>(props: ISelect<T>) {
+  const { title, value, onChange, options, note, inline = false } = props;
 
   const choice = (
     <Choice
       inline={inline}
       label={title}
       options={options}
-      value={String(values[name] ?? initial ?? options[0])}
-      onChange={(value) => set({ [name]: value })}
+      value={value ?? ""}
+      onChange={(next) => {
+        const chosen = options.find((item) => item === next);
+
+        if (chosen) onChange(chosen);
+      }}
     />
   );
 

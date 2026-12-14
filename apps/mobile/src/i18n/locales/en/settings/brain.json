@@ -4,7 +4,7 @@
   "countFromTheLastRunActivity": "Count from the last run activity.",
   "keepEachRequestSeparate": "Keep each request separate.",
   "startFreshAtLocalMidnight": "Start fresh at local midnight.",
-  "keepUsingFixTheLoginTest": "Keep using “Fix the login test”.",
+  "keepUsingFixTheLoginTest": "Keep using the thread you choose below.",
   "useTheActiveThreadOnYourServer": "Use the active thread on your server.",
   "idleGap": "Idle gap",
   "min": " min",

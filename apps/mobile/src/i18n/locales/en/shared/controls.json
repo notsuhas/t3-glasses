@@ -1,7 +1,9 @@
 {
-  "savedInKeychain": "Saved in Keychain",
-  "savedInKeychainAndroid": "Saved in secure storage",
   "couldntSaveThisKey": "Couldn’t save this key",
   "enterANewKey": "Enter a new key",
-  "saveKey": "Save key"
+  "saveKey": "Save key",
+  "invalid": "Check the value and try again.",
+  "keySaved": "Saved in secure storage",
+  "keySaved_ios": "Saved in Keychain",
+  "keySaved_android": "Saved in secure storage"
 }

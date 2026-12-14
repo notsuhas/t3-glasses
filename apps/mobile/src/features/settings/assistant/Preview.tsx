@@ -3,8 +3,9 @@ import { useEffect } from "react";
 import { View } from "react-native";
 
 import { useTranslation, optionLabel } from "../../../i18n/setup.ts";
-import { useAgent, useSettings } from "../../../state/preferences.ts";
+import { useSettings } from "../../../state/preferences.ts";
 import { useSession } from "../../../state/session.ts";
+import { useAgent } from "../../../state/t3/agents.ts";
 import { back } from "../../../ui/navigation/actions.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";
@@ -23,7 +24,7 @@ export function Preview() {
 
   const { provider } = useAgent();
   const { variables, source } = useTemplate();
-  const values = useSettings((state) => state.values);
+  const settings = useSettings((state) => state.settings);
 
   return (
     <Page title={t("assistant.livePreview")}>
@@ -42,7 +43,9 @@ export function Preview() {
 
         <Row
           label={t("assistant.output")}
-          value={t("assistant.spokenVoice", { voice: optionLabel(String(values.voice ?? "ava")) })}
+          value={t("assistant.spokenVoice", {
+            voice: optionLabel(settings.speech.voiceId ?? t("assistant.defaultVoice")),
+          })}
           onPress={() => router.push("/settings/voices")}
         />
 

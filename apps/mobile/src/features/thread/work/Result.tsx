@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
 import { useTranslation } from "../../../i18n/setup.ts";
-import { loginChanges } from "../../../state/preview/data.ts";
+import { loginChanges } from "../../../state/demo/data.ts";
 import { Row } from "../../../ui/primitives/Row.tsx";
 import { Text } from "../../../ui/primitives/Text.tsx";
 import { layout } from "../../../ui/theme/tokens.ts";

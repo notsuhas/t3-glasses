@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { Pressable } from "react-native";
 
 import { useTranslation } from "../../../i18n/setup.ts";
+import { useField } from "../../../state/preferences.ts";
 import { Orb } from "../../../ui/art/Orb.tsx";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";
@@ -16,46 +17,44 @@ function showLock() {
 }
 
 export function Notifications() {
+  const field = useField();
   const { t } = useTranslation();
 
   return (
     <Page title={t("connection.notifications")}>
       <Section title={t("connection.whenYourGlassesAreOff")}>
         <Toggle
-          name="finished"
+          {...field("notifications", "runFinished")}
           label={t("connection.runFinished")}
           detail={t("connection.showAShortSummaryAndFilesChanged")}
-          enabled
         />
 
         <Toggle
-          name="approval"
+          {...field("notifications", "needsApproval")}
           label={t("connection.needsApproval")}
           detail={t("connection.seeTheCommandBeforeYouDecide")}
-          enabled
         />
 
         <Toggle
-          name="stopped"
+          {...field("notifications", "listeningStopped")}
           label={t("connection.assistantStopped")}
           detail={t("connection.tapTheAlertToStartListeningAgain")}
-          enabled
         />
       </Section>
 
       <Section title={t("connection.digest")}>
         <Toggle
-          name="daily"
+          {...field("notifications", "dailySummary")}
           label={t("connection.dailySummary")}
           detail={t("connection.getOneRecapOfCompletedAndOpen")}
         />
 
         <Select
           inline
-          name="delivery"
+          {...field("notifications", "dailySummaryTime")}
           title={t("connection.deliveryTime")}
           note={t("connection.usesYourLocalTime")}
-          options={["value600PM", "value800AM", "value1200PM", "value900PM"]}
+          options={["18:00", "08:00", "12:00", "21:00"]}
         />
       </Section>
 
