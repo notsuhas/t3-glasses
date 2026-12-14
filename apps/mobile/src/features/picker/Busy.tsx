@@ -12,6 +12,13 @@ import { Icon } from "../../ui/primitives/Icon.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
 import { colors, layout } from "../../ui/theme/tokens.ts";
 
+type TMode = "wait" | "interrupt";
+
+const feedback: Record<TMode, () => void> = {
+  wait: () => haptics.sheetCommit(),
+  interrupt: () => haptics.destructiveConfirm(),
+};
+
 export function Busy() {
   const { t } = useTranslation();
   const demo = useSettings((state) => state.demo);
@@ -26,13 +33,11 @@ export function Busy() {
   const thread = useThread(id);
   const { change, saving } = useSwitch(thread);
 
-  function apply(interrupt: boolean) {
+  function apply(mode: TMode) {
     if (!thread || saving) return;
 
-    if (interrupt) haptics.destructiveConfirm();
-    else haptics.sheetCommit();
-
-    void change({ provider, model, effort }, interrupt ? "interrupt" : "wait");
+    feedback[mode]();
+    void change({ provider, model, effort }, mode);
   }
 
   return (
@@ -52,13 +57,13 @@ export function Busy() {
             <Button
               disabled={saving}
               label={t("picker.switchWhenItFinishes")}
-              onPress={() => apply(false)}
+              onPress={() => apply("wait")}
             />
             <Button
               disabled={saving}
               label={t("picker.stopAndSwitchNow")}
               tone="danger"
-              onPress={() => apply(true)}
+              onPress={() => apply("interrupt")}
             />
           </View>
 

@@ -1,21 +1,14 @@
 import { useState } from "react";
 import { View } from "react-native";
-import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 
 import { optionLabel, useTranslation } from "../../i18n/setup.ts";
-import { Choice } from "../../ui/controls/Choice.tsx";
-import { motion } from "../../ui/motion/tokens.ts";
 import { Sheet } from "../../ui/navigation/Sheet.tsx";
 import { Button } from "../../ui/primitives/Button.tsx";
 import { Section } from "../../ui/primitives/Section.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
-import { layout } from "../../ui/theme/tokens.ts";
+import { EffortChoice } from "./EffortChoice.tsx";
 import { Option } from "./Option.tsx";
 import { usePicker } from "./use-picker.ts";
-
-const efforts = ["low", "medium", "high"];
-const enter = FadeIn.duration(motion.SMALL).easing(motion.EASE_OUT);
-const exit = FadeOut.duration(motion.EXIT).easing(motion.EASE_OUT);
 
 export function Effort() {
   const { t } = useTranslation();
@@ -58,28 +51,7 @@ export function Effort() {
         </View>
       </Section>
 
-      {demo && (
-        <View style={layout.stack}>
-          <Text kind="section">{t("picker.effort")}</Text>
-          <Choice
-            label={t("picker.effort")}
-            value={effort}
-            options={efforts}
-            onChange={setEffort}
-          />
-          <Animated.View key={effort} entering={enter} exiting={exit}>
-            <Text kind="caption">
-              {t(
-                effort === "low"
-                  ? "picker.getAFirstPassSooner"
-                  : effort === "high"
-                    ? "picker.spendMoreTimeOnHardProblems"
-                    : "picker.checkTheMainEdgeCases",
-              )}
-            </Text>
-          </Animated.View>
-        </View>
-      )}
+      {demo && <EffortChoice effort={effort} onChange={setEffort} />}
 
       <Button
         disabled={saving || !model || (!!id && !thread)}
