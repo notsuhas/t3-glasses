@@ -10,14 +10,19 @@ public final class GlassesModule: Module {
     Events(GlassesEvent.all)
 
     OnCreate {
+      let owner = ObjectIdentifier(self)
+
       Task { @MainActor [weak self] in
-        GlassesEmitter.shared.attach { name, body in self?.sendEvent(name, body) }
+        GlassesEmitter.shared.attach(owner) { name, body in self?.sendEvent(name, body) }
       }
     }
 
     OnDestroy {
+      let owner = ObjectIdentifier(self)
+
       Task { @MainActor in
-        GlassesEmitter.shared.detach()
+        guard GlassesEmitter.shared.detach(owner) else { return }
+
         await VoiceController.shared.stop()
         SessionController.shared.stop()
       }

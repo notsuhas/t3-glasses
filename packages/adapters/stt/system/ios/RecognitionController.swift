@@ -71,7 +71,7 @@ final class RecognitionController {
     let consumer = AnalyzerConsumer(id: id, format: format, continuation: continuation)
 
     PcmHost.shared.register(consumer)
-    defer { PcmHost.shared.unregister(pluginId: consumer.pluginId) }
+    defer { PcmHost.shared.unregister(consumer) }
 
     try await analyze(
       analyzer,

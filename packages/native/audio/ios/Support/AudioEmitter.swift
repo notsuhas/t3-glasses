@@ -10,12 +10,25 @@ final class AudioEmitter: @unchecked Sendable {
 
   private var send: AudioSend?
 
-  func attach(_ send: @escaping AudioSend) {
-    lock.withLock { self.send = send }
+  private var owner: ObjectIdentifier?
+
+  func attach(_ owner: ObjectIdentifier, _ send: @escaping AudioSend) {
+    lock.withLock {
+      self.owner = owner
+      self.send = send
+    }
   }
 
-  func detach() {
-    lock.withLock { send = nil }
+  // False when a newer module already took over, so the caller must not tear down shared state.
+  func detach(_ owner: ObjectIdentifier) -> Bool {
+    lock.withLock {
+      guard self.owner == owner else { return false }
+
+      self.owner = nil
+      send = nil
+
+      return true
+    }
   }
 
   func emit(_ name: String, _ body: [String: Any?]) {

@@ -19,8 +19,11 @@ public final class PcmHost: @unchecked Sendable {
     lock.withLock { entries[consumer.pluginId] = Entry(consumer: consumer, enabled: enabled) }
   }
 
-  public func unregister(pluginId: String) {
-    _ = lock.withLock { entries.removeValue(forKey: pluginId) }
+  // Identity check: a reloaded module may already have registered a fresh consumer under this id.
+  public func unregister(_ consumer: any PcmConsumer) {
+    lock.withLock {
+      if entries[consumer.pluginId]?.consumer === consumer { entries[consumer.pluginId] = nil }
+    }
   }
 
   public func emit(pluginId: String, name: String, body: [String: Any]) {

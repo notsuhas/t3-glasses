@@ -12,6 +12,8 @@ public final class TriggerInbox: @unchecked Sendable {
 
   private var send: TriggerSend?
 
+  private var owner: ObjectIdentifier?
+
   private var pending: [[String: Any]] = []
 
   private var backgroundReady = false
@@ -37,12 +39,24 @@ public final class TriggerInbox: @unchecked Sendable {
     target?(trigger)
   }
 
-  func attach(_ send: @escaping TriggerSend) {
-    lock.withLock { self.send = send }
+  func attach(_ owner: ObjectIdentifier, _ send: @escaping TriggerSend) {
+    lock.withLock {
+      self.owner = owner
+      self.send = send
+    }
   }
 
-  func detach() {
-    lock.withLock { send = nil }
+  // False for a stale module, so a reload can't silence the new one.
+  @discardableResult
+  func detach(_ owner: ObjectIdentifier) -> Bool {
+    lock.withLock {
+      guard self.owner == owner else { return false }
+
+      self.owner = nil
+      send = nil
+
+      return true
+    }
   }
 
   func drain() -> [[String: Any]] {

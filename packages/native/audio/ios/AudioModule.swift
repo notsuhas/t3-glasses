@@ -11,15 +11,18 @@ public final class AudioModule: Module {
     Events(AudioEvent.all)
 
     OnCreate {
-      AudioEmitter.shared.attach { [weak self] name, body in self?.sendEvent(name, body) }
+      AudioEmitter.shared.attach(ObjectIdentifier(self)) { [weak self] name, body in
+        self?.sendEvent(name, body)
+      }
       PcmHost.shared.register(self.forwarder, enabled: false)
 
       Task { @MainActor in SessionObserver.shared.start() }
     }
 
     OnDestroy {
-      AudioEmitter.shared.detach()
-      PcmHost.shared.unregister(pluginId: JsPcmForwarder.id)
+      PcmHost.shared.unregister(self.forwarder)
+
+      guard AudioEmitter.shared.detach(ObjectIdentifier(self)) else { return }
 
       Task { @MainActor in
         SessionObserver.shared.stop()

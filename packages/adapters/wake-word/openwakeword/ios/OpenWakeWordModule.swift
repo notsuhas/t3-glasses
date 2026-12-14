@@ -13,7 +13,7 @@ public final class OpenWakeWordModule: Module {
     }
 
     OnDestroy {
-      PcmHost.shared.unregister(pluginId: WakeWordConsumer.id)
+      PcmHost.shared.unregister(self.consumer)
       self.consumer.unload()
     }
 

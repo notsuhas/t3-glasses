@@ -13,7 +13,7 @@ public final class SileroVadModule: Module {
     }
 
     OnDestroy {
-      PcmHost.shared.unregister(pluginId: VadConsumer.id)
+      PcmHost.shared.unregister(self.consumer)
       self.consumer.unload()
     }
 

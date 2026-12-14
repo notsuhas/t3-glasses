@@ -2,7 +2,7 @@ import ExpoModulesCore
 import NativeAudio
 
 public final class WhisperSttModule: Module {
-  @MainActor private var activeId: String?
+  @MainActor private var active: UtteranceBatcher?
 
   public func definition() -> ModuleDefinition {
     Name("WhisperStt")
@@ -17,24 +17,26 @@ public final class WhisperSttModule: Module {
 
     OnDestroy { [weak self] in
       Task { @MainActor in
-        if let id = self?.activeId { self?.stop(id) }
+        if let id = self?.active?.pluginId { self?.stop(id) }
       }
     }
   }
 
   @MainActor
   private func start(_ id: String) {
-    if let activeId { stop(activeId) }
+    if let active { stop(active.pluginId) }
 
-    activeId = id
-    PcmHost.shared.register(UtteranceBatcher(pluginId: id))
+    let batcher = UtteranceBatcher(pluginId: id)
+
+    active = batcher
+    PcmHost.shared.register(batcher)
   }
 
   @MainActor
   private func stop(_ id: String) {
-    guard activeId == id else { return }
+    guard let active, active.pluginId == id else { return }
 
-    PcmHost.shared.unregister(pluginId: id)
-    activeId = nil
+    PcmHost.shared.unregister(active)
+    self.active = nil
   }
 }

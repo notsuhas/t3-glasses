@@ -8,12 +8,21 @@ final class GlassesEmitter {
 
   private var send: GlassesSend?
 
-  func attach(_ send: @escaping GlassesSend) {
+  private var owner: ObjectIdentifier?
+
+  func attach(_ owner: ObjectIdentifier, _ send: @escaping GlassesSend) {
+    self.owner = owner
     self.send = send
   }
 
-  func detach() {
+  // False when a newer module already took over, so the caller must not tear down shared state.
+  func detach(_ owner: ObjectIdentifier) -> Bool {
+    guard self.owner == owner else { return false }
+
+    self.owner = nil
     send = nil
+
+    return true
   }
 
   func emit(_ name: String, _ body: [String: Any?]) {

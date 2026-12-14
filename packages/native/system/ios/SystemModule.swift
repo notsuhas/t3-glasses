@@ -13,16 +13,17 @@ public final class SystemModule: Module {
     Constant("appName") { Self.appName() }
 
     OnStartObserving(Self.triggerEvent) {
-      TriggerInbox.shared.attach { [weak self] trigger in self?.sendEvent(Self.triggerEvent, trigger) }
+      TriggerInbox.shared.attach(ObjectIdentifier(self)) { [weak self] trigger in
+        self?.sendEvent(Self.triggerEvent, trigger)
+      }
     }
 
     OnStopObserving(Self.triggerEvent) {
-      TriggerInbox.shared.detach()
+      TriggerInbox.shared.detach(ObjectIdentifier(self))
     }
 
     OnDestroy {
-      TriggerInbox.shared.detach()
-      TriggerInbox.shared.setBackgroundReady(false)
+      if TriggerInbox.shared.detach(ObjectIdentifier(self)) { TriggerInbox.shared.setBackgroundReady(false) }
     }
 
     AsyncFunction("drainTriggers") {
