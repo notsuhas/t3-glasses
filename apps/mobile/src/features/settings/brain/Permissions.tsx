@@ -1,5 +1,4 @@
 import { router } from "expo-router";
-import { Platform } from "react-native";
 
 import { t, optionLabel } from "../../../i18n/setup.ts";
 import { useAgent, useSettings } from "../../../state/preferences.ts";
@@ -56,7 +55,7 @@ export function Permissions() {
               <Switch
                 label={t("brain.dangerousMode")}
                 value={fullAccess === provider}
-                onChange={(value) => (value ? router.push("/face") : setAccess(null))}
+                onChange={(value) => (value ? router.push("/full-access") : setAccess(null))}
               />
             }
           />
@@ -84,7 +83,7 @@ export function Permissions() {
         />
       </Section>
 
-      <Section title={t(Platform.OS === "ios" ? "common.faceID" : "common.faceIDAndroid")}>
+      <Section title={t("access.confirmations")}>
         <Toggle
           name="crossProject"
           label={t("brain.crossProjectLaunches")}

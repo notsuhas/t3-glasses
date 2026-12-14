@@ -24,7 +24,6 @@ export const symbols: Partial<Record<SFSymbol, AndroidSymbol>> = {
   doc: "description",
   ellipsis: "more_horiz",
   eyeglasses: "eyeglasses",
-  faceid: "fingerprint",
   folder: "folder",
   gearshape: "settings",
   "info.circle": "info",

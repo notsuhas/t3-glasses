@@ -17,7 +17,7 @@ const detents = {
   actions: 0.42,
   approval: 0.63,
   cancel: 0.41,
-  face: 0.55,
+  "full-access": 0.47,
 };
 
 export default function RootLayout() {
