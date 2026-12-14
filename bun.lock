@@ -177,6 +177,21 @@
         "zod": "4.6.7",
       },
     },
+    "packages/adapters/wake-word/openwakeword": {
+      "name": "@repo/adapter-wake-word-openwakeword",
+      "version": "0.0.0",
+      "dependencies": {
+        "@repo/core": "workspace:*",
+        "@repo/native-audio": "workspace:*",
+        "@repo/native-models": "workspace:*",
+      },
+      "devDependencies": {
+        "expo": "58.0.26",
+      },
+      "peerDependencies": {
+        "expo": "*",
+      },
+    },
     "packages/adapters/wake-word/phrase": {
       "name": "@repo/adapter-wake-word-phrase",
       "version": "0.0.0",
@@ -706,6 +721,8 @@
     "@repo/adapter-tts-system": ["@repo/adapter-tts-system@workspace:packages/adapters/tts/system"],
 
     "@repo/adapter-tts-t3": ["@repo/adapter-tts-t3@workspace:packages/adapters/tts/t3"],
+
+    "@repo/adapter-wake-word-openwakeword": ["@repo/adapter-wake-word-openwakeword@workspace:packages/adapters/wake-word/openwakeword"],
 
     "@repo/adapter-wake-word-phrase": ["@repo/adapter-wake-word-phrase@workspace:packages/adapters/wake-word/phrase"],
 

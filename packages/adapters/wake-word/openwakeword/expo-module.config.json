@@ -1,0 +1,10 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "podspecPath": "ios/OpenWakeWord.podspec",
+    "modules": ["OpenWakeWordModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.openwakeword.OpenWakeWordModule"]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "@repo/adapter-wake-word-openwakeword",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@repo/core": "workspace:*",
+    "@repo/native-audio": "workspace:*",
+    "@repo/native-models": "workspace:*"
+  },
+  "devDependencies": {
+    "expo": "58.0.26"
+  },
+  "peerDependencies": {
+    "expo": "*"
+  }
+}

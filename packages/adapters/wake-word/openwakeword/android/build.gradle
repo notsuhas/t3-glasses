@@ -1,0 +1,23 @@
+apply plugin: 'com.android.library'
+
+group = 'expo.modules.openwakeword'
+version = '0.0.0'
+
+def expoModulesCorePlugin = new File(project(":expo-modules-core").projectDir.absolutePath, "ExpoModulesCorePlugin.gradle")
+apply from: expoModulesCorePlugin
+applyKotlinExpoModulesCorePlugin()
+useCoreDependencies()
+useDefaultAndroidSdkVersions()
+
+android {
+  namespace "expo.modules.openwakeword"
+
+  defaultConfig {
+    minSdkVersion 29
+  }
+}
+
+dependencies {
+  implementation project(':repo-native-audio')
+  implementation "com.microsoft.onnxruntime:onnxruntime-android:1.32.0"
+}
