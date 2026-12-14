@@ -15,7 +15,7 @@ function intentSources(projectRoot: string) {
 
   return readdirSync(folder)
     .filter((file) => file.endsWith(SWIFT))
-    .toSorted()
+    .sort()
     .map((file) => ({ file, contents: readFileSync(join(folder, file), "utf8") }));
 }
 

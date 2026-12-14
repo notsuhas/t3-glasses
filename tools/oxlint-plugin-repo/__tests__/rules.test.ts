@@ -119,3 +119,19 @@ test("platform branches use Platform.select, not a Platform.OS ternary", () => {
     })),
   );
 });
+
+test("methods missing from Hermes are blocked", () => {
+  const { diagnostics } = runFixture("no-hermes-missing-methods", {
+    "valid.ts": "const a = [...items].sort(compare);\nconst b = items.toReversed();",
+    "bad.ts": "const a = items.toSorted(compare);\nconst b = items?.toSorted();",
+  });
+
+  expect(diagnosticsFor(diagnostics, "valid.ts")).toHaveLength(0);
+
+  expect(diagnosticsFor(diagnostics, "bad.ts")).toMatchObject(
+    [1, 2].map((line) => ({
+      code: "repo(no-hermes-missing-methods)",
+      labels: [{ span: { line } }],
+    })),
+  );
+});

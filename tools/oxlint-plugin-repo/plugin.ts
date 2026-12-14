@@ -4,6 +4,7 @@ import folderSize from "./rules/folder-size.ts";
 import indexReexportsOnly from "./rules/index-reexports-only.ts";
 import maxCommentLines from "./rules/max-comment-lines.ts";
 import noGroupPrefixFilenames from "./rules/no/group-prefix-filenames.ts";
+import noHermesMissingMethods from "./rules/no/hermes-missing-methods.ts";
 import noPlatformTernary from "./rules/no/platform-ternary.ts";
 import paddingLines from "./rules/padding-lines.ts";
 import qualityPolicy from "./rules/quality/policy.ts";
@@ -22,5 +23,6 @@ export default definePlugin({
     "folder-size": folderSize,
     "no-group-prefix-filenames": noGroupPrefixFilenames,
     "no-platform-ternary": noPlatformTernary,
+    "no-hermes-missing-methods": noHermesMissingMethods,
   },
 });

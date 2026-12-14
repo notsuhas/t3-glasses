@@ -25,7 +25,7 @@ export function deriveThreadQuery(transcript: string, assistantName: string): IT
   if (terms.length < 2) return { query };
 
   const longest = new Set(
-    terms.toSorted((a, b) => b.length - a.length).slice(0, Math.ceil(terms.length / 2)),
+    [...terms].sort((a, b) => b.length - a.length).slice(0, Math.ceil(terms.length / 2)),
   );
 
   const retryQuery = terms.filter((term) => longest.has(term)).join(" ");

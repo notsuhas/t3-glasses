@@ -51,7 +51,7 @@ function view(row: TThreadRow, project: string): IThread {
 export function threadRows(shell: IShell) {
   const names = new Map(shell.projects.map((project) => [project.id, project.title]));
 
-  return shell.threads
-    .toSorted((a, b) => timestamp(b.updatedAt) - timestamp(a.updatedAt))
+  return [...shell.threads]
+    .sort((a, b) => timestamp(b.updatedAt) - timestamp(a.updatedAt))
     .map((row) => view(row, names.get(row.projectId) ?? row.projectId));
 }

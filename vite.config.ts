@@ -77,6 +77,7 @@ export default defineConfig({
       "repo/folder-size": "error",
       "repo/no-group-prefix-filenames": "error",
       "repo/no-platform-ternary": "error",
+      "repo/no-hermes-missing-methods": "error",
     },
     overrides: [
       {

@@ -24,7 +24,7 @@ export function targetFor(
   fresh = false,
 ) {
   const policy = settings.threads;
-  const rows = shell.threads.toSorted((a, b) => timestamp(b.updatedAt) - timestamp(a.updatedAt));
+  const rows = [...shell.threads].sort((a, b) => timestamp(b.updatedAt) - timestamp(a.updatedAt));
   const find = (key?: string) => rows.find((row) => row.id === key);
   const project = settings.brain.project;
 
