@@ -1,164 +1,132 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { TextInput, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import Animated from "react-native-reanimated";
 
 import { useTranslation } from "../../i18n/setup.ts";
-import { localTime, now } from "../../platform/clock.ts";
-import { initialReply } from "../../state/demo/data.ts";
 import { useSettings } from "../../state/preferences.ts";
-import { notifyError } from "../../state/streams/announce.ts";
 import { useAgent } from "../../state/t3/agents.ts";
-import { useDispatch } from "../../state/t3/dispatch.ts";
-import { saveThread } from "../../state/threads.ts";
 import { Glass } from "../../ui/glass/Glass.tsx";
 import { Group } from "../../ui/glass/Group.tsx";
-import { openThread } from "../../ui/navigation/actions.ts";
+import { motion } from "../../ui/motion/tokens.ts";
 import { Chip } from "../../ui/primitives/Chip.tsx";
 import { IconButton } from "../../ui/primitives/IconButton.tsx";
-import { colors, layout } from "../../ui/theme/tokens.ts";
-import { Mode } from "./Mode.tsx";
+import { layout } from "../../ui/theme/tokens.ts";
+import { Field } from "./composer/Field.tsx";
+import { Mode } from "./composer/Mode.tsx";
+import { Reveal } from "./composer/Reveal.tsx";
+import { deriveSend, type TSend } from "./composer/send.ts";
+import { Send } from "./composer/Send.tsx";
+import { useSubmit } from "./composer/use-submit.ts";
 import type { IThread } from "./model.ts";
+import { easeOut, type TAnimatedStyle } from "./motion.ts";
 
 interface IComposer {
   thread?: IThread;
+  inset?: number;
   onTyping?: (typing: boolean) => void;
   afterSend?: () => void;
 }
+
+const styles = StyleSheet.create({
+  sheet: {
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
+    paddingHorizontal: 14,
+    paddingTop: 12,
+    gap: 6,
+  },
+  attachment: { flexDirection: "row", paddingBottom: 4, paddingLeft: 2 },
+  controls: { ...layout.row, gap: 8 },
+});
+
+const turn = {
+  transitionProperty: "transform",
+  transitionDuration: motion.SMALL,
+  transitionTimingFunction: easeOut,
+} satisfies TAnimatedStyle;
+
+const open = { transform: [{ rotate: "45deg" }] };
+const shut = { transform: [{ rotate: "0deg" }] };
 
 function listen() {
   router.push("/voice");
 }
 
 export function Composer(props: IComposer) {
+  const { thread, inset = 0, onTyping, afterSend } = props;
   const { t } = useTranslation();
 
-  const { thread, onTyping, afterSend } = props;
   const [draft, setDraft] = useState("");
-
   const [look, setLook] = useState(false);
-
+  const voice = useSettings((state) => state.settings.triggers.inApp);
+  const assistant = useSettings((state) => state.settings.assistant.name);
   const agent = useAgent();
-  const settings = useSettings((state) => state.settings);
+  const { sending, submit } = useSubmit(thread);
+
+  const selection = thread ?? agent;
   const prompt = draft.trim() || (look ? t("thread.lookAtThis") : "");
-  const voice = settings.triggers.inApp;
-
-  const demo = useSettings((state) => state.demo);
-  const dispatch = useDispatch();
-  const [sending, wait] = useState(false);
-
-  function simulate() {
-    if (thread) {
-      saveThread({
-        ...thread,
-        turns: [...(thread.turns ?? []), { message: prompt, attachment: look }],
-        status: thread.status === "needsApproval" ? thread.status : "running",
-      });
-    } else {
-      const id = String(now());
-
-      saveThread({
-        ...agent,
-        id,
-        prompt,
-        title: prompt.slice(0, 48),
-        project: settings.brain.project,
-        duration: t("thread.justNow"),
-        group: "today",
-        time: localTime(),
-        status: "running",
-        attachment: look,
-        summary: initialReply,
-      });
-
-      openThread(id);
-    }
-  }
-
-  const currentId = thread?.id;
+  const running = thread?.status === "running";
+  const state = deriveSend({ draft: !!prompt, sending, running, voice });
 
   async function send() {
-    if (sending) return;
-
-    if (!prompt) {
-      listen();
-
-      return;
-    }
-
-    if (!demo) {
-      wait(true);
-
-      try {
-        const id = await dispatch(prompt, look, currentId);
-
-        if (!id) return;
-        if (id !== currentId) openThread(id);
-      } catch {
-        notifyError();
-
-        return;
-      } finally {
-        wait(false);
-      }
-    } else simulate();
-
-    setLook(false);
+    if (!(await submit(prompt, look))) return;
 
     setDraft("");
+
+    setLook(false);
 
     afterSend?.();
   }
 
+  const actions: Record<TSend, () => void> = {
+    idle: () => {},
+    sending: () => {},
+    voice: listen,
+    ready: () => void send(),
+    stop: () => router.push({ pathname: "/cancel", params: { id: thread?.id } }),
+  };
+
   return (
-    <Glass
-      style={{
-        borderBottomLeftRadius: 0,
-        borderBottomRightRadius: 0,
-        paddingHorizontal: 18,
-        paddingTop: 12,
-        paddingBottom: 10,
-        gap: 8,
-      }}
-    >
-      {look && (
-        <View style={layout.row}>
+    <Glass style={[styles.sheet, { paddingBottom: 10 + inset }]}>
+      <Reveal open={look}>
+        <View style={styles.attachment}>
           <Chip label={t("thread.glassesPhoto")} icon="camera" onPress={() => setLook(false)} />
         </View>
-      )}
+      </Reveal>
 
-      <TextInput
-        editable={!sending}
+      <Field
         value={draft}
+        editable={!sending}
+        placeholder={t("thread.askAssistant", { assistant })}
         onChangeText={setDraft}
         onFocus={() => onTyping?.(true)}
         onBlur={() => onTyping?.(false)}
-        placeholder={t("thread.askAssistant", {
-          assistant: settings.assistant.name,
-        })}
-        placeholderTextColor={colors.sub}
-        style={[layout.input, { fontSize: 18, maxHeight: 100 }]}
-        multiline
       />
 
-      <Group style={[layout.row, { gap: 8 }]}>
-        <IconButton name="plus" label={t("thread.attachALook")} onPress={() => setLook(!look)} />
+      <Group style={styles.controls}>
+        <Animated.View style={[turn, look ? open : shut]}>
+          <IconButton
+            name="plus"
+            label={t(look ? "thread.removeLook" : "thread.attachALook")}
+            onPress={() => setLook(!look)}
+          />
+        </Animated.View>
 
         <View style={layout.grow} />
 
-        <Mode thread={thread} />
+        <Mode
+          id={thread?.id}
+          provider={selection.provider}
+          model={selection.model}
+          effort={selection.effort}
+        />
 
         <IconButton name="mic" label={t("thread.listen")} onPress={listen} />
 
-        {(voice || !!prompt) && (
-          <IconButton
-            tint={colors.active}
-            name={prompt ? "arrow.up" : "waveform"}
-            label={prompt ? t("thread.send") : t("thread.startVoice")}
-            onPress={() => {
-              void send();
-            }}
-          />
-        )}
+        <Send state={state} onPress={actions[state]} />
       </Group>
     </Glass>
   );

@@ -41,5 +41,15 @@
   "loginFile": "login.e2e.ts",
   "edits": "+{{added}} −{{removed}}",
   "totalTime": "3m 42s",
-  "checkLaunch": "Choose a T3 project, model and supported permission mode in Settings."
+  "checkLaunch": "Choose a T3 project, model and supported permission mode in Settings.",
+  "thinking": "Thinking…",
+  "loading": "Loading the thread",
+  "noMessages": "No messages yet. Ask something below.",
+  "scrollToLatest": "Scroll to latest",
+  "sending": "Sending",
+  "removeLook": "Remove the look",
+  "copyText": "Copy",
+  "shareText": "Share",
+  "steps": "{{count}} steps",
+  "threadUnavailableDetail": "It may have been deleted, or it lives on another T3 server."
 }
