@@ -1,0 +1,12 @@
+{
+  "name": "@repo/adapter-wake-word-phrase",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@repo/core": "workspace:*"
+  }
+}

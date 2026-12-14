@@ -1,0 +1,10 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "podspecPath": "ios/WhisperStt.podspec",
+    "modules": ["WhisperSttModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.whisperstt.WhisperSttModule"]
+  }
+}

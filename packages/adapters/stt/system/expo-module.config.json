@@ -1,0 +1,10 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "podspecPath": "ios/SystemStt.podspec",
+    "modules": ["SystemSttModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.systemstt.SystemSttModule"]
+  }
+}
