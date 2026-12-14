@@ -1,4 +1,5 @@
 {
+  "unavailable": "No models are available from this server.",
   "useName": "Use {{name}}",
   "getAFirstPassSooner": "Get a first pass sooner.",
   "checkTheMainEdgeCases": "Check the main edge cases.",
@@ -11,7 +12,7 @@
   "fastAnswersFromModel": "Fast answers from {{model}}.",
   "withoutTools": "Without tools",
   "fast": "Fast",
-  "busyExplanation": "{{provider}} is mid-run. I’ll switch to {{providerValue}} when it finishes, or stop it and switch now. The thread and its context stay.",
+  "busyExplanation": "{{provider}} is still working. Switch to {{providerValue}} when it finishes, or stop the run and switch now. You’ll keep this thread.",
   "orSayInterruptAndSwitch": "Or say “interrupt and switch”",
   "busyRightNow": "Busy right now",
   "switchWhenItFinishes": "Switch when it finishes",

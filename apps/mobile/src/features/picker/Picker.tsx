@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { View } from "react-native";
 
 import { useTranslation, optionLabel } from "../../i18n/setup.ts";
 import { direct } from "../../state/demo/data.ts";
@@ -6,16 +7,15 @@ import { useServer } from "../../state/t3/server.ts";
 import { back } from "../../ui/navigation/actions.ts";
 import { Sheet } from "../../ui/navigation/Sheet.tsx";
 import { Button } from "../../ui/primitives/Button.tsx";
-import { Chip } from "../../ui/primitives/Chip.tsx";
-import { Row } from "../../ui/primitives/Row.tsx";
 import { Section } from "../../ui/primitives/Section.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
+import { Option } from "./Option.tsx";
 import { usePicker } from "./use-picker.ts";
 
 export function Picker() {
   const { t } = useTranslation();
 
-  const { id, active, change, saving, demo, providers } = usePicker();
+  const { id, thread, active, change, saving, demo, providers } = usePicker();
   const { host } = useServer();
 
   const description = active.effort
@@ -26,30 +26,36 @@ export function Picker() {
     <Sheet title={t("common.agentModel")}>
       <Text kind="caption">{t("picker.switchingKeepsThisThreadT3HandsOver")}</Text>
 
-      <Section title={t("picker.fromHost", { host })}>
-        {providers.map((item) => {
-          const selected = active.provider === item.name;
+      <Section flat title={t("picker.fromHost", { host })}>
+        <View>
+          {!providers.length && <Text kind="caption">{t("picker.unavailable")}</Text>}
+          {providers.map((item) => {
+            const selected = active.provider === item.name;
 
-          return (
-            <Row
-              key={item.name}
-              label={item.label ?? item.name}
-              detail={selected ? description : item.models[0]?.[0]}
-              selected={selected || undefined}
-              onPress={() =>
-                router.replace({ pathname: "/effort", params: { id, provider: item.name } })
-              }
-            />
-          );
-        })}
+            return (
+              <Option
+                key={item.name}
+                label={item.label ?? item.name}
+                detail={selected ? description : item.models[0]?.[0]}
+                selected={selected}
+                drillIn
+                disabled={saving || (!!id && !thread)}
+                onPress={() =>
+                  router.replace({ pathname: "/effort", params: { id, provider: item.name } })
+                }
+              />
+            );
+          })}
+        </View>
       </Section>
 
-      {demo && !saving && (
-        <Section title={t("picker.withoutTools")}>
-          <Row
+      {demo && (
+        <Section flat title={t("picker.withoutTools")}>
+          <Option
             label={optionLabel(direct.provider)}
             detail={t("picker.fastAnswersFromModel", { model: direct.model })}
-            end={<Chip tone="muted" label={t("picker.fast")} />}
+            tag={t("picker.fast")}
+            disabled={saving || (!!id && !thread)}
             selected={active.provider === direct.provider}
             onPress={() => {
               void change(direct);

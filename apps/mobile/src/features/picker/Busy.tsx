@@ -1,14 +1,20 @@
 import { useLocalSearchParams } from "expo-router";
+import { View } from "react-native";
 
 import { optionLabel, useTranslation } from "../../i18n/setup.ts";
+import { useSettings } from "../../state/preferences.ts";
 import { useSwitch } from "../../state/t3/switch.ts";
 import { useThread } from "../../state/threads.ts";
+import { haptics } from "../../ui/motion/haptics.ts";
 import { Sheet } from "../../ui/navigation/Sheet.tsx";
 import { Button } from "../../ui/primitives/Button.tsx";
+import { Icon } from "../../ui/primitives/Icon.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
+import { colors, layout } from "../../ui/theme/tokens.ts";
 
 export function Busy() {
   const { t } = useTranslation();
+  const demo = useSettings((state) => state.demo);
 
   const { id, provider, model, effort } = useLocalSearchParams<{
     id: string;
@@ -21,26 +27,49 @@ export function Busy() {
   const { change, saving } = useSwitch(thread);
 
   function apply(interrupt: boolean) {
-    if (thread && !saving)
-      void change({ provider, model, effort }, interrupt ? "interrupt" : "wait");
+    if (!thread || saving) return;
+
+    if (interrupt) haptics.destructiveConfirm();
+    else haptics.sheetCommit();
+
+    void change({ provider, model, effort }, interrupt ? "interrupt" : "wait");
   }
 
   return (
     <Sheet title={t("picker.busyRightNow")}>
-      <Text>
-        {t("picker.busyExplanation", {
-          provider: optionLabel(thread?.provider ?? ""),
-          providerValue: optionLabel(provider),
-        })}
-      </Text>
+      {!thread ? (
+        <Text>{t("thread.threadUnavailable")}</Text>
+      ) : (
+        <>
+          <Text>
+            {t("picker.busyExplanation", {
+              provider: optionLabel(thread.provider),
+              providerValue: optionLabel(provider),
+            })}
+          </Text>
 
-      <Button label={t("picker.switchWhenItFinishes")} onPress={() => apply(false)} />
+          <View style={layout.stack}>
+            <Button
+              disabled={saving}
+              label={t("picker.switchWhenItFinishes")}
+              onPress={() => apply(false)}
+            />
+            <Button
+              disabled={saving}
+              label={t("picker.stopAndSwitchNow")}
+              tone="danger"
+              onPress={() => apply(true)}
+            />
+          </View>
 
-      <Button label={t("picker.stopAndSwitchNow")} tone="soft" onPress={() => apply(true)} />
-
-      <Text center kind="caption">
-        {t("picker.orSayInterruptAndSwitch")}
-      </Text>
+          {demo && (
+            <View style={[layout.row, layout.center]}>
+              <Icon name="waveform" size={18} color={colors.sub} />
+              <Text kind="caption">{t("picker.orSayInterruptAndSwitch")}</Text>
+            </View>
+          )}
+        </>
+      )}
     </Sheet>
   );
 }
