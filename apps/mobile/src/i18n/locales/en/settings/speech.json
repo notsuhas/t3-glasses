@@ -8,6 +8,7 @@
   "voicePreviewFailed": "Couldn’t play the sample.",
   "connectedBatteryBattery": "Connected · {{battery}} battery",
   "notConnected": "Not connected",
+  "connected": "Connected",
   "micSource": "Mic source",
   "glassesMicKeepsTheGlassesInCall": "Glasses mic keeps the glasses in call-quality audio.",
   "cameraTrigger": "Camera trigger",

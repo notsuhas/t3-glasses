@@ -13,32 +13,50 @@ const styles = StyleSheet.create({
   value: { fontWeight: "500", fontVariant: ["tabular-nums"] },
 });
 
+type TPill = "connected" | "offline" | "unpaired";
+
+function derivePill(connected: boolean, registered: boolean): TPill {
+  if (connected) return "connected";
+
+  return registered ? "offline" : "unpaired";
+}
+
 function openGlasses() {
   router.push("/glasses");
 }
 
 export function GlassesPill() {
   const { t } = useTranslation();
-  const { active, glasses } = useWearable();
-  const known = active?.batteryLevel != null;
-  const status = known ? glasses.battery : t("home.connected");
+  const { active, registered, glasses } = useWearable();
+  const pill = derivePill(!!active, registered);
+  const status = glasses.battery ?? t("home.connected");
 
-  const label = known
-    ? t("home.battery", { name: glasses.name, level: status })
-    : t("home.connectedTo", { name: glasses.name });
+  const labels: Record<TPill, string> = {
+    connected: glasses.battery
+      ? t("home.battery", { name: glasses.name, level: glasses.battery })
+      : t("home.connectedTo", { name: glasses.name }),
+    offline: t("home.glassesOffline"),
+    unpaired: t("home.pairGlasses"),
+  };
+
+  const values: Record<TPill, string> = {
+    connected: status,
+    offline: t("home.offline"),
+    unpaired: t("home.pair"),
+  };
 
   return (
     <Glass interactive>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={active ? label : t("home.pairGlasses")}
+        accessibilityLabel={labels[pill]}
         onPress={openGlasses}
         style={[layout.row, styles.pill]}
       >
         <Icon name="eyeglasses" size={22} />
 
         <Text kind="caption" color={colors.ink} style={styles.value}>
-          {active ? status : t("home.pair")}
+          {values[pill]}
         </Text>
       </Pressable>
     </Glass>

@@ -57,9 +57,7 @@ export function useWearable() {
   const name = active?.name ?? t("common.glasses");
 
   const battery =
-    active?.batteryLevel == null
-      ? t("options.unknown")
-      : t("glasses.percent", { level: active.batteryLevel });
+    active?.batteryLevel == null ? undefined : t("glasses.percent", { level: active.batteryLevel });
 
   return {
     active,

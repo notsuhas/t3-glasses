@@ -21,17 +21,17 @@ export function Wear() {
 
   const { device, glasses } = useWearable();
 
+  const status = glasses.battery
+    ? t("speech.connectedBatteryBattery", { battery: glasses.battery })
+    : t("speech.connected");
+
   return (
     <Page title={t("common.glasses")}>
       <Section>
         <Row
           icon="eyeglasses"
           label={glasses.name}
-          detail={
-            device === "phone"
-              ? t("speech.notConnected")
-              : t("speech.connectedBatteryBattery", { battery: glasses.battery })
-          }
+          detail={device === "phone" ? t("speech.notConnected") : status}
           onPress={() => router.push("/glasses")}
         />
       </Section>

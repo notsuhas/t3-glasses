@@ -32,7 +32,7 @@ export function useTemplate() {
     location: shareLocation ? t("assistant.unavailable") : t("common.off"),
     project: project,
     runtime_mode: launchMode,
-    glasses_battery: device === "phone" ? t("assistant.unavailable") : glasses.battery,
+    glasses_battery: glasses.battery ?? t("assistant.unavailable"),
   };
 
   return variables;

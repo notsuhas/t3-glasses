@@ -7,5 +7,7 @@
   "connected": "Connected",
   "connectedTo": "{{name}}, connected",
   "pairGlasses": "Pair glasses",
+  "offline": "Offline",
+  "glassesOffline": "Glasses offline",
   "battery": "{{name}}, battery {{level}}"
 }
