@@ -70,5 +70,6 @@
     ]
   },
   "supportEntry": ["tools/test-temp/preload.ts"],
-  "ignoreDependencies": ["babel-preset-expo"]
+  "ignoreDependencies": ["babel-preset-expo"],
+  "ignoreBinaries": ["ktlint", "swiftformat", "swiftlint"]
 }

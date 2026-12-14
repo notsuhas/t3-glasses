@@ -178,7 +178,7 @@ export function component(name: string) {
   return Object.assign((props: { children?: ReactNode }) => host(props), { displayName: name });
 }
 
-export function fallback(name: string): unknown {
+function fallback(name: string): unknown {
   if (/^[A-Z]/u.test(name)) return component(name);
 
   if (name.startsWith("use")) return (initial?: unknown) => shared(initial);
