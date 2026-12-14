@@ -12,9 +12,9 @@ import { Secondary } from "./Secondary.tsx";
 const styles = StyleSheet.create({
   footer: {
     paddingHorizontal: 20,
-    paddingTop: space.md,
+    paddingTop: space.xxl,
     gap: space.xs,
-    experimental_backgroundImage: `linear-gradient(to bottom, ${colors.clear}, ${colors.paper} ${space.md}px)`,
+    backgroundImage: `linear-gradient(to bottom, ${colors.fade}, ${colors.paper} ${space.xxl}px)`,
   },
 });
 

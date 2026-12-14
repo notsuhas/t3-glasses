@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
   edge: {
     ...StyleSheet.absoluteFill,
     bottom: -space.lg,
-    backgroundImage: `linear-gradient(to bottom, ${colors.paper}, ${colors.chrome} 63%, ${colors.clear})`,
+    backgroundImage: `linear-gradient(to bottom, ${colors.paper}, ${colors.chrome} 63%, ${colors.fade})`,
   },
   title: { transformOrigin: I18nManager.isRTL ? "right center" : "left center" },
 });

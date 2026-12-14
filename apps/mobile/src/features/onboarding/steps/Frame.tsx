@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Text } from "../../../ui/primitives/Text.tsx";
 import { colors, layout, space } from "../../../ui/theme/tokens.ts";
-import { FOOTER_CLEARANCE, largeHero } from "../chrome/metrics.ts";
+import { FOOTER_CLEARANCE, FOOTER_HEIGHT, largeHero } from "../chrome/metrics.ts";
 
 interface IFrame {
   art: ReactNode;
@@ -17,7 +18,7 @@ interface IFrame {
 const COMPACT_HERO = 158;
 
 const styles = StyleSheet.create({
-  content: { flexGrow: 1, paddingHorizontal: 20, paddingTop: space.sm, paddingBottom: space.xxl },
+  content: { flexGrow: 1, paddingHorizontal: 20, paddingTop: space.sm },
   copy: { gap: 10, paddingTop: space.lg, paddingBottom: space.xxl },
 });
 
@@ -25,6 +26,8 @@ const styles = StyleSheet.create({
 export function Frame(props: IFrame) {
   const { art, title, body, large, children } = props;
   const { height } = useWindowDimensions();
+  const { bottom } = useSafeAreaInsets();
+  const inset = FOOTER_HEIGHT + Math.max(bottom, space.lg) + space.lg;
 
   return (
     <KeyboardAwareScrollView
@@ -33,7 +36,8 @@ export function Frame(props: IFrame) {
       keyboardDismissMode="interactive"
       alwaysBounceVertical={false}
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingBottom: inset }]}
+      scrollIndicatorInsets={{ bottom: inset }}
     >
       <View style={[layout.center, { height: large ? largeHero(height) : COMPACT_HERO }]}>
         {art}

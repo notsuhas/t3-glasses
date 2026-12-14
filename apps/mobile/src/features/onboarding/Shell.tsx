@@ -4,7 +4,7 @@ import Animated, { LayoutAnimationConfig } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useReduced } from "../../ui/motion/use-reduced.ts";
-import { colors, layout } from "../../ui/theme/tokens.ts";
+import { colors, layout, space } from "../../ui/theme/tokens.ts";
 import { Footer } from "./chrome/Footer.tsx";
 import { TopBar } from "./chrome/TopBar.tsx";
 import { screens } from "./flow/screens.ts";
@@ -15,6 +15,15 @@ import { useSwipeBack } from "./flow/use-swipe-back.ts";
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.paper },
   stage: { flex: 1, overflow: "hidden" },
+  dock: { position: "absolute", left: 0, right: 0, bottom: 0 },
+  edge: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: space.xxl,
+    backgroundImage: `linear-gradient(to bottom, ${colors.paper}, ${colors.fade})`,
+  },
 });
 
 // Header and footer stay mounted; only the stage between them changes per step.
@@ -43,10 +52,14 @@ export function Shell() {
               {Screen && <Screen />}
             </Animated.View>
           </LayoutAnimationConfig>
+
+          <View style={styles.edge} pointerEvents="none" />
         </Animated.View>
       </GestureDetector>
 
-      <Footer />
+      <View style={styles.dock} pointerEvents="box-none">
+        <Footer />
+      </View>
     </View>
   );
 }

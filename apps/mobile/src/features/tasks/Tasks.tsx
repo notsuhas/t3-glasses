@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
   edge: {
     ...StyleSheet.absoluteFill,
     bottom: -space.lg,
-    backgroundImage: `linear-gradient(to bottom, ${colors.paper}, ${colors.chrome} 63%, ${colors.clear})`,
+    backgroundImage: `linear-gradient(to bottom, ${colors.paper}, ${colors.chrome} 63%, ${colors.fade})`,
   },
   heading: { paddingTop: space.xl, paddingBottom: space.xs },
   empty: { ...layout.stack, paddingVertical: 64 },

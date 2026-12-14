@@ -4,9 +4,8 @@ import Animated, { FadeOut, Keyframe, LayoutAnimationConfig } from "react-native
 
 import { motion } from "../../../ui/motion/tokens.ts";
 import { Icon } from "../../../ui/primitives/Icon.tsx";
-import { colors, layout, radius } from "../../../ui/theme/tokens.ts";
+import { colors, layout } from "../../../ui/theme/tokens.ts";
 import type { TStatus } from "../flow/model.ts";
-import { Float } from "./Float.tsx";
 import { Rings } from "./Rings.tsx";
 
 interface IBadge {
@@ -49,7 +48,7 @@ const pop = new Keyframe({
 
 const styles = StyleSheet.create({
   frame: { width: SIZE * 1.8, height: SIZE * 1.8 },
-  disc: { width: SIZE, height: SIZE, borderRadius: radius.pill },
+  disc: { width: SIZE, height: SIZE, borderRadius: SIZE / 2 },
   tone: {
     ...StyleSheet.absoluteFill,
     transitionProperty: "opacity",
@@ -66,31 +65,29 @@ export function Badge(props: IBadge) {
     <View style={[layout.center, styles.frame]}>
       {status === "busy" && <Rings size={SIZE} />}
 
-      <Float>
-        <View style={[layout.center, styles.disc, { backgroundColor: tones.idle.fill }]}>
-          {overlays.map((tone) => (
-            <Animated.View
-              key={tone}
-              style={[
-                styles.disc,
-                styles.tone,
-                { backgroundColor: tones[tone].fill, opacity: status === tone ? 1 : 0 },
-              ]}
-            />
-          ))}
+      <View style={[layout.center, styles.disc, { backgroundColor: tones.idle.fill }]}>
+        {overlays.map((tone) => (
+          <Animated.View
+            key={tone}
+            style={[
+              styles.disc,
+              styles.tone,
+              { backgroundColor: tones[tone].fill, opacity: status === tone ? 1 : 0 },
+            ]}
+          />
+        ))}
 
-          <LayoutAnimationConfig skipEntering>
-            <Animated.View
-              key={glyph}
-              entering={pop}
-              exiting={FadeOut.duration(motion.EXIT)}
-              style={[layout.center, styles.glyph]}
-            >
-              <Icon name={glyph} size={40} color={tones[status].ink} />
-            </Animated.View>
-          </LayoutAnimationConfig>
-        </View>
-      </Float>
+        <LayoutAnimationConfig skipEntering>
+          <Animated.View
+            key={glyph}
+            entering={pop}
+            exiting={FadeOut.duration(motion.EXIT)}
+            style={[layout.center, styles.glyph]}
+          >
+            <Icon name={glyph} size={40} color={tones[status].ink} />
+          </Animated.View>
+        </LayoutAnimationConfig>
+      </View>
     </View>
   );
 }

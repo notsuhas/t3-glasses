@@ -20,6 +20,8 @@ export const colors = {
   dim: "rgba(10,19,23,0.45)",
   track: "rgba(53,72,85,1)",
   clear: "rgba(0,0,0,0)",
+  // Paper at zero alpha, so fades into the page never pass through black.
+  fade: "rgba(10,19,23,0)",
   shadow: "0 6px 30px rgba(0,0,0,0.4)",
 };
 

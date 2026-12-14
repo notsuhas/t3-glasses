@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     paddingBottom: 14,
-    experimental_backgroundImage: `linear-gradient(to bottom, ${colors.paper} 62%, rgba(14,15,18,0))`,
+    backgroundImage: `linear-gradient(to bottom, ${colors.paper} 62%, ${colors.fade})`,
   },
   controls: { ...layout.row, gap: 0 },
 });
