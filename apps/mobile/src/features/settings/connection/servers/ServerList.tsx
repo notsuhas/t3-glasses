@@ -1,11 +1,13 @@
 import { router } from "expo-router";
 import { useShallow } from "zustand/react/shallow";
 
-import { useTranslation } from "../../../i18n/setup.ts";
-import { useSettings } from "../../../state/preferences.ts";
-import { useServer } from "../../../state/t3/server.ts";
-import { Row } from "../layout/Row.tsx";
-import { Section } from "../layout/Section.tsx";
+import type { TTranslate } from "../../../../i18n/keys.ts";
+import { useTranslation } from "../../../../i18n/setup.ts";
+import { useSettings } from "../../../../state/preferences.ts";
+import { Row } from "../../layout/Row.tsx";
+import { Section } from "../../layout/Section.tsx";
+import { RepairRow } from "./RepairRow.tsx";
+import { TokenRow } from "./TokenRow.tsx";
 
 function add() {
   router.push("/settings/add");
@@ -22,11 +24,11 @@ function selectServer(id: string) {
   });
 }
 
-export function ServerList() {
-  const { t } = useTranslation();
-  const demo = useSettings((state) => state.demo);
-  const activeId = useSettings((state) => state.settings.connection.activeServerId);
+function emptyNote(t: TTranslate, count: number, demo: boolean) {
+  return count === 0 && !demo ? t("connection.noSavedServers") : undefined;
+}
 
+function useServers() {
   const ids = useSettings(
     useShallow(({ settings }) => settings.connection.servers.map((server) => server.id)),
   );
@@ -39,16 +41,17 @@ export function ServerList() {
     useShallow(({ settings }) => settings.connection.servers.map((server) => server.addresses[0])),
   );
 
-  const { expires } = useServer();
+  return { ids, names, addresses };
+}
 
-  const tokenRow = demo || activeId;
-  const repairRow = !demo && activeId;
+export function ServerList() {
+  const { t } = useTranslation();
+  const demo = useSettings((state) => state.demo);
+  const activeId = useSettings((state) => state.settings.connection.activeServerId);
+  const { ids, names, addresses } = useServers();
 
   return (
-    <Section
-      title={t("connection.t3Servers")}
-      note={ids.length === 0 && !demo ? t("connection.noSavedServers") : undefined}
-    >
+    <Section title={t("connection.t3Servers")} note={emptyNote(t, ids.length, demo)}>
       {ids.map((id, index) => {
         const name = names[index] ?? t("options.unknown");
         const address = addresses[index];
@@ -69,15 +72,8 @@ export function ServerList() {
         detail={t("connection.scanAQRCodePasteALink")}
         onPress={add}
       />
-      {tokenRow && (
-        <Row
-          label={t("connection.tokenPermissions")}
-          icon="shield"
-          detail={t("connection.expiresExpires", { expires })}
-          onPress={() => router.push("/settings/token")}
-        />
-      )}
-      {repairRow && <Row label={t("common.rePair")} icon="arrow.clockwise" onPress={add} />}
+      <TokenRow />
+      <RepairRow add={add} />
     </Section>
   );
 }

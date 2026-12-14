@@ -6,7 +6,7 @@ import { Row } from "../layout/Row.tsx";
 import { Section } from "../layout/Section.tsx";
 import { ConnectionCheck } from "./check/ConnectionCheck.tsx";
 import { Server } from "./Server.tsx";
-import { ServerList } from "./ServerList.tsx";
+import { ServerList } from "./servers/ServerList.tsx";
 
 export function Connection() {
   const { t } = useTranslation();
