@@ -1,0 +1,10 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "podspecPath": "ios/KokoroTts.podspec",
+    "modules": ["KokoroTtsModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.kokorotts.KokoroTtsModule"]
+  }
+}
