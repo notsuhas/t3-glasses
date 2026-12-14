@@ -2,7 +2,6 @@ import { describe, expect, test } from "bun:test";
 
 import { applyGlassesInfoPlist } from "../info-plist.ts";
 import { parseGlassesOptions } from "../options.ts";
-import { withDeterministicUuids } from "../podfile.ts";
 
 const OPTIONS = parseGlassesOptions({
   metaAppId: "app-id",
@@ -55,14 +54,5 @@ describe("applyGlassesInfoPlist", () => {
 
     expect(applyGlassesInfoPlist({}, OPTIONS).MWDAT).toMatchObject({ Analytics: { OptOut: true } });
     expect(optedIn.MWDAT).not.toHaveProperty("Analytics");
-  });
-});
-
-describe("withDeterministicUuids", () => {
-  test("inserts once after prepare_react_native_project!", () => {
-    const once = withDeterministicUuids("a\nprepare_react_native_project!\nb");
-
-    expect(withDeterministicUuids(once)).toBe(once);
-    expect(once.split("\n")[2]).toContain("deterministic_uuids");
   });
 });

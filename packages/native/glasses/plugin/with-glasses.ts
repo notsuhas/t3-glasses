@@ -3,7 +3,6 @@ import {
   withAndroidManifest,
   withGradleProperties,
   withInfoPlist,
-  withPodfile,
   withXcodeProject,
 } from "expo/config-plugins";
 
@@ -12,7 +11,6 @@ import { raiseMinSdk } from "./android/min-sdk.ts";
 import { EMBED_PHASE_NAME, embedPaths, embedScript } from "./embed-frameworks.ts";
 import { applyGlassesInfoPlist } from "./info-plist.ts";
 import { type IGlassesPluginOptions, parseGlassesOptions } from "./options.ts";
-import { withDeterministicUuids } from "./podfile.ts";
 
 const SHELL_PHASE = "PBXShellScriptBuildPhase";
 
@@ -28,13 +26,7 @@ export const withGlasses: ConfigPlugin<Partial<IGlassesPluginOptions> | undefine
     return next;
   });
 
-  const withPods = withPodfile(withPlist, (next) => {
-    next.modResults.contents = withDeterministicUuids(next.modResults.contents);
-
-    return next;
-  });
-
-  const withXcode = withXcodeProject(withPods, (next) => {
+  const withXcode = withXcodeProject(withPlist, (next) => {
     const project = next.modResults;
     const target = project.getFirstTarget().uuid;
 
