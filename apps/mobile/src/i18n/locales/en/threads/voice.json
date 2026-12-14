@@ -25,5 +25,6 @@
   "cancelRun": "Cancel run",
   "stopped": "Voice stopped",
   "readyAgain": "Ready when you are.",
-  "sampleUnavailable": "There’s no spoken reply for this thread yet."
+  "sampleUnavailable": "There’s no spoken reply for this thread yet.",
+  "demoSession": "Voice demo"
 }

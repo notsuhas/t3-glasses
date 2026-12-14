@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useShallow } from "zustand/react/shallow";
 
 import { audio, deriveMicCheck, deriveMicPlan } from "@repo/native-audio";
 
@@ -46,7 +47,11 @@ export function monitor() {
 export function useMic() {
   const { active } = useWearable();
   const { settings, demo, micEnabled } = useSettings();
-  const { talking, silent } = useDevice();
+
+  const [talking, silent, voiceMuted] = useDevice(
+    useShallow((state) => [state.talking, state.silent, state.voiceMuted]),
+  );
+
   const { listeningMode } = settings.speech;
 
   const plan = deriveMicPlan({
@@ -57,7 +62,7 @@ export function useMic() {
   });
 
   const source = plan.open ? plan.source : null;
-  const enabled = !demo && (micEnabled || talking);
+  const enabled = !demo && !voiceMuted && (micEnabled || talking);
 
   useEffect(monitor, []);
 

@@ -13,7 +13,10 @@ export function useSample(active: boolean, reply: string, onEnd: () => void) {
 
     async function play() {
       const voices = await getAvailableVoicesAsync().catch(() => []);
-      const match = voices.find((item) => item.name.toLowerCase() === String(voice).toLowerCase());
+
+      const match =
+        voices.find((item) => item.identifier === voice) ??
+        voices.find((item) => item.name.toLowerCase() === String(voice).toLowerCase());
 
       if (cancelled) return;
 

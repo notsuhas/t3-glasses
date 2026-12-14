@@ -56,10 +56,13 @@ export function Controls(props: IControls) {
     );
   }
 
-  const input =
-    source === "glasses"
+  const input = demo
+    ? t("voice.demoSession")
+    : source === "glasses"
       ? t("voice.usingYourGlassesMic")
-      : t("voice.usingYourPhoneMic", { context: Platform.OS });
+      : source === "phone"
+        ? t("voice.usingYourPhoneMic", { context: Platform.OS })
+        : null;
 
   const listening = stage === "listening";
   const lookUnavailable = !(demo || canLook);
