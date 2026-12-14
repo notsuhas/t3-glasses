@@ -1,11 +1,11 @@
 export type { IOptionInfo } from "./option.ts";
 export type { IPcmFrame } from "./audio/pcm.ts";
-export type { IListeningAdapter, TListeningMode, TMicSource } from "./audio/listening.ts";
+export type { TListeningMode } from "./audio/listening.ts";
 export type { IWakeWordAdapter, IWakeWordOptions } from "./audio/wake-word.ts";
 export type { ISttAdapter, TTranscript } from "./audio/stt.ts";
 export type { ITtsAdapter, IVoiceOptions } from "./audio/tts.ts";
-export type { ITriggerAdapter, ITriggerEvent, TTriggerSource } from "./trigger/trigger.ts";
-export type { ILookFrame, IVisionAdapter, IVisionOptions } from "./vision.ts";
+export type { ITriggerAdapter, ITriggerEvent } from "./trigger/trigger.ts";
+export type { ILookFrame, IVisionOptions } from "./vision.ts";
 export type { IBrainAdapter, IDispatchReceipt, IDispatchRequest } from "./brain/brain.ts";
 export type { IDirectModelAdapter, IDirectModelRequest } from "./brain/direct-model.ts";
 export type { IRealtimeAdapter, IRealtimeTools } from "./brain/realtime.ts";

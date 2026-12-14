@@ -1,4 +1,4 @@
-export const dot = { size: 6, active: 12, stride: 12 };
+const dot = { size: 6, active: 12, stride: 12 };
 
 const extra = dot.active - dot.size;
 

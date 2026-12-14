@@ -34,8 +34,6 @@ export const runtimeRequest = z.object({
   createdAt: z.string(),
 });
 
-export type TRuntimeRequest = z.infer<typeof runtimeRequest>;
-
 export const message = z.object({
   id: z.string(),
   threadId: z.string(),

@@ -1,4 +1,4 @@
-export const ERROR_CODES = [
+const ERROR_CODES = [
   "t3_unreachable",
   "t3_protocol_mismatch",
   "t3_unauthorized",
