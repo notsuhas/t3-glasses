@@ -41,6 +41,7 @@ export function Voices() {
             t("speech.speakDirectlyOnPhone", { context: Platform.OS }),
             t("speech.offline"),
           ],
+          ["kokoro", t("speech.downloadAModelAndUseMoreBattery"), t("speech.offline")],
           ["t3Local", t("speech.generateAudioOnHost", { host }), t("speech.free")],
           ["t3CloudVoices", t("speech.sendReplyTextToAVoiceService"), t("speech.paid")],
         ]}

@@ -1,44 +1,46 @@
-import { getAvailableVoicesAsync, speak, stop } from "expo-speech";
 import { useEffect } from "react";
+import { useShallow } from "zustand/react/shallow";
 
+import { deriveSpeechEngines } from "@repo/core/settings";
+
+import { interruptOnSpeech, say } from "../../../state/native/speech.ts";
 import { useSettings } from "../../../state/preferences.ts";
 
 export function useSample(active: boolean, reply: string, onEnd: () => void) {
-  const { speed, voiceId: voice } = useSettings((state) => state.settings.speech);
+  const [engine, language, voiceId, speed, bargeIn] = useSettings(
+    useShallow(({ settings }) => [
+      deriveSpeechEngines(settings).tts,
+      settings.speech.language,
+      settings.speech.voiceId,
+      settings.speech.speed,
+      settings.speech.bargeIn,
+    ]),
+  );
+
+  const playing = active && !!reply;
 
   useEffect(() => {
-    if (!active || !reply) return;
+    if (!playing) return;
 
-    let cancelled = false;
+    const controller = new AbortController();
+    const voice = { language, speed, ...(voiceId ? { voiceId } : {}) };
 
-    async function play() {
-      const voices = await getAvailableVoicesAsync().catch(() => []);
-
-      const match =
-        voices.find((item) => item.identifier === voice) ??
-        voices.find((item) => item.name.toLowerCase() === String(voice).toLowerCase());
-
-      if (cancelled) return;
-
-      function finish() {
-        if (!cancelled) onEnd();
-      }
-
-      speak(reply, {
-        rate: Number(speed),
-        ...(match ? { voice: match.identifier } : {}),
-        onDone: finish,
-        onStopped: finish,
-        onError: finish,
+    void say(engine, reply, voice, controller.signal)
+      .catch(() => undefined)
+      .finally(() => {
+        if (!controller.signal.aborted) onEnd();
       });
-    }
 
-    void play();
+    return () => controller.abort();
+  }, [playing, engine, reply, language, speed, voiceId, onEnd]);
 
-    return () => {
-      cancelled = true;
+  useEffect(() => {
+    if (!playing || !bargeIn) return;
 
-      void stop();
-    };
-  }, [active, reply, speed, voice, onEnd]);
+    const controller = new AbortController();
+
+    void interruptOnSpeech(controller.signal).catch(() => undefined);
+
+    return () => controller.abort();
+  }, [playing, bargeIn]);
 }

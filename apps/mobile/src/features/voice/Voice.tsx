@@ -207,6 +207,7 @@ export function Voice(props: IVoice) {
             demo={demo}
             muted={muted}
             focused={focused}
+            capturing={capturing}
             id={id}
             sample={sample}
             stop={stop}

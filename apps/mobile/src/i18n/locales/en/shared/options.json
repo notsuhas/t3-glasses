@@ -50,6 +50,7 @@
   "glassesSpeech": "Glasses speech",
   "t3Local": "T3 local",
   "t3CloudVoices": "T3 cloud voices",
+  "kokoro": "Kokoro on-device",
   "short": "Short",
   "full": "Full",
   "idle-gap": "After an idle gap",

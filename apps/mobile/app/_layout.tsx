@@ -6,9 +6,11 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import "../src/i18n/setup.ts";
 import "../src/features/settings/controls/haptic-preference.ts";
 import { Shell } from "../src/features/shell/Shell.tsx";
+import { useKeepAlive } from "../src/state/native/keep-alive.ts";
 import { useMic } from "../src/state/native/mic.ts";
 import { useRegistration } from "../src/state/native/registration.ts";
 import { useGlassesSession } from "../src/state/native/session.ts";
+import { useTriggers } from "../src/state/native/triggers.ts";
 import { Provider } from "../src/state/t3/Provider.tsx";
 import { GlassProvider } from "../src/ui/glass/Provider.tsx";
 import { useReduced } from "../src/ui/motion/use-reduced.ts";
@@ -22,6 +24,8 @@ export default function RootLayout() {
   useRegistration();
   useGlassesSession();
   useMic();
+  useTriggers();
+  useKeepAlive();
 
   return (
     <GestureHandlerRootView>

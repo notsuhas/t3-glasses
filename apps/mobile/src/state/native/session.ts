@@ -1,5 +1,4 @@
 import { router } from "expo-router";
-import { stop } from "expo-speech";
 import { useEffect } from "react";
 import { useShallow } from "zustand/react/shallow";
 
@@ -9,6 +8,7 @@ import { createPressDebouncer, glasses, type TInputSource } from "@repo/native-g
 import { schedule } from "../../platform/clock.ts";
 import { useSettings } from "../preferences.ts";
 import { useDevice, useWearable, wearableError } from "./device.ts";
+import { hush } from "./speech.ts";
 
 export function useGlassesSession() {
   const { active, session } = useWearable();
@@ -47,7 +47,7 @@ export function useGlassesSession() {
       schedule: (delay, run) => schedule(run, delay),
       onPress: (press) => {
         if (press === "hold") {
-          void stop();
+          hush();
 
           return;
         }
@@ -58,7 +58,7 @@ export function useGlassesSession() {
 
     const listener = glasses.addListener("onInput", (event) => {
       if (event.type === "capture") presses.press(event.press, event.timestampMs);
-      if (event.type === "select" && event.source === "captouch") void stop();
+      if (event.type === "select" && event.source === "captouch") hush();
     });
 
     void glasses.addInputs(sources).catch(wearableError);
