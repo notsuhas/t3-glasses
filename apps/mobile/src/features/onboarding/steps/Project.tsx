@@ -36,7 +36,7 @@ export function Project() {
 
   return (
     <Frame
-      art={<Badge icon="folder" status={ready ? "done" : "idle"} />}
+      art={<Badge icon="folder" />}
       title={t("onboarding.projectHeading")}
       body={t("onboarding.projectBody")}
     >
