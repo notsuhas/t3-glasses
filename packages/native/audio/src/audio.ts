@@ -5,7 +5,7 @@ import type { TAudioEvents } from "./events.ts";
 import type { IAudioRoute, ICaptureOptions, TCaptureState } from "./mic/types.ts";
 import type { IPlaybackChunk } from "./playback/types.ts";
 
-export interface IPcmPlugin {
+interface IPcmPlugin {
   pluginId: string;
   enabled: boolean;
 }
