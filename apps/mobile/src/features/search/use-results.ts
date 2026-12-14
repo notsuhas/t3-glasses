@@ -18,11 +18,8 @@ async function matches(api: IT3Client, query: string, retry?: string) {
   return rows.length || !retry ? rows : api.searchThreads({ query: retry });
 }
 
-export function useResults(term: string, project: string | undefined, period: string) {
-  const { api, scope, shell } = useT3();
-  const threads = useThreads();
-  const demo = useSettings((state) => state.demo);
-  const name = useSettings((state) => state.settings.assistant.name);
+function useSearchProject(project: string | undefined) {
+  const { shell } = useT3();
 
   const home = useSettings((state) =>
     state.settings.threads.searchScope === "home-project"
@@ -30,16 +27,17 @@ export function useResults(term: string, project: string | undefined, period: st
       : "allProjects",
   );
 
-  const selected = useMemo(() => {
+  return useMemo(() => {
     if (project !== undefined) return project;
     if (home === "allProjects") return home;
 
     return shell.projects.find((item) => item.id === home)?.title ?? home;
   }, [project, home, shell.projects]);
+}
 
-  const deferred = useDeferredValue(term.trim());
-
-  const { query, retryQuery } = useMemo(() => deriveThreadQuery(deferred, name), [deferred, name]);
+function useRemoteMatches(query: string, retryQuery: string | undefined) {
+  const { api, scope } = useT3();
+  const demo = useSettings((state) => state.demo);
 
   const result = useQuery({
     queryKey: [scope, "search", query, retryQuery],
@@ -47,20 +45,26 @@ export function useResults(term: string, project: string | undefined, period: st
     retry: false,
   });
 
+  const remote = demo || !api || result.isError ? undefined : (result.data ?? empty);
+
+  return { remote, pending: result.isLoading, failed: result.isError };
+}
+
+export function useResults(term: string, project: string | undefined, period: string) {
+  const threads = useThreads();
+  const name = useSettings((state) => state.settings.assistant.name);
+  const selected = useSearchProject(project);
+  const deferred = useDeferredValue(term.trim());
+
+  const { query, retryQuery } = useMemo(() => deriveThreadQuery(deferred, name), [deferred, name]);
+  const { remote, pending, failed } = useRemoteMatches(query, retryQuery);
+
   const filtered = useMemo(
     () => filterThreads(threads, selected, period, now()),
     [threads, selected, period],
   );
 
-  const remote = demo || !api || result.isError ? undefined : (result.data ?? empty);
   const items = useMemo(() => search(filtered, query, remote), [filtered, query, remote]);
 
-  return {
-    threads,
-    selected,
-    query,
-    items,
-    pending: result.isLoading,
-    failed: result.isError,
-  };
+  return { threads, selected, query, items, pending, failed };
 }

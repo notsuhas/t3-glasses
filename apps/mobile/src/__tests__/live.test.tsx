@@ -27,7 +27,7 @@ const { Add } = await import("../features/settings/connection/Add.tsx");
 const { Realtime } = await import("../features/settings/speech/Realtime.tsx");
 const { Glasses } = await import("../features/glasses/Glasses.tsx");
 const { Setup } = await import("../features/onboarding/Setup.tsx");
-const { Choose } = await import("../features/search/Choose.tsx");
+const { Choose } = await import("../features/search/choose/Choose.tsx");
 
 function render(children: ReactNode, threads = [row]) {
   const cache = new QueryClient();
