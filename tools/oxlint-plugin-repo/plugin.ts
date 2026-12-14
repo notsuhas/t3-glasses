@@ -3,7 +3,8 @@ import { definePlugin } from "vite-plus/lint/plugins";
 import folderSize from "./rules/folder-size.ts";
 import indexReexportsOnly from "./rules/index-reexports-only.ts";
 import maxCommentLines from "./rules/max-comment-lines.ts";
-import noGroupPrefixFilenames from "./rules/no-group-prefix-filenames.ts";
+import noGroupPrefixFilenames from "./rules/no/group-prefix-filenames.ts";
+import noPlatformTernary from "./rules/no/platform-ternary.ts";
 import paddingLines from "./rules/padding-lines.ts";
 import qualityPolicy from "./rules/quality/policy.ts";
 import testsInTestsFolder from "./rules/tests-in-tests-folder.ts";
@@ -20,5 +21,6 @@ export default definePlugin({
     "padding-lines": paddingLines,
     "folder-size": folderSize,
     "no-group-prefix-filenames": noGroupPrefixFilenames,
+    "no-platform-ternary": noPlatformTernary,
   },
 });

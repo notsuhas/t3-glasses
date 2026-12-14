@@ -76,6 +76,7 @@ export default defineConfig({
       "repo/padding-lines": "error",
       "repo/folder-size": "error",
       "repo/no-group-prefix-filenames": "error",
+      "repo/no-platform-ternary": "error",
     },
     overrides: [
       {

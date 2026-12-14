@@ -101,3 +101,21 @@ test("shared filename prefixes suggest a folder", () => {
   expect(diagnosticsFor(diagnostics, "grouped/device-ls.ts")).toHaveLength(1);
   expect(diagnostics).toHaveLength(2);
 });
+
+test("platform branches use Platform.select, not a Platform.OS ternary", () => {
+  const { diagnostics } = runFixture("no-platform-ternary", {
+    "valid.ts":
+      'const a = Platform.select({ ios: 1, default: 2 });\nconst b = Platform.OS === "ios";\nif (Platform.OS === "web") run();\nconst c = ready ? 1 : 2;',
+    "bad.ts":
+      'const a = Platform.OS === "ios" ? 1 : 2;\nconst b = "android" !== Platform.OS ? 1 : 2;\nconst c = !(Platform.OS === "ios") ? 1 : 2;\nconst d = ready && Platform.OS === "ios" ? 1 : 2;',
+  });
+
+  expect(diagnosticsFor(diagnostics, "valid.ts")).toHaveLength(0);
+
+  expect(diagnosticsFor(diagnostics, "bad.ts")).toMatchObject(
+    [1, 2, 3, 4].map((line) => ({
+      code: "repo(no-platform-ternary)",
+      labels: [{ span: { line } }],
+    })),
+  );
+});
