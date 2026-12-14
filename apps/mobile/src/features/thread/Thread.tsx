@@ -85,6 +85,7 @@ export function Thread() {
             top={top + HEADER + 8}
             bottom={inset}
             inset={contentInsetEndAdjustment}
+            streaming={status === "running"}
           />
 
           <View style={[styles.top, { paddingTop: top }]} pointerEvents="box-none">

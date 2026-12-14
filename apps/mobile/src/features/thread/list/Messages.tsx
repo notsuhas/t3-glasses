@@ -16,6 +16,7 @@ interface IMessages {
   top: number;
   bottom: number;
   inset: SharedValue<number>;
+  streaming: boolean;
 }
 
 const ESTIMATED_ROW = 96;
@@ -37,8 +38,11 @@ function render(info: { item: TRow }) {
 }
 
 export function Messages(props: IMessages) {
-  const { ref, rows, top, bottom, inset } = props;
+  const { ref, rows, top, bottom, inset, streaming } = props;
   const [seen] = useState(() => new Set(rows.map(keyOf)));
+
+  // Rows sliding under a reply that grows every frame would trail and overlap it.
+  const slide = streaming ? {} : { itemLayoutAnimation: resize };
 
   return (
     <SeenContext value={seen}>
@@ -49,7 +53,7 @@ export function Messages(props: IMessages) {
         getItemType={kindOf}
         renderItem={render}
         estimatedItemSize={ESTIMATED_ROW}
-        itemLayoutAnimation={resize}
+        {...slide}
         alignItemsAtEnd
         initialScrollAtEnd
         maintainScrollAtEnd
