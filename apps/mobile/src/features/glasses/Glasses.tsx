@@ -1,56 +1,81 @@
 import { router } from "expo-router";
 import type { SFSymbol } from "expo-symbols";
-import { Platform, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
+import Animated, { LinearTransition } from "react-native-reanimated";
+import { useShallow } from "zustand/react/shallow";
 
 import { useTranslation, optionLabel } from "../../i18n/setup.ts";
-import { useWearable } from "../../state/native/device.ts";
+import { register, useDevice } from "../../state/native/device.ts";
 import { useSettings } from "../../state/preferences.ts";
 import { Look } from "../../ui/art/Look.tsx";
-import { Shades } from "../../ui/art/Shades.tsx";
 import { Glass } from "../../ui/glass/Glass.tsx";
-import { Group } from "../../ui/glass/Group.tsx";
+import { haptics } from "../../ui/motion/haptics.ts";
+import { Press } from "../../ui/motion/Press.tsx";
+import { motion } from "../../ui/motion/tokens.ts";
+import { useReduced } from "../../ui/motion/use-reduced.ts";
 import { newChat, openThread } from "../../ui/navigation/actions.ts";
 import { Page } from "../../ui/navigation/Page.tsx";
 import { Button } from "../../ui/primitives/Button.tsx";
-import { Dots } from "../../ui/primitives/Dots.tsx";
 import { Icon } from "../../ui/primitives/Icon.tsx";
 import { IconButton } from "../../ui/primitives/IconButton.tsx";
 import { Section } from "../../ui/primitives/Section.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
 import { colors, layout } from "../../ui/theme/tokens.ts";
 import { revisit } from "../onboarding/steps.ts";
+import { DeviceHero } from "./DeviceHero.tsx";
+import { DeviceSession } from "./DeviceSession.tsx";
 
 function wear() {
   router.push("/settings/wear");
+}
+
+function triggers() {
+  router.push("/settings/triggers");
 }
 
 function look() {
   openThread("look");
 }
 
+function setup() {
+  revisit(2);
+}
+
+function pair() {
+  haptics.sheetCommit();
+
+  if (useDevice.getState().registration === "available") register();
+  else setup();
+}
+
+const settle = LinearTransition.duration(motion.SMALL).easing(motion.EASE_OUT);
+
 export function Glasses() {
   const { t } = useTranslation();
+  const reduced = useReduced();
 
-  const { settings, demo } = useSettings();
-  const { device, glasses, session } = useWearable();
-  const paired = device !== "phone";
+  const { demo, wakeWord, capture, mic } = useSettings(
+    useShallow((state) => ({
+      demo: state.demo,
+      wakeWord: state.settings.triggers.wakeWord,
+      capture: state.settings.triggers.captureButton,
+      mic: state.settings.speech.listeningMode,
+    })),
+  );
 
-  const tiles: [SFSymbol, string, string][][] = [
+  const tiles: [SFSymbol, string, string, () => void][][] = [
     [
-      [
-        "waveform",
-        t("glasses.wakeWord"),
-        !settings.triggers.wakeWord ? t("common.off") : t("common.on"),
-      ],
+      ["waveform", t("glasses.wakeWord"), t(wakeWord ? "common.on" : "common.off"), triggers],
       [
         "circle.circle",
         t("glasses.captureButton"),
-        settings.triggers.captureButton ? t("common.on") : t("common.off"),
+        t(capture ? "common.on" : "common.off"),
+        triggers,
       ],
     ],
     [
-      ["camera", t("glasses.camera"), t("glasses.onRequest")],
-      ["mic", t("glasses.mic"), optionLabel(settings.speech.listeningMode)],
+      ["camera", t("glasses.camera"), t("glasses.onRequest"), wear],
+      ["mic", t("glasses.mic"), optionLabel(mic), wear],
     ],
   ];
 
@@ -58,129 +83,107 @@ export function Glasses() {
     <Glass interactive style={[layout.row, { gap: 0 }]}>
       <IconButton plain name="gearshape" label={t("glasses.glassesSettings")} onPress={wear} />
 
-      <IconButton plain name="plus" label={t("glasses.pairGlasses")} onPress={() => revisit(2)} />
+      <IconButton plain name="plus" label={t("glasses.pairGlasses")} onPress={setup} />
     </Glass>
   );
 
-  const footer = (
-    <Group style={[layout.row, layout.pad]}>
-      {demo && <IconButton name="plus" label={t("glasses.recentLooks")} onPress={look} />}
+  const ask = t("glasses.askAssistant");
 
-      <Glass interactive style={layout.grow}>
-        <Pressable style={{ padding: 15 }} onPress={newChat}>
-          <Text color={colors.sub}>{t("glasses.askAssistant")}</Text>
+  const footer = (
+    <View style={layout.pad}>
+      <Glass interactive>
+        <Pressable
+          accessibilityRole="button"
+          style={[layout.row, { padding: 14 }]}
+          onPress={newChat}
+        >
+          <Icon name="waveform" color={colors.blue} size={19} />
+
+          <Text color={colors.sub}>{ask}</Text>
         </Pressable>
       </Glass>
-    </Group>
+    </View>
   );
 
   return (
-    <Page menu end={end} footer={footer} content={{ gap: 17, paddingTop: 10 }}>
-      <View style={{ gap: 5 }}>
-        <Text kind="title" center style={{ fontSize: 28 }}>
-          {glasses.name}
-        </Text>
+    <Page
+      title={t("common.glasses")}
+      end={end}
+      footer={footer}
+      content={{ gap: 24, paddingTop: 14 }}
+    >
+      <DeviceHero pair={pair} settings={wear} />
 
-        {paired ? (
-          <View style={[layout.row, layout.center]}>
-            <Text kind="caption">{t("common.glasses")}</Text>
-
-            <Icon name="battery.75" size={19} />
-
-            <Text kind="caption">{glasses.battery}</Text>
-          </View>
-        ) : (
-          <Button label={t("glasses.connectGlasses")} tone="link" onPress={() => revisit(2)} />
-        )}
-      </View>
-
-      <Shades width={258} />
-
-      <View style={layout.stack}>
-        {tiles.map((row, index) => (
-          <View key={index} style={layout.row}>
-            {row.map(([icon, title, status]) => (
-              <Pressable
-                key={title}
-                style={[
-                  layout.panel,
-                  layout.row,
-                  layout.grow,
-                  { borderRadius: 32, minHeight: 70, padding: 12 },
-                ]}
-                onPress={() => (index ? wear() : router.push("/settings/triggers"))}
-              >
-                <Icon name={icon} />
-
-                <View style={layout.grow}>
-                  <Text bold style={{ fontSize: 15 }}>
-                    {title}
-                  </Text>
-
-                  <Text kind="caption">{status}</Text>
-                </View>
-              </Pressable>
-            ))}
-          </View>
-        ))}
-
-        <View style={[layout.center, { minHeight: 26 }]}>
-          <Dots count={3} active={0} />
-
-          <View style={{ position: "absolute", right: 4 }}>
-            <Button tone="link" label={t("common.seeAll")} onPress={wear} />
-          </View>
-        </View>
-      </View>
-
-      {demo && (
+      <Animated.View style={{ gap: 24 }} {...(reduced ? {} : { layout: settle })}>
         <Section
           flat
-          title={t("glasses.recentLooks")}
-          action={<Button tone="link" label={t("common.seeAll")} onPress={look} />}
+          title={t("glasses.glassesSettings")}
+          action={<Button tone="link" label={t("common.seeAll")} onPress={wear} />}
         >
-          <Pressable
-            style={{
-              flexDirection: "row",
-              gap: 2,
-              height: 182,
-              borderRadius: 24,
-              overflow: "hidden",
-            }}
-            onPress={look}
-          >
-            <View style={{ flex: 2 }}>
-              <Look />
-            </View>
+          <View style={{ gap: 9 }}>
+            {tiles.map((row, index) => (
+              <View key={index} style={{ flexDirection: "row", gap: 9 }}>
+                {row.map(([icon, title, status, action]) => (
+                  <Press
+                    key={title}
+                    onPress={action}
+                    style={[
+                      layout.grow,
+                      { backgroundColor: colors.panel, borderRadius: 22, padding: 14, gap: 8 },
+                    ]}
+                  >
+                    <Icon name={icon} color={colors.blue} size={22} />
 
-            {[1, 2].map((index) => (
-              <View key={index} style={[layout.grow, { gap: 2 }]}>
-                <View style={layout.grow}>
-                  <Look index={index} />
-                </View>
+                    <View style={{ gap: 2 }}>
+                      <Text bold>{title}</Text>
 
-                <View style={layout.grow}>
-                  <Look index={index + 2} />
-                </View>
+                      <Text kind="caption">{status}</Text>
+                    </View>
+                  </Press>
+                ))}
               </View>
             ))}
-          </Pressable>
+          </View>
         </Section>
-      )}
 
-      <Section flat title={t("glasses.session")}>
-        <View style={layout.row}>
-          <Icon name="circle.fill" size={8} color={paired ? colors.ok : colors.sub} />
+        {demo && (
+          <Section
+            flat
+            title={t("glasses.recentLooks")}
+            action={<Button tone="link" label={t("common.seeAll")} onPress={look} />}
+          >
+            <Press
+              accessibilityLabel={t("glasses.recentLooks")}
+              style={{
+                flexDirection: "row",
+                gap: 3,
+                aspectRatio: 2.25,
+                borderRadius: 22,
+                overflow: "hidden",
+              }}
+              onPress={look}
+            >
+              <View style={{ flex: 1.65 }}>
+                <Look />
+              </View>
 
-          <Text kind="caption" style={layout.grow}>
-            {paired
-              ? t(session === "started" ? "glasses.sessionOpen" : "glasses.sessionClosed")
-              : t("glasses.usingPhone", { context: Platform.OS })}
-          </Text>
+              {[1, 2].map((index) => (
+                <View key={index} style={[layout.grow, { gap: 3 }]}>
+                  <View style={layout.grow}>
+                    <Look index={index} />
+                  </View>
 
-          <Text kind="caption">“{settings.assistant.wakePhrase}”</Text>
-        </View>
-      </Section>
+                  <View style={layout.grow}>
+                    <Look index={index + 2} />
+                  </View>
+                </View>
+              ))}
+            </Press>
+          </Section>
+        )}
+
+        <DeviceSession />
+      </Animated.View>
     </Page>
   );
 }

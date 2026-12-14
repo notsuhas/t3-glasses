@@ -12,5 +12,10 @@
   "runFinished": "Run finished.",
   "runFailed": "Run failed.",
   "needsApproval": "Needs approval.",
-  "approvalPrompt": "Needs approval. {{prompt}}"
+  "approvalPrompt": "Needs approval. {{prompt}}",
+  "lockPreview": "Lock screen preview",
+  "runFinishedTitle": "Run finished",
+  "approvalTitle": "Approval needed",
+  "listeningStoppedTitle": "Listening stopped",
+  "assistantStoppedPreview": "{{appName}} stopped listening."
 }

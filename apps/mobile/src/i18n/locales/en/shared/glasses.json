@@ -22,5 +22,21 @@
   "allow": "Allow",
   "usingPhone": "Using phone",
   "usingPhone_ios": "Using iPhone",
-  "usingPhone_android": "Using phone"
+  "usingPhone_android": "Using phone",
+  "connected": "Connected",
+  "connecting": "Connecting…",
+  "pairing": "Pairing…",
+  "disconnected": "Disconnected",
+  "unpaired": "Not paired",
+  "statusUnavailable": "Connection unavailable",
+  "connectingDetail": "Keep your glasses nearby and turned on.",
+  "pairingDetail": "Finish setup in the companion app, then return here.",
+  "disconnectedDetail": "Turn on your glasses and keep them near your phone to reconnect.",
+  "pairingIntro": "Set up your glasses in the companion app to use their camera and microphone.",
+  "batteryUnavailable": "Battery unavailable",
+  "batteryCharging": "{{level}}% · Charging",
+  "sessionStarting": "Opening device session…",
+  "sessionPaused": "Device session paused",
+  "sessionStopping": "Closing device session…",
+  "wakePhrase": "“{{phrase}}”"
 }
