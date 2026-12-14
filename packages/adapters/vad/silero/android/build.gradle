@@ -1,0 +1,30 @@
+apply plugin: 'com.android.library'
+
+group = 'expo.modules.silerovad'
+version = '0.0.0'
+
+def expoModulesCorePlugin = new File(project(":expo-modules-core").projectDir.absolutePath, "ExpoModulesCorePlugin.gradle")
+apply from: expoModulesCorePlugin
+applyKotlinExpoModulesCorePlugin()
+useCoreDependencies()
+useDefaultAndroidSdkVersions()
+
+android {
+  namespace "expo.modules.silerovad"
+
+  defaultConfig {
+    minSdkVersion 29
+  }
+
+  // One copy of the model (and its licence) serves both platforms.
+  sourceSets {
+    main {
+      assets.srcDirs += '../models'
+    }
+  }
+}
+
+dependencies {
+  implementation project(':repo-native-audio')
+  implementation "com.microsoft.onnxruntime:onnxruntime-android:1.32.0"
+}

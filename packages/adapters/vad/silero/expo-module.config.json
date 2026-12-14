@@ -1,0 +1,10 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "podspecPath": "SileroVad.podspec",
+    "modules": ["SileroVadModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.silerovad.SileroVadModule"]
+  }
+}

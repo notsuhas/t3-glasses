@@ -177,6 +177,20 @@
         "zod": "4.6.7",
       },
     },
+    "packages/adapters/vad/silero": {
+      "name": "@repo/adapter-vad-silero",
+      "version": "0.0.0",
+      "dependencies": {
+        "@repo/core": "workspace:*",
+        "@repo/native-audio": "workspace:*",
+      },
+      "devDependencies": {
+        "expo": "58.0.26",
+      },
+      "peerDependencies": {
+        "expo": "*",
+      },
+    },
     "packages/adapters/wake-word/openwakeword": {
       "name": "@repo/adapter-wake-word-openwakeword",
       "version": "0.0.0",
@@ -721,6 +735,8 @@
     "@repo/adapter-tts-system": ["@repo/adapter-tts-system@workspace:packages/adapters/tts/system"],
 
     "@repo/adapter-tts-t3": ["@repo/adapter-tts-t3@workspace:packages/adapters/tts/t3"],
+
+    "@repo/adapter-vad-silero": ["@repo/adapter-vad-silero@workspace:packages/adapters/vad/silero"],
 
     "@repo/adapter-wake-word-openwakeword": ["@repo/adapter-wake-word-openwakeword@workspace:packages/adapters/wake-word/openwakeword"],
 
