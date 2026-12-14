@@ -54,12 +54,13 @@ export function Glasses() {
   const { t } = useTranslation();
   const reduced = useReduced();
 
-  const { demo, wakeWord, capture, mic } = useSettings(
+  const { demo, wakeWord, capture, mic, assistant } = useSettings(
     useShallow((state) => ({
       demo: state.demo,
       wakeWord: state.settings.triggers.wakeWord,
       capture: state.settings.triggers.captureButton,
       mic: state.settings.speech.listeningMode,
+      assistant: state.settings.assistant.name,
     })),
   );
 
@@ -87,7 +88,7 @@ export function Glasses() {
     </Glass>
   );
 
-  const ask = t("glasses.askAssistant");
+  const ask = t("glasses.askAssistant", { assistant });
 
   const footer = (
     <View style={layout.pad}>

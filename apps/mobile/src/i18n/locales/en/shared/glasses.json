@@ -1,5 +1,5 @@
 {
-  "askAssistant": "Ask {{appName}}…",
+  "askAssistant": "Ask {{assistant}}…",
   "batteryCase": "{{battery}}　 Case",
   "wakeWord": "Wake word",
   "captureButton": "Capture button",
@@ -33,7 +33,6 @@
   "pairingDetail": "Finish setup in the companion app, then return here.",
   "disconnectedDetail": "Turn on your glasses and keep them near your phone to reconnect.",
   "pairingIntro": "Set up your glasses in the companion app to use their camera and microphone.",
-  "batteryUnavailable": "Battery unavailable",
   "batteryCharging": "{{level}}% · Charging",
   "sessionStarting": "Opening device session…",
   "sessionPaused": "Device session paused",

@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import type { TTranslate } from "../../../i18n/keys.ts";
 import { optionLabel, useTranslation } from "../../../i18n/setup.ts";
+import { useSettings } from "../../../state/preferences.ts";
 import { useServer } from "../../../state/t3/server.ts";
 import { Choice } from "../../../ui/controls/Choice.tsx";
 import { Page } from "../../../ui/navigation/Page.tsx";
@@ -28,6 +29,7 @@ const eventLabels = new Map<string, Parameters<TTranslate>[0]>([
 
 export function Events() {
   const { t } = useTranslation();
+  const phrase = useSettings((state) => state.settings.assistant.wakePhrase);
   const { host } = useServer();
   const [filter, choose] = useState("all");
   const [paused, pause] = useState(false);
@@ -77,7 +79,9 @@ export function Events() {
               <Row
                 key={key}
                 label={label ? t(label) : kind}
-                detail={detail === "wakePhrase" ? t("system.wakeEvent") : optionLabel(detail)}
+                detail={
+                  detail === "wakePhrase" ? t("system.wakeEvent", { phrase }) : optionLabel(detail)
+                }
                 end={<Text kind="caption">{time}</Text>}
               />
             );

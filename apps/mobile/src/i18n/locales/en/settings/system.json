@@ -20,7 +20,7 @@
   "settingsImportFailed": "Couldn’t apply these settings.",
   "couldntOpenLink": "Couldn’t open this link.",
   "appVersion": "Version {{version}}",
-  "wakeEvent": "Hey {{appName}} · Glasses mic",
+  "wakeEvent": "{{phrase}} · Glasses mic",
   "liveOnHost": "Live on {{host}}",
   "eventStream": "Event stream",
   "paused": "Paused",

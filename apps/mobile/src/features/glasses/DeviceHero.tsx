@@ -1,3 +1,4 @@
+import type { SFSymbol } from "expo-symbols";
 import { useEffect } from "react";
 import { View } from "react-native";
 import Animated, {
@@ -45,6 +46,15 @@ const waitingCopy = {
   unpaired: "glasses.pairingIntro",
   unavailable: "glasses.pairingIntro",
 } satisfies Record<Exclude<keyof typeof statusKey, "connected">, Parameters<TTranslate>[0]>;
+
+function batterySymbol(level: number, charging: boolean): SFSymbol {
+  if (charging) return "battery.100.bolt";
+  if (level <= 20) return "battery.25";
+  if (level <= 50) return "battery.50";
+  if (level <= 80) return "battery.75";
+
+  return "battery.100";
+}
 
 const fadeIn = FadeIn.duration(motion.SMALL);
 const fadeOut = FadeOut.duration(motion.EXIT);
@@ -106,30 +116,16 @@ export function DeviceHero(props: IDeviceHero) {
 
           <Text kind="caption">{t(statusKey[status])}</Text>
 
-          {online && (
+          {online && battery != null && (
             <View style={[layout.row, { gap: 5 }]}>
               <Icon
-                name={
-                  charging
-                    ? "battery.100.bolt"
-                    : battery == null
-                      ? "battery.0"
-                      : battery <= 20
-                        ? "battery.25"
-                        : battery <= 50
-                          ? "battery.50"
-                          : battery <= 80
-                            ? "battery.75"
-                            : "battery.100"
-                }
-                color={battery != null && battery <= 20 && !charging ? colors.red : colors.sub}
+                name={batterySymbol(battery, charging)}
+                color={battery <= 20 && !charging ? colors.red : colors.sub}
                 size={18}
               />
 
               <Text kind="caption">
-                {battery == null
-                  ? t("glasses.batteryUnavailable")
-                  : t(charging ? "glasses.batteryCharging" : "glasses.percent", { level: battery })}
+                {t(charging ? "glasses.batteryCharging" : "glasses.percent", { level: battery })}
               </Text>
             </View>
           )}
