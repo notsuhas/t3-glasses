@@ -65,12 +65,16 @@ Wired into the app today:
 
 | Slot | Options |
 |---|---|
-| Speech-to-text | system (on-device), Whisper, glasses |
-| Text-to-speech | system voice, Kokoro |
+| Speech-to-text | system (on-device), Whisper, glasses, T3 server |
+| Text-to-speech | system voice, Kokoro, T3 server |
 | Wake word | openWakeWord, phrase match |
 | VAD | Silero |
+| Brain | T3, OpenAI-compatible direct model |
+| Realtime voice | off, OpenAI Realtime, Gemini Live |
 
-Also in the repo, not wired into the app yet: T3 server speech-to-text and text-to-speech, an OpenAI-compatible direct model, and OpenAI Realtime and Gemini Live.
+`deriveTurnRoute` in `core` picks how a glasses turn runs: realtime when it's on, the direct model for spoken answers when it's chosen and configured (look turns still go to T3), otherwise T3. Typed messages always go to T3.
+
+Also in the repo, not wired: the T3 brain adapter. The app dispatches to T3 itself, so new threads keep its title and instruction rules and a send doesn't wait for a run ID.
 
 ## Decisions
 
@@ -80,6 +84,8 @@ Also in the repo, not wired into the app yet: T3 server speech-to-text and text-
 - **Dispatch and report back.** Voice turns and agent runs are separate. Barge-in stops speech, not work.
 - **Permissions are T3 runtime modes.** Full access is only switched on in the app, never by voice. Unanswered approvals stay pending.
 - **Capture button is off by default.** It stays Meta's until you opt in.
+- **Cloud keys live in the keychain.** Realtime and direct-model API keys go to `expo-secure-store`, never the settings JSON, and are wiped with the rest of the app's data.
+- **JS reads the mic only on demand.** Engines that need PCM in JS (T3 speech-to-text, realtime) read it from `native-audio`'s JS forwarder, which is on only while something reads it.
 
 ## Risks
 

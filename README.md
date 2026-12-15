@@ -12,7 +12,7 @@ It's a phone app (Expo, iOS 26+) that pairs with your own [T3 Code](https://gith
 - **Dispatch and report back.** Requests go to a T3 thread and run in the background. Follow-ups within 10 minutes continue the same thread; talking while it runs steers it.
 - **Approvals** come to the phone. Full access is switched on in the app, never by voice.
 - **Look at this.** Ask it to look and it attaches one frame from the glasses camera.
-- **Your choice of engines.** On-device or Whisper speech-to-text, system or Kokoro voices, openWakeWord or phrase wake words. Everything is a setting.
+- **Your choice of engines.** On-device, Whisper or T3 server speech-to-text; system, Kokoro or T3 server voices; openWakeWord or phrase wake words; live conversation through OpenAI Realtime or Gemini Live; quick spoken answers from your own OpenAI-compatible model. Everything is a setting.
 
 There's no T3 Glasses server and no account. The app talks only to the T3 server you pair it with.
 
