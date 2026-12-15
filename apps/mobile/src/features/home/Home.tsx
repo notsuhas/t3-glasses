@@ -54,7 +54,11 @@ export function Home() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[layout.pad, styles.content, { paddingTop: top + headerHeight + 24 }]}
+        contentContainerStyle={[
+          layout.pad,
+          styles.content,
+          { paddingTop: top + headerHeight + 24 },
+        ]}
       >
         <Animated.View
           {...transition}
