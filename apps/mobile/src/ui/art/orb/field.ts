@@ -28,11 +28,11 @@ float3 cluster(float3 col, float2 q, float x, float3 body, float3 mid, float3 ho
   return mix(col, hot, 0.8 * ellipse(q, float2(x, 0.08), float2(0.16, 0.13), 0.3));
 }
 
-// Normalised sigmoid slide 0 -> 2.6 over 3 s and back over 3 s.
+// Smoothstep slide 0 -> 2.5 over 3.5 s and back over 3.5 s.
 float slide(float t, float delay) {
-  float x = fract((t - delay) / 6.0) * 2.0;
+  float x = fract((t - delay) / 7.0) * 2.0;
   x = x < 1.0 ? x : 2.0 - x;
-  return 2.6 * x * x * (3.0 - 2.0 * x);
+  return 2.5 * x * x * (3.0 - 2.0 * x);
 }
 
 float3 field(float2 p, float angle, float offset) {
@@ -40,12 +40,12 @@ float3 field(float2 p, float angle, float offset) {
   float s = sin(angle);
   float2 q = float2(c * p.x - s * p.y, s * p.x + c * p.y) * 1.3 + float2(offset, 0.0);
   float3 col = mix(BLUE, SKY, 0.3);
-  col = screen(col, SKY * 0.55 * ellipse(q, float2(0.6, 0.0), float2(0.48), 0.48));
-  col = screen(col, SKY * 0.45 * ellipse(q, float2(1.8, 0.2), float2(0.48), 0.48));
-  col = screen(col, SKY * 0.5 * ellipse(q, float2(3.0, -0.2), float2(0.48), 0.48));
+  col = screen(col, SKY * 0.55 * ellipse(q, float2(0.6, 0.0), float2(0.55), 0.5));
+  col = screen(col, SKY * 0.45 * ellipse(q, float2(1.85, 0.2), float2(0.55), 0.5));
+  col = screen(col, SKY * 0.5 * ellipse(q, float2(3.1, -0.2), float2(0.55), 0.5));
   col = cluster(col, q, 0.0, CYAN, CYAN_MID, CYAN_HOT);
-  col = cluster(col, q, 1.18, VIOLET, VIOLET_MID, VIOLET_HOT);
-  col = cluster(col, q, 2.39, CYAN, CYAN_MID, CYAN_HOT);
-  return cluster(col, q, 3.6, VIOLET, VIOLET_MID, VIOLET_HOT);
+  col = cluster(col, q, 1.25, VIOLET, VIOLET_MID, VIOLET_HOT);
+  col = cluster(col, q, 2.5, CYAN, CYAN_MID, CYAN_HOT);
+  return cluster(col, q, 3.75, VIOLET, VIOLET_MID, VIOLET_HOT);
 }
 `;

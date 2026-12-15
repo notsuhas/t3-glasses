@@ -67,10 +67,10 @@ half4 main(float2 xy) {
 
   if (l0 + l1 + l2 + glow < 0.002) { return half4(0.0); }
 
-  // Three clocks: UV turns at -75, -90 and -70 deg/s; strip slides with delays 0, 1.15 and 0.25 s.
-  float3 c0 = field(p, -1.31 * t + uSpin, slide(t, 0.0));
-  float3 c1 = field(p, -1.57 * t + 1.0 + uSpin, slide(t, 1.15));
-  float3 c2 = field(p, -1.22 * t + 2.0 + uSpin, slide(t, 0.25));
+  // Three clocks so the colour never visibly repeats: each layer turns and slides at its own rate.
+  float3 c0 = field(p, -1.1 * t + uSpin, slide(t, 0.0));
+  float3 c1 = field(p, -1.45 * t + 1.0 + uSpin, slide(t, 0.8));
+  float3 c2 = field(p, -0.9 * t + 2.0 + uSpin, slide(t, 2.1));
 
   float a2 = 0.45 * l2;
   float a1 = 0.7 * l1;
