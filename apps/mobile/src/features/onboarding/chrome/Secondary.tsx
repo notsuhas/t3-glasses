@@ -5,6 +5,7 @@ import { Press } from "../../../ui/motion/Press.tsx";
 import { motion } from "../../../ui/motion/tokens.ts";
 import { Text } from "../../../ui/primitives/Text.tsx";
 import { colors, layout } from "../../../ui/theme/tokens.ts";
+import { LINK_ROW } from "./metrics.ts";
 
 interface ISecondary {
   links: string[];
@@ -13,9 +14,9 @@ interface ISecondary {
 }
 
 const styles = StyleSheet.create({
-  slot: { height: 44 },
+  slot: { height: LINK_ROW },
   content: { ...StyleSheet.absoluteFill, gap: 28 },
-  link: { minHeight: 44, justifyContent: "center", paddingHorizontal: 6 },
+  link: { minHeight: LINK_ROW, justifyContent: "center", paddingHorizontal: 6 },
 });
 
 const enter = FadeIn.duration(motion.SMALL).easing(motion.EASE_OUT);
@@ -35,7 +36,12 @@ export function Secondary(props: ISecondary) {
           style={[layout.row, layout.center, styles.content]}
         >
           {links.map((label, index) => (
-            <Press key={label} accessibilityLabel={label} onPress={() => onLink(index)} hitSlop={6}>
+            <Press
+              key={label}
+              accessibilityLabel={label}
+              onPress={() => onLink(index)}
+              hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
+            >
               <View style={styles.link}>
                 <Text bold color={colors.blue}>
                   {label}

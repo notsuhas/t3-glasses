@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Text } from "../../../ui/primitives/Text.tsx";
 import { colors, layout, space } from "../../../ui/theme/tokens.ts";
-import { FOOTER_CLEARANCE, FOOTER_HEIGHT, largeHero } from "../chrome/metrics.ts";
+import { FOOTER_CLEARANCE, FOOTER_HEIGHT, footerPad, largeHero } from "../chrome/metrics.ts";
 
 interface IFrame {
   art: ReactNode;
@@ -27,7 +27,7 @@ export function Frame(props: IFrame) {
   const { art, title, body, large, children } = props;
   const { height } = useWindowDimensions();
   const { bottom } = useSafeAreaInsets();
-  const inset = FOOTER_HEIGHT + Math.max(bottom, space.lg) + space.lg;
+  const inset = FOOTER_HEIGHT + footerPad(bottom) + space.lg;
 
   return (
     <KeyboardAwareScrollView

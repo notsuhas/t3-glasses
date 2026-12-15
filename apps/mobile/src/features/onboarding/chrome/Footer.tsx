@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { colors, space } from "../../../ui/theme/tokens.ts";
 import { useFlow, useFlowApi } from "../flow/store.ts";
-import { KEYBOARD_GAP } from "./metrics.ts";
+import { footerPad, KEYBOARD_GAP } from "./metrics.ts";
 import { Primary } from "./Primary.tsx";
 import { Secondary } from "./Secondary.tsx";
 
@@ -13,7 +13,6 @@ const styles = StyleSheet.create({
   footer: {
     paddingHorizontal: 20,
     paddingTop: space.xxl,
-    gap: space.xs,
     backgroundImage: `linear-gradient(to bottom, ${colors.fade}, ${colors.paper} ${space.xxl}px)`,
   },
 });
@@ -22,7 +21,7 @@ function FooterView() {
   const { handlers } = useFlowApi();
   const actions = useFlow((state) => state.actions);
   const { bottom } = useSafeAreaInsets();
-  const pad = Math.max(bottom, space.lg);
+  const pad = footerPad(bottom);
 
   const press = useCallback(() => handlers.primary(), [handlers]);
   const link = useCallback((index: number) => handlers.links[index]?.(), [handlers]);
