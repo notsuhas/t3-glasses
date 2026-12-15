@@ -12,8 +12,8 @@ interface IGlass extends ViewProps {
 }
 
 const styles = StyleSheet.create({
-  shape: { borderRadius: radius.glass, borderCurve: "continuous", overflow: "hidden" },
-  solid: { backgroundColor: colors.panel, boxShadow: colors.shadow },
+  shape: { borderRadius: radius.glass, borderCurve: "continuous" },
+  solid: { backgroundColor: colors.panel, boxShadow: colors.shadow, overflow: "hidden" },
 });
 
 export function Glass(props: IGlass) {
