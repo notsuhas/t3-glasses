@@ -12,7 +12,7 @@ import { useSettings } from "../../state/preferences.ts";
 import { Orb } from "../../ui/art/Orb.tsx";
 import { useCaptureLevel } from "../../ui/art/orb/use-capture-level.ts";
 import { useReflow } from "../../ui/motion/use-reflow.ts";
-import { Header } from "../../ui/navigation/Header.tsx";
+import { Header, headerHeight } from "../../ui/navigation/Header.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
 import { layout } from "../../ui/theme/tokens.ts";
 import { steps } from "../onboarding/steps.ts";
@@ -30,6 +30,7 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1, paddingTop: 24, paddingBottom: 16, gap: 18 },
   greeting: { fontSize: 27, fontWeight: "500", lineHeight: 35, letterSpacing: -0.9 },
   sections: { gap: 24 },
+  header: { position: "absolute", top: 0, left: 0, right: 0 },
 });
 
 export function Home() {
@@ -46,16 +47,14 @@ export function Home() {
   if (setup) return <Redirect href="/setup" />;
 
   return (
-    <View style={[layout.page, { paddingTop: top, paddingLeft: left, paddingRight: right }]}>
-      <Header menu end={<GlassesPill />} />
-
+    <View style={[layout.page, { paddingLeft: left, paddingRight: right }]}>
       <Animated.ScrollView
         onScroll={onScroll}
         scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[layout.pad, styles.content]}
+        contentContainerStyle={[layout.pad, styles.content, { paddingTop: top + headerHeight + 24 }]}
       >
         <Animated.View
           {...transition}
@@ -79,6 +78,10 @@ export function Home() {
           <Activity />
         </Animated.View>
       </Animated.ScrollView>
+
+      <View style={[styles.header, { paddingTop: top }]} pointerEvents="box-none">
+        <Header menu end={<GlassesPill />} />
+      </View>
 
       <KeyboardStickyView offset={{ opened: inset }}>
         <Composer inset={inset} />
