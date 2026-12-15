@@ -8,7 +8,6 @@ import { Text } from "./Text.tsx";
 
 interface IChip {
   label: string;
-  accessibilityLabel?: string;
   icon?: SFSymbol;
   tone?: "tint" | "danger" | "muted" | "normal";
   onPress?: (() => void) | undefined;
@@ -35,7 +34,7 @@ const styles = StyleSheet.create({
 const inks = { tint: colors.blue, danger: colors.red, muted: colors.sub, normal: colors.ink };
 
 export function Chip(props: IChip) {
-  const { label, accessibilityLabel = label, icon, tone = "normal", onPress } = props;
+  const { label, icon, tone = "normal", onPress } = props;
 
   const content = (
     <>
@@ -51,7 +50,7 @@ export function Chip(props: IChip) {
 
   return (
     <Press
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={label}
       onPress={onPress}
       hitSlop={5}
       style={[styles.chip, styles[tone], styles.touch]}

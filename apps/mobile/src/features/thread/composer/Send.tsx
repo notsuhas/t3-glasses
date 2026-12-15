@@ -21,7 +21,6 @@ const SIZE = 44;
 
 const fills: Record<TSend, string> = {
   idle: colors.fog,
-  voice: colors.active,
   ready: colors.active,
   sending: colors.active,
   stop: colors.ink,
@@ -29,14 +28,12 @@ const fills: Record<TSend, string> = {
 
 const glyphs: Record<Exclude<TSend, "sending">, { name: SFSymbol; color: string }> = {
   idle: { name: "arrow.up", color: colors.sub },
-  voice: { name: "waveform", color: colors.ink },
   ready: { name: "arrow.up", color: colors.ink },
   stop: { name: "stop.fill", color: colors.paper },
 };
 
 const labels = {
   idle: "thread.send",
-  voice: "thread.startVoice",
   ready: "thread.send",
   sending: "thread.sending",
   stop: "thread.cancelRun",

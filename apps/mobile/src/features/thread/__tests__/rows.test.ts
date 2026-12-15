@@ -21,7 +21,7 @@ test.each([
   [
     "live, running",
     { status: "running", demo: false, messages: live, turns: 0 },
-    ["a", "b", "feedback", "steer"],
+    ["a", "b", "feedback"],
   ],
   [
     "live, needs approval",

@@ -18,7 +18,6 @@ import picker from "./locales/en/threads/picker.json";
 import search from "./locales/en/threads/search.json";
 import tasks from "./locales/en/threads/tasks.json";
 import thread from "./locales/en/threads/thread.json";
-import voice from "./locales/en/threads/voice.json";
 
 export const english = {
   access,
@@ -41,5 +40,4 @@ export const english = {
   system,
   tasks,
   thread,
-  voice,
 };

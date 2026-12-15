@@ -3,11 +3,8 @@ import { useCallback } from "react";
 import { View } from "react-native";
 
 import { useTranslation, optionLabel } from "../../i18n/setup.ts";
-import { direct } from "../../state/demo/data.ts";
 import { useServer } from "../../state/t3/server.ts";
-import { back } from "../../ui/navigation/actions.ts";
 import { Sheet } from "../../ui/navigation/Sheet.tsx";
-import { Button } from "../../ui/primitives/Button.tsx";
 import { Section } from "../../ui/primitives/Section.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
 import { Option } from "./Option.tsx";
@@ -16,7 +13,7 @@ import { usePicker } from "./use-picker.ts";
 export function Picker() {
   const { t } = useTranslation();
 
-  const { id, thread, active, change, saving, demo, providers } = usePicker();
+  const { id, thread, active, saving, providers } = usePicker();
   const { host } = useServer();
 
   const open = useCallback(
@@ -57,24 +54,6 @@ export function Picker() {
           })}
         </View>
       </Section>
-
-      {demo && (
-        <Section flat title={t("picker.withoutTools")}>
-          <Option
-            label={optionLabel(direct.provider)}
-            detail={t("picker.fastAnswersFromModel", { model: direct.model })}
-            tag={t("picker.fast")}
-            disabled={saving || (!!id && !thread)}
-            selected={active.provider === direct.provider}
-            value={direct.provider}
-            onSelect={() => {
-              void change(direct);
-            }}
-          />
-        </Section>
-      )}
-
-      <Button label={t("common.done")} onPress={back} />
     </Sheet>
   );
 }

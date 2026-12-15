@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { memo, type ComponentRef, useRef, useState } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 import Animated, {
@@ -20,8 +19,6 @@ import { colors, layout } from "../../ui/theme/tokens.ts";
 
 interface IField {
   query: string;
-  project: string;
-  period: string;
   onChange: (text: string) => void;
 }
 
@@ -50,7 +47,7 @@ const exit = FadeOut.duration(motion.PRESS).easing(motion.EASE_OUT);
 const timing = { duration: motion.SMALL, easing: motion.EASE_OUT };
 
 export const Field = memo(function Field(props: IField) {
-  const { query, project, period, onChange } = props;
+  const { query, onChange } = props;
   const { t } = useTranslation();
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const reduced = useReduced();
@@ -77,11 +74,6 @@ export const Field = memo(function Field(props: IField) {
   function clear() {
     onChange("");
     input.current?.focus();
-  }
-
-  function choose() {
-    input.current?.blur();
-    router.push({ pathname: "/choose", params: { q: query.trim(), project, period } });
   }
 
   return (
@@ -134,10 +126,6 @@ export const Field = memo(function Field(props: IField) {
               <Icon name="xmark" size={16} color={colors.sub} />
             </Animated.View>
           )}
-        </Press>
-
-        <Press accessibilityLabel={t("search.choose")} onPress={choose} style={layout.circle}>
-          <Icon name="waveform" size={22} />
         </Press>
       </View>
     </>

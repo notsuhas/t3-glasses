@@ -6,11 +6,9 @@ import { useSession } from "../../../state/session.ts";
 import { useLaunchMode, useAgent } from "../../../state/t3/agents.ts";
 import { Switch } from "../../../ui/controls/Switch.tsx";
 import { Page } from "../../../ui/navigation/Page.tsx";
-import { Text } from "../../../ui/primitives/Text.tsx";
 import { Amount } from "../controls/Amount.tsx";
 import { usePreference } from "../controls/preference.ts";
 import { Select } from "../controls/Select.tsx";
-import { Toggle } from "../controls/Toggle.tsx";
 import { Row } from "../layout/Row.tsx";
 import { Section } from "../layout/Section.tsx";
 
@@ -49,7 +47,6 @@ function Approvals() {
 }
 
 export function Permissions() {
-  const confirmCrossProject = usePreference("permissions", "confirmCrossProject");
   const { provider } = useAgent();
   const set = useSettings((state) => state.set);
   const fullAccess = useSession((state) => state.fullAccess);
@@ -58,11 +55,8 @@ export function Permissions() {
 
   return (
     <Page title={t("common.permissions")}>
-      {modes.length || dangerous ? (
-        <Section
-          title={t("brain.providerLaunchMode", { provider })}
-          note={t("brain.onlyModesSupportedByProviderAppearHere", { provider })}
-        >
+      {(modes.length > 0 || dangerous) && (
+        <Section title={t("brain.providerLaunchMode", { provider })}>
           {modes.map((mode) => (
             <Row
               key={mode}
@@ -91,19 +85,9 @@ export function Permissions() {
             />
           )}
         </Section>
-      ) : (
-        <Text>{t("brain.directModelsHaveNoToolsOrLaunch")}</Text>
       )}
 
       <Approvals />
-
-      <Section title={t("access.confirmations")}>
-        <Toggle
-          {...confirmCrossProject}
-          label={t("brain.crossProjectLaunches")}
-          detail={t("brain.confirmBeforeSwitchingProjects")}
-        />
-      </Section>
     </Page>
   );
 }

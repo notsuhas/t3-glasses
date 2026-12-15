@@ -16,7 +16,6 @@ import { Section } from "./layout/Section.tsx";
 
 const groups: [SFSymbol, string, Href][][] = [
   [
-    ["person", t("settings.profiles"), "/settings/profiles"],
     ["sparkles", t("settings.assistant"), "/settings/assistant"],
     ["cube", t("settings.brain"), "/settings/brain"],
     ["bubble.left", t("settings.threads"), "/settings/threads"],
@@ -26,7 +25,6 @@ const groups: [SFSymbol, string, Href][][] = [
     ["waveform", t("settings.voiceSpeech"), "/settings/speech"],
     ["bolt", t("settings.triggers"), "/settings/triggers"],
     ["eyeglasses", t("common.glasses"), "/settings/wear"],
-    ["mic", t("settings.realtime"), "/settings/realtime"],
   ],
   [
     ["server.rack", t("settings.connection"), "/settings/connection"],
@@ -40,11 +38,6 @@ const groups: [SFSymbol, string, Href][][] = [
 export function Settings() {
   const user = useSettings(({ settings, demo }) =>
     demo ? sample : settings.assistant.userName || settings.assistant.name,
-  );
-
-  const profile = useSettings(
-    ({ settings }) =>
-      settings.profiles.saved.find((item) => item.id === settings.profiles.activeId)?.name,
   );
 
   const { host, connected } = useServer();
@@ -76,13 +69,7 @@ export function Settings() {
       {groups.map((group) => (
         <Section key={group[0]?.[1]} iconRows>
           {group.map(([icon, label, path]) => (
-            <Row
-              key={label}
-              icon={icon}
-              label={label}
-              value={path === "/settings/profiles" ? profile : undefined}
-              onPress={() => router.push(path)}
-            />
+            <Row key={label} icon={icon} label={label} onPress={() => router.push(path)} />
           ))}
         </Section>
       ))}

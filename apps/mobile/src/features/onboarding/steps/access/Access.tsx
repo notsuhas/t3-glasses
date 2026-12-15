@@ -98,20 +98,14 @@ export function Access() {
           icon="mic"
           label={t("onboarding.microphone")}
           detail={t("onboarding.hearYourRequestsAndWakePhrase")}
-          end={<Grant grant={mic} label={t("onboarding.microphone")} onAsk={() => void askMic()} />}
+          end={<Grant grant={mic} label={t("onboarding.microphone")} />}
         />
 
         <Row
           icon="bell"
           label={t("onboarding.notifications")}
           detail={t("onboarding.getResultsWhenYourGlassesAreOff")}
-          end={
-            <Grant
-              grant={bell}
-              label={t("onboarding.notifications")}
-              onAsk={() => void askBell()}
-            />
-          }
+          end={<Grant grant={bell} label={t("onboarding.notifications")} />}
         />
       </Section>
     </Frame>

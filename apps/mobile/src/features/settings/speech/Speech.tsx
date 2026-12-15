@@ -38,7 +38,6 @@ export function Speech() {
             t("speech.offline"),
           ],
           ["whisper-on-device", t("speech.downloadAModelAndUseMoreBattery"), t("speech.offline")],
-          ["t3Server", t("speech.sendAudioToYourServer"), t("speech.network")],
           ["glassesSpeech", t("speech.useTheGlassesSpeechService"), t("speech.experimental")],
         ]}
       >
@@ -47,7 +46,6 @@ export function Speech() {
           {...language}
           title={t("common.language")}
           options={["en-US", "en-GB", "en-IN", "es"]}
-          note={t("speech.useOneLanguageForRecognition")}
         />
       </Options>
 
@@ -71,11 +69,7 @@ export function Speech() {
           detail={t("speech.startTalkingToInterruptAReply")}
         />
 
-        <Toggle
-          {...readCodeAloud}
-          label={t("speech.readCodeAloud")}
-          detail={t("speech.includeCodeBlocksInSpokenReplies")}
-        />
+        <Toggle {...readCodeAloud} label={t("speech.readCodeAloud")} />
       </Section>
     </Page>
   );

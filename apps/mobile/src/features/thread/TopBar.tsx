@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 
 import { optionLabel, useTranslation } from "../../i18n/setup.ts";
@@ -43,13 +42,6 @@ export function TopBar(props: ITopBar) {
               name="square.and.pencil"
               label={t("common.newChat")}
               onPress={newChat}
-            />
-
-            <IconButton
-              plain
-              name="ellipsis"
-              label={t("thread.actions")}
-              onPress={() => router.push({ pathname: "/actions", params: { id: thread.id } })}
             />
           </Glass>
         }

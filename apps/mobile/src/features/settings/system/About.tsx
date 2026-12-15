@@ -47,7 +47,6 @@ export function About() {
         <Row
           label={t("system.licenses")}
           icon="doc"
-          detail={t("system.libraryHint")}
           onPress={() => router.push("/settings/licenses")}
         />
 
@@ -55,7 +54,6 @@ export function About() {
           <Row
             label={t("system.github")}
             icon="chevron.left.forwardslash.chevron.right"
-            detail={t("system.repositoryHint")}
             onPress={() => {
               void Linking.openURL(repository).catch(() => notify(t("system.couldntOpenLink")));
             }}

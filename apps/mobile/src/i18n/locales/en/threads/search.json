@@ -1,10 +1,4 @@
 {
-  "findAThread": "Find a thread",
-  "choose": "Choose a thread",
-  "which": "Which thread did you mean?",
-  "one": "Is this the thread you meant?",
-  "read": "Read aloud",
-  "spoken": "{{number}}. {{title}} in {{project}}.",
   "results": "Search results",
   "searching": "Searching…",
   "recent": "Recent threads",

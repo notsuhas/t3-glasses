@@ -95,11 +95,7 @@ export function Developer() {
 
         <Toggle {...debugLog} label={t("system.debugLog")} detail={t("system.debugLogDetail")} />
 
-        <Row
-          label={t("system.eventStream")}
-          detail={t("system.inspectEventsAsTheyHappen")}
-          onPress={() => router.push("/settings/events")}
-        />
+        <Row label={t("system.eventStream")} onPress={() => router.push("/settings/events")} />
       </Section>
 
       <Section title={t("common.settings")} iconRows>
@@ -113,7 +109,6 @@ export function Developer() {
         <Row
           icon="folder"
           label={t("system.importSettings")}
-          detail={t("system.pasteASavedConfiguration")}
           onPress={() => {
             change(input === null ? "" : null);
             setError(undefined);

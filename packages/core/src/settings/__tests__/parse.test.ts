@@ -34,7 +34,7 @@ test.each([
   ],
   [
     "embedded credentials",
-    { brain: { directModel: { baseUrl: "https://name:key@example.test" } } },
+    { connection: { servers: [{ id: "a", name: "A", addresses: ["https://name:key@a.test"] }] } },
   ],
   ["missing profile", { profiles: { activeId: "missing" } }],
   ["unsupported normal mode", { permissions: { launchMode: "full-access" } }],

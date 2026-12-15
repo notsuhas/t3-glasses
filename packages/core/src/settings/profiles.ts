@@ -4,7 +4,6 @@ import { brainSchema } from "./conversation/brain.ts";
 import { permissionsSchema } from "./conversation/permissions.ts";
 import { threadsSchema } from "./conversation/threads.ts";
 import { glassesSchema } from "./devices/glasses.ts";
-import { realtimeSchema } from "./devices/realtime.ts";
 import { speechSchema } from "./devices/speech.ts";
 import { triggersSchema } from "./devices/triggers.ts";
 import { optionId } from "./option-id.ts";
@@ -16,7 +15,6 @@ const profileSchema = z.object({
   permissions: permissionsSchema.prefault({}),
   threads: threadsSchema.prefault({}),
   glasses: glassesSchema.prefault({}),
-  realtime: realtimeSchema.prefault({}),
   speech: speechSchema.prefault({}),
   triggers: triggersSchema.prefault({}),
 });

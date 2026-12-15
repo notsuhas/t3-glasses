@@ -13,7 +13,6 @@ export function Threads() {
   const idleGapMinutes = usePreference("threads", "idleGapMinutes");
   const midRunSpeech = usePreference("threads", "midRunSpeech");
   const searchScope = usePreference("threads", "searchScope");
-  const spokenResults = usePreference("threads", "spokenResults");
   const items = useThreads();
   const { t } = useTranslation();
 
@@ -61,14 +60,6 @@ export function Threads() {
         {...searchScope}
         title={t("brain.searchScope")}
         options={["all-projects", "home-project"]}
-      />
-
-      <Amount
-        label={t("brain.resultsToReadAloud")}
-        detail={t("brain.hearUpToThreeMatches")}
-        {...spokenResults}
-        min={1}
-        max={3}
       />
     </Page>
   );

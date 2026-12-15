@@ -13,17 +13,18 @@ import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";
 import { setHapticPreference } from "../controls/haptic-preference.ts";
 import { usePreference } from "../controls/preference.ts";
-import { secretKeys } from "../controls/Secret.tsx";
 import { Toggle } from "../controls/Toggle.tsx";
-import { Row } from "../layout/Row.tsx";
 import { Section } from "../layout/Section.tsx";
 import { clearEventLog } from "./event-log.ts";
+
+// Keys from removed direct-model and realtime settings; still wiped for older installs.
+const legacyKeys = ["app.direct", "app.gemini", "app.openai"];
 
 async function clear() {
   try {
     await Promise.all(
       [
-        ...Object.values(secretKeys),
+        ...legacyKeys,
         ...useSettings.getState().settings.connection.servers.map((item) => tokenKey(item.id)),
       ].map((key) => deleteItemAsync(key)),
     );
@@ -62,36 +63,10 @@ function confirm() {
 
 export function Privacy() {
   const diagnosticLogs = usePreference("privacy", "diagnosticLogs");
-  const shareLocation = usePreference("privacy", "shareLocation");
   const { host } = useServer();
 
   return (
     <Page title={t("system.privacyData")}>
-      <Section title={t("system.onThisPhone", { context: Platform.OS })} iconRows>
-        <Row
-          label={t("system.settingsAndProfiles")}
-          icon="person"
-          value={t("system.local")}
-          detail={t("system.voicePreferencesTriggersAndYourInstructionTemplate")}
-        />
-
-        <Row
-          label={t("system.pairingTokensAndAPIKeys")}
-          icon="lock"
-          value={t("system.local")}
-          detail={t("system.storedSecurely", { context: Platform.OS })}
-        />
-      </Section>
-
-      <Section title={t("system.onHost", { host })}>
-        <Row
-          label={t("system.threadsAndAttachments")}
-          icon="server.rack"
-          value={t("system.t3")}
-          detail={t("system.t3KeepsYourMessagesSelectedPhotosRun")}
-        />
-      </Section>
-
       <Section title={t("system.optionalData")}>
         <Toggle
           label={t("system.diagnosticLogs")}
@@ -101,15 +76,9 @@ export function Privacy() {
           }}
           detail={t("system.saveEventsLocallyForTroubleshooting")}
         />
-
-        <Toggle
-          label={t("system.locationVariable")}
-          {...shareLocation}
-          detail={t("system.shareLocationOnlyInTemplatesThatUse")}
-        />
       </Section>
 
-      <Section flat note={t("system.yourT3ThreadsStayOnHost", { host })}>
+      <Section flat note={t("system.dataLocation", { host, context: Platform.OS })}>
         <Button label={t("system.clearLocalDatavalue")} tone="danger" onPress={confirm} />
       </Section>
     </Page>

@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { useRef, useState } from "react";
 import { TextInput, View } from "react-native";
 
@@ -6,7 +5,6 @@ import { INSTRUCTION_VARIABLES, renderInstructions } from "@repo/core/instructio
 
 import { useTranslation } from "../../../i18n/setup.ts";
 import { useSettings } from "../../../state/preferences.ts";
-import { useSession } from "../../../state/session.ts";
 import { back } from "../../../ui/navigation/actions.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Button } from "../../../ui/primitives/Button.tsx";
@@ -20,7 +18,6 @@ import { useTemplate } from "./template.ts";
 export function Instructions() {
   const { t } = useTranslation();
 
-  const showPreview = useSession((state) => state.showPreview);
   const variables = useTemplate();
   const source = useSettings((state) => state.settings.assistant.globalInstructions);
   const set = useSettings((state) => state.set);
@@ -100,7 +97,7 @@ export function Instructions() {
 
       <Section
         title={t("assistant.insertVariable")}
-        note={t("assistant.valuesFillInWhenYouSendLocation", { location: variables.location })}
+        note={t("assistant.valuesFillInWhenYouSend")}
         flat
       >
         <View style={layout.wrap}>
@@ -110,21 +107,7 @@ export function Instructions() {
         </View>
       </Section>
 
-      <Section
-        title={t("assistant.livePreview")}
-        flat
-        action={
-          <Button
-            label={t("assistant.expand")}
-            tone="link"
-            onPress={() => {
-              showPreview(draft);
-
-              router.push("/settings/preview");
-            }}
-          />
-        }
-      >
+      <Section title={t("assistant.livePreview")} flat>
         <View style={layout.panel}>
           <Rendered draft={draft} variables={variables} />
         </View>

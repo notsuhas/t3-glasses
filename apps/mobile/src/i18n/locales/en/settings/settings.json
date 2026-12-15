@@ -1,6 +1,4 @@
 {
-  "replaceSavedKey": "Replace saved key",
-  "savingKey": "Saving…",
   "haptics": "Haptics",
   "hapticsDetail": "Feel feedback for actions such as starting voice or finishing a run.",
   "hostConnected": "{{host}} · Connected",
@@ -10,7 +8,6 @@
   "threads": "Threads",
   "voiceSpeech": "Voice & speech",
   "triggers": "Triggers",
-  "realtime": "Realtime",
   "connection": "Connection",
   "notifications": "Notifications",
   "privacyData": "Privacy & data",

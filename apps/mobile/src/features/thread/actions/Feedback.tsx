@@ -1,16 +1,15 @@
-import { router } from "expo-router";
 import { Linking, StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 
 import { useTranslation } from "../../../i18n/setup.ts";
 import { useSession } from "../../../state/session.ts";
+import { reply } from "../../../state/speech/speech.ts";
 import { useServer } from "../../../state/t3/server.ts";
 import { motion } from "../../../ui/motion/tokens.ts";
 import { Chip } from "../../../ui/primitives/Chip.tsx";
 import { IconButton } from "../../../ui/primitives/IconButton.tsx";
 import { layout } from "../../../ui/theme/tokens.ts";
 import type { IThread } from "../model.ts";
-import { copyText, shareText } from "./share.ts";
 
 interface IFeedback {
   thread: IThread;
@@ -26,7 +25,7 @@ const styles = StyleSheet.create({
 
 export function Feedback(props: IFeedback) {
   const { thread } = props;
-  const { id, status, summary } = thread;
+  const { status, summary } = thread;
   const { t } = useTranslation();
 
   const { address } = useServer();
@@ -45,23 +44,7 @@ export function Feedback(props: IFeedback) {
             plain
             label={t("thread.readAloud")}
             name="speaker.wave.2"
-            onPress={() => router.push({ pathname: "/voice", params: { id } })}
-          />
-
-          <IconButton
-            plain
-            label={t("thread.copy")}
-            name="doc.on.doc"
-            onPress={() => {
-              void copyText(summary);
-            }}
-          />
-
-          <IconButton
-            plain
-            label={t("thread.share")}
-            name="square.and.arrow.up"
-            onPress={() => shareText(summary)}
+            onPress={() => void reply(summary).catch(() => undefined)}
           />
         </Animated.View>
       )}

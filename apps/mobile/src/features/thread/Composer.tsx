@@ -51,17 +51,12 @@ const turn = {
 const open = { transform: [{ rotate: "45deg" }] };
 const shut = { transform: [{ rotate: "0deg" }] };
 
-function listen() {
-  router.push("/voice");
-}
-
 export function Composer(props: IComposer) {
   const { thread, inset = 0, onTyping, afterSend } = props;
   const { t } = useTranslation();
 
   const [draft, setDraft] = useState("");
   const [look, setLook] = useState(false);
-  const voice = useSettings((state) => state.settings.triggers.inApp);
   const assistant = useSettings((state) => state.settings.assistant.name);
   const agent = useAgent();
   const { sending, submit } = useSubmit(thread);
@@ -69,7 +64,7 @@ export function Composer(props: IComposer) {
   const selection = thread ?? agent;
   const prompt = draft.trim() || (look ? t("thread.lookAtThis") : "");
   const running = thread?.status === "running";
-  const state = deriveSend({ draft: !!prompt, sending, running, voice });
+  const state = deriveSend({ draft: !!prompt, sending, running });
 
   async function send() {
     if (!(await submit(prompt, look))) return;
@@ -84,7 +79,6 @@ export function Composer(props: IComposer) {
   const actions: Record<TSend, () => void> = {
     idle: () => {},
     sending: () => {},
-    voice: listen,
     ready: () => void send(),
     stop: () => router.push({ pathname: "/cancel", params: { id: thread?.id } }),
   };
@@ -93,12 +87,7 @@ export function Composer(props: IComposer) {
     <Glass style={[styles.sheet, { paddingBottom: 10 + inset }]}>
       <Reveal open={look}>
         <View style={styles.attachment}>
-          <Chip
-            label={t("thread.glassesPhoto")}
-            accessibilityLabel={t("thread.removeLook")}
-            icon="camera"
-            onPress={() => setLook(false)}
-          />
+          <Chip label={t("thread.glassesPhoto")} icon="camera" />
         </View>
       </Reveal>
 

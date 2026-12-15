@@ -1,5 +1,4 @@
 import { Redirect } from "expo-router";
-import { type ComponentRef, useRef } from "react";
 import { StyleSheet, View } from "react-native";
 import { KeyboardStickyView } from "react-native-keyboard-controller";
 import Animated from "react-native-reanimated";
@@ -8,15 +7,16 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "../../i18n/setup.ts";
 import { greeting } from "../../platform/clock.ts";
 import { user as sample } from "../../state/demo/data.ts";
+import { useDevice } from "../../state/native/device.ts";
 import { useSettings } from "../../state/preferences.ts";
 import { Orb } from "../../ui/art/Orb.tsx";
+import { useCaptureLevel } from "../../ui/art/orb/use-capture-level.ts";
 import { useReflow } from "../../ui/motion/use-reflow.ts";
 import { Header } from "../../ui/navigation/Header.tsx";
 import { Text } from "../../ui/primitives/Text.tsx";
 import { layout } from "../../ui/theme/tokens.ts";
 import { steps } from "../onboarding/steps.ts";
 import { Composer } from "../thread/Composer.tsx";
-import { useVoiceOrigin } from "../voice/use-origin.ts";
 import { Activity } from "./Activity.tsx";
 import { GlassesPill } from "./GlassesPill.tsx";
 import { useKeyboardFold } from "./use-keyboard-fold.ts";
@@ -39,10 +39,9 @@ export function Home() {
   const { top, bottom, left, right } = useSafeAreaInsets();
   const inset = Math.max(bottom, 12);
   const transition = useReflow();
+  const talking = useDevice((state) => state.talking);
+  const level = useCaptureLevel(talking);
   const { space, onScroll, orb, sections, visibility } = useKeyboardFold(size, compact);
-  const orbRef = useRef<ComponentRef<typeof View>>(null);
-
-  useVoiceOrigin(orbRef);
 
   if (setup) return <Redirect href="/setup" />;
 
@@ -64,9 +63,7 @@ export function Home() {
           onLayout={(event) => space.set(event.nativeEvent.layout.height)}
         >
           <Animated.View style={[styles.orb, orb]} pointerEvents="none">
-            <View ref={orbRef} collapsable={false} style={styles.orb}>
-              <Orb size={size} />
-            </View>
+            <Orb size={size} state={talking ? "listening" : "idle"} level={level} />
           </Animated.View>
         </Animated.View>
 

@@ -31,7 +31,6 @@ export const symbols: Partial<Record<SFSymbol, AndroidSymbol>> = {
   "info.circle": "info",
   "line.3.horizontal": "menu",
   lock: "lock",
-  "lock.fill": "lock",
   magnifyingglass: "search",
   mic: "mic",
   "mic.slash": "mic_off",

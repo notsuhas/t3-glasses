@@ -5,34 +5,8 @@ import { useSettings } from "../../../state/preferences.ts";
 import { useSession } from "../../../state/session.ts";
 import { clearEventLog } from "./event-log.ts";
 
-type TCredentialSlots = Pick<TSettings, "brain" | "realtime">;
-
-function withoutCredentials<T extends TCredentialSlots>(settings: T) {
-  const { brain, realtime } = settings;
-
-  return {
-    ...settings,
-    brain: {
-      ...brain,
-      directModel: { ...brain.directModel, credentialId: null },
-    },
-    realtime: {
-      ...realtime,
-      geminiLive: { ...realtime.geminiLive, credentialId: null },
-      openAiRealtime: { ...realtime.openAiRealtime, credentialId: null },
-    },
-  };
-}
-
 export function exportableSettings(settings: TSettings) {
-  return {
-    ...withoutCredentials(settings),
-    connection: undefined,
-    profiles: {
-      ...settings.profiles,
-      saved: settings.profiles.saved.map(withoutCredentials),
-    },
-  };
+  return { ...settings, connection: undefined };
 }
 
 function parseImported(input: string) {
@@ -56,11 +30,7 @@ function applySettings(parsed: TSettings) {
   const { settings, update } = useSettings.getState();
 
   const imported = update({
-    settings: {
-      ...parsed,
-      connection: settings.connection,
-      permissions: { ...parsed.permissions, dangerousMode: false },
-    },
+    settings: { ...parsed, connection: settings.connection },
   });
 
   if (!imported) return "failed";

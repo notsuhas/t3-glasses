@@ -56,9 +56,7 @@ export function useMic() {
     ]),
   );
 
-  const [talking, silent, voiceMuted] = useDevice(
-    useShallow((state) => [state.talking, state.silent, state.voiceMuted]),
-  );
+  const [talking, silent] = useDevice(useShallow((state) => [state.talking, state.silent]));
 
   const plan = deriveMicPlan({
     listening: listeningMode === "on-demand" ? "onDemand" : listeningMode,
@@ -68,7 +66,7 @@ export function useMic() {
   });
 
   const source = plan.open ? plan.source : null;
-  const enabled = !demo && !voiceMuted && (micEnabled || talking);
+  const enabled = !demo && (micEnabled || talking);
 
   useEffect(monitor, []);
 

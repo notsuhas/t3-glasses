@@ -2,8 +2,6 @@ import { memo } from "react";
 import { StyleSheet } from "react-native";
 import Animated from "react-native-reanimated";
 
-import { optionLabel, useTranslation } from "../../../i18n/setup.ts";
-import { Text } from "../../../ui/primitives/Text.tsx";
 import { Card } from "../../approvals/Card.tsx";
 import { Feedback } from "../actions/Feedback.tsx";
 import { useCurrentThread } from "../context.ts";
@@ -32,7 +30,6 @@ const styles = StyleSheet.create({
 // Rows that read the thread record re-render on shell updates, never on streamed text.
 function ThreadRow(props: IThreadRow) {
   const { row } = props;
-  const { t } = useTranslation();
   const thread = useCurrentThread();
 
   switch (row.kind) {
@@ -44,14 +41,6 @@ function ThreadRow(props: IThreadRow) {
       return <Card thread={thread} />;
     case "feedback":
       return <Feedback thread={thread} />;
-    case "steer":
-      return (
-        <Text kind="caption">
-          {t("thread.speakToSteerProviderWhileItWorks", {
-            provider: optionLabel(thread.provider),
-          })}
-        </Text>
-      );
     case "turn": {
       const turn = thread.turns?.[row.index];
 

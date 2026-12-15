@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { memo, useEffect } from "react";
 import { View } from "react-native";
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from "react-native-reanimated";
@@ -20,6 +19,14 @@ interface ICard {
   thread: IThread;
 }
 
+type TDecision = NonNullable<IThread["decision"]>;
+
+interface IDecisions {
+  sending: TDecision | undefined;
+  session: "approvals.session" | "common.alwaysForThisThread";
+  respond: (decision: TDecision) => Promise<void>;
+}
+
 const enter = FadeInDown.duration(motion.ENTER)
   .easing(motion.EASE_OUT)
   .withInitialValues({ opacity: 0, translateY: 12 });
@@ -28,23 +35,57 @@ const fade = FadeIn.duration(motion.ENTER).easing(motion.EASE_OUT);
 const exit = FadeOut.duration(motion.EXIT).easing(motion.EASE_OUT);
 const resize = LinearTransition.duration(motion.SMALL).easing(motion.EASE_OUT);
 
+function Decisions(props: IDecisions) {
+  const { sending, session, respond } = props;
+  const { t } = useTranslation();
+  const busy = !!sending;
+
+  function label(decision: TDecision, idle: Parameters<typeof t>[0]) {
+    return t(sending === decision ? "approvals.sending" : idle);
+  }
+
+  return (
+    <>
+      <View style={layout.row}>
+        <View style={layout.grow}>
+          <Button
+            tone="soft"
+            disabled={busy}
+            label={label("deny", "common.deny")}
+            onPress={() => void respond("deny")}
+          />
+        </View>
+
+        <View style={layout.grow}>
+          <Button
+            disabled={busy}
+            label={label("approve", "common.approve")}
+            onPress={() => void respond("approve")}
+          />
+        </View>
+      </View>
+
+      <Button
+        tone="link"
+        disabled={busy}
+        label={label("alwaysForThisThread", session)}
+        onPress={() => void respond("alwaysForThisThread")}
+      />
+    </>
+  );
+}
+
 export const RequestCard = memo(function RequestCard(props: ICard) {
   const { thread } = props;
   const { t } = useTranslation();
   const reduced = useReduced();
   const { response, respond } = useRespond(thread);
-  const sending = typeof response === "object";
+  const sending = typeof response === "object" ? response.sending : undefined;
+  const session = thread.request ? "approvals.session" : "common.alwaysForThisThread";
 
   useEffect(() => {
     haptics.approvalNeeded();
   }, [thread.id, thread.request?.id]);
-
-  function confirm() {
-    router.push({
-      pathname: "/approval",
-      params: { id: thread.id, requestId: thread.request?.id },
-    });
-  }
 
   return (
     <Animated.View
@@ -67,26 +108,7 @@ export const RequestCard = memo(function RequestCard(props: ICard) {
           <Prompt thread={thread} />
           {response === "failed" && <Outcome response={response} />}
 
-          <View style={layout.row}>
-            <View style={layout.grow}>
-              <Button
-                tone="soft"
-                disabled={sending}
-                label={t(sending ? "approvals.sending" : "common.deny")}
-                onPress={() => void respond("deny")}
-              />
-            </View>
-            <View style={layout.grow}>
-              <Button disabled={sending} label={t("common.approve")} onPress={confirm} />
-            </View>
-          </View>
-
-          <Button
-            tone="link"
-            disabled={sending}
-            label={t(thread.request ? "approvals.session" : "common.alwaysForThisThread")}
-            onPress={confirm}
-          />
+          <Decisions sending={sending} session={session} respond={respond} />
         </>
       )}
     </Animated.View>

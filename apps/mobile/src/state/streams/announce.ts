@@ -1,5 +1,4 @@
 import { scheduleNotificationAsync } from "expo-notifications";
-import { speak } from "expo-speech";
 
 import { deriveAnnouncement } from "@repo/core/announcement";
 import type { TRunEvent } from "@repo/core/run";
@@ -10,6 +9,7 @@ import { t } from "../../i18n/setup.ts";
 import { useDevice } from "../native/device.ts";
 import { useSettings } from "../preferences.ts";
 import { useSession } from "../session.ts";
+import { reply } from "../speech/speech.ts";
 import type { IShell } from "./shell.ts";
 
 export function notifyError() {
@@ -71,13 +71,17 @@ export function onUpdate(before: IShell, item: TShellItem) {
     }).catch(notifyError);
 }
 
+function say(body: string) {
+  void reply(body).catch(notifyError);
+}
+
 function enqueue(body: string) {
-  if (!useDevice.getState().talking) return speak(body);
+  if (!useDevice.getState().talking) return say(body);
 
   const unsubscribe = useDevice.subscribe((state) => {
     if (state.talking) return;
 
     unsubscribe();
-    speak(body);
+    say(body);
   });
 }

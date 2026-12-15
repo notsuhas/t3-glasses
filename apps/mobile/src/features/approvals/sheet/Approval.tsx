@@ -5,9 +5,7 @@ import { optionLabel, useTranslation } from "../../../i18n/setup.ts";
 import { useThread } from "../../../state/threads.ts";
 import { motion } from "../../../ui/motion/tokens.ts";
 import { useReduced } from "../../../ui/motion/use-reduced.ts";
-import { back } from "../../../ui/navigation/actions.ts";
 import { Sheet } from "../../../ui/navigation/Sheet.tsx";
-import { Button } from "../../../ui/primitives/Button.tsx";
 import { Text } from "../../../ui/primitives/Text.tsx";
 import { layout } from "../../../ui/theme/tokens.ts";
 import { Outcome } from "../Outcome.tsx";
@@ -59,10 +57,7 @@ export function Approval() {
             respond={respond}
           />
         ) : (
-          <>
-            <Outcome response={answered ? response : "sending"} />
-            {answered && <Button label={t("common.done")} onPress={back} />}
-          </>
+          <Outcome response={answered ? response : "sending"} />
         )}
       </Animated.View>
     </Sheet>

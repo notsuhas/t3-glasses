@@ -12,7 +12,6 @@ import type { TGrant } from "../../flow/model.ts";
 interface IGrant {
   grant: TGrant;
   label: string;
-  onAsk: () => void;
 }
 
 const styles = StyleSheet.create({
@@ -25,9 +24,9 @@ function openSettings() {
   void Linking.openSettings();
 }
 
-// Fixed-size trailing slot: Allow → spinner → check, cross-faded in place so the row never reflows.
+// Fixed-size trailing slot: spinner → check or Settings, cross-faded in place so the row never reflows.
 export function Grant(props: IGrant) {
-  const { grant, label, onAsk } = props;
+  const { grant, label } = props;
   const { t } = useTranslation();
 
   return (
@@ -43,21 +42,15 @@ export function Grant(props: IGrant) {
 
           {grant === "granted" && <Icon name="checkmark.circle.fill" size={24} color={colors.ok} />}
 
-          {(grant === "unknown" || grant === "denied") && (
+          {grant === "denied" && (
             <Press
-              accessibilityLabel={`${t(grant === "unknown" ? "onboarding.allow" : "onboarding.openSettings")}, ${label}`}
-              onPress={grant === "unknown" ? onAsk : openSettings}
+              accessibilityLabel={`${t("onboarding.openSettings")}, ${label}`}
+              onPress={openSettings}
               hitSlop={8}
             >
-              <View
-                style={[
-                  layout.center,
-                  styles.pill,
-                  { backgroundColor: grant === "unknown" ? colors.ice : colors.rose },
-                ]}
-              >
-                <Text kind="caption" bold color={grant === "unknown" ? colors.blue : colors.red}>
-                  {t(grant === "unknown" ? "onboarding.allow" : "onboarding.openSettings")}
+              <View style={[layout.center, styles.pill, { backgroundColor: colors.rose }]}>
+                <Text kind="caption" bold color={colors.red}>
+                  {t("onboarding.openSettings")}
                 </Text>
               </View>
             </Press>

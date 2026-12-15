@@ -9,11 +9,10 @@ import { useWearable } from "../../../state/native/device.ts";
 import { useSettings } from "../../../state/preferences.ts";
 
 export function useTemplate() {
-  const [name, userName, shareLocation, project, launchMode] = useSettings(
+  const [name, userName, project, launchMode] = useSettings(
     useShallow(({ settings }) => [
       settings.assistant.name,
       settings.assistant.userName,
-      settings.privacy.shareLocation,
       settings.brain.project,
       settings.permissions.launchMode,
     ]),
@@ -29,7 +28,7 @@ export function useTemplate() {
     output_mode: t("assistant.spoken"),
     local_time: localTime(),
     timezone: zone(),
-    location: shareLocation ? t("assistant.unavailable") : t("common.off"),
+    location: t("assistant.unavailable"),
     project: project,
     runtime_mode: launchMode,
     glasses_battery: glasses.battery ?? t("assistant.unavailable"),

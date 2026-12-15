@@ -30,7 +30,6 @@ export function Project() {
   );
 
   const ready = deriveProjectReady(demo, names, project);
-  const typed = demo || shell.projects.length === 0;
 
   useActions({ label: t("onboarding.useProject"), disabled: !ready, onPress: advance });
 
@@ -40,20 +39,24 @@ export function Project() {
       title={t("onboarding.projectHeading")}
       body={t("onboarding.projectBody")}
     >
-      <Section title={typed ? undefined : t("onboarding.projectName")}>
-        {typed ? (
+      {demo ? (
+        <Section>
           <Field {...field("brain", "project")} label={t("onboarding.projectName")} />
-        ) : (
-          shell.projects.map((row) => (
-            <Row
-              key={row.id}
-              label={row.title}
-              selected={project === row.id || project === row.title}
-              onPress={() => choose(row.title)}
-            />
-          ))
-        )}
-      </Section>
+        </Section>
+      ) : (
+        shell.projects.length > 0 && (
+          <Section title={t("onboarding.projectName")}>
+            {shell.projects.map((row) => (
+              <Row
+                key={row.id}
+                label={row.title}
+                selected={project === row.id || project === row.title}
+                onPress={() => choose(row.title)}
+              />
+            ))}
+          </Section>
+        )
+      )}
     </Frame>
   );
 }

@@ -25,6 +25,12 @@ export function deriveExit(index: number, repeat: boolean, total: number): TExit
   return index >= total - 1 ? "finish" : "next";
 }
 
+export function deriveStep(index: number, direction: 1 | -1, skipped: number[]): number {
+  const next = index + direction;
+
+  return skipped.includes(next) ? deriveStep(next, direction, skipped) : next;
+}
+
 export function deriveProgress(index: number, total: number) {
   return total > 1 ? index / (total - 1) : 1;
 }
@@ -54,7 +60,7 @@ export function deriveAccessAction(grants: TGrant[]): TAccessAction {
 }
 
 export function deriveProjectReady(demo: boolean, projects: string[], project: string) {
-  if (demo || projects.length === 0) return project.trim() !== "";
+  if (demo) return project.trim() !== "";
 
-  return projects.includes(project);
+  return projects.length === 0 || projects.includes(project);
 }

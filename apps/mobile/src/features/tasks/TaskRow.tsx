@@ -70,24 +70,25 @@ export const TaskRow = memo(function TaskRow(props: ITaskRow) {
         {...(running || approval ? { entering: fadeIn, exiting: fadeOut } : {})}
         style={styles.status}
       >
-        {approval ? (
-          <Chip icon="shield" tone="danger" label={optionLabel(status)} onPress={open} />
-        ) : (
+        {approval && <Chip icon="shield" tone="danger" label={optionLabel(status)} />}
+
+        {running && (
           <>
-            {running ? (
-              <Activity />
-            ) : (
-              <Icon name={status === "done" ? "checkmark" : "xmark"} size={16} color={color} />
-            )}
+            <Activity />
+            <View style={layout.grow} />
+            <Chip
+              label={t("common.cancel")}
+              onPress={() => router.push({ pathname: "/cancel", params: { id } })}
+            />
+          </>
+        )}
+
+        {!approval && !running && (
+          <>
+            <Icon name={status === "done" ? "checkmark" : "xmark"} size={16} color={color} />
             <Text kind="caption" style={layout.grow} color={color}>
               {optionLabel(status)}
             </Text>
-            {running && (
-              <Chip
-                label={t("common.cancel")}
-                onPress={() => router.push({ pathname: "/cancel", params: { id } })}
-              />
-            )}
           </>
         )}
       </Animated.View>

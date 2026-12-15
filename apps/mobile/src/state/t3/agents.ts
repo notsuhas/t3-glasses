@@ -53,9 +53,6 @@ export function useAgent(): ISelection {
 
   if (demo && !providerId) return defaultAgent;
 
-  if (demo && providerId === "directModel")
-    return { provider: providerId, model: modelId ?? "", effort: effort ?? "" };
-
   const option = providers.find((item) => item.name === providerId) ?? providers[0];
 
   const preferred = config?.providers

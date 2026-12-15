@@ -11,8 +11,61 @@ import { Button } from "../../../ui/primitives/Button.tsx";
 import { Text } from "../../../ui/primitives/Text.tsx";
 import { colors, layout } from "../../../ui/theme/tokens.ts";
 import { Section } from "../layout/Section.tsx";
-import { CurrentSlots } from "./profile/CurrentSlots.tsx";
 import { profileSlots } from "./slots.ts";
+
+type TProfiles = ReturnType<typeof useSettings.getState>["settings"]["profiles"];
+
+function taken(profiles: TProfiles, name: string, create: boolean) {
+  return profiles.saved.some(
+    (item) => item.name === name && (create || item.id !== profiles.activeId),
+  );
+}
+
+function saveProfile(name: string, create: boolean) {
+  const { settings, set } = useSettings.getState();
+  const { activeId, saved } = settings.profiles;
+  const id = create || !activeId ? randomUUID() : activeId;
+
+  if (taken(settings.profiles, name, create)) return false;
+
+  const next = { id, name, ...profileSlots(settings) };
+
+  return set("profiles", {
+    activeId: id,
+    saved: [...saved.filter((item) => item.id !== id), next],
+  });
+}
+
+interface INameField {
+  value: string;
+  duplicate: boolean;
+  failed: boolean;
+  onChange: (value: string) => void;
+}
+
+function NameField(props: INameField) {
+  const { value, duplicate, failed, onChange } = props;
+  const { t } = useTranslation();
+
+  return (
+    <View style={{ paddingVertical: 10, paddingHorizontal: 16 }}>
+      <Text kind="caption">{t("assistant.profileName")}</Text>
+
+      <TextInput
+        style={layout.input}
+        accessibilityLabel={t("assistant.profileName")}
+        value={value}
+        onChangeText={onChange}
+      />
+
+      {(duplicate || failed) && (
+        <Text accessibilityRole="alert" kind="caption" color={colors.red}>
+          {t(duplicate ? "assistant.thisNameIsAlreadyTaken" : "assistant.profileSaveFailed")}
+        </Text>
+      )}
+    </View>
+  );
+}
 
 export function Profile() {
   const { t } = useTranslation();
@@ -28,33 +81,11 @@ export function Profile() {
   const [failed, setFailed] = useState(false);
   const name = draft.trim();
 
-  const duplicate = useSettings(({ settings }) =>
-    settings.profiles.saved.some(
-      (item) => item.name === name && (create || item.id !== settings.profiles.activeId),
-    ),
-  );
+  const duplicate = useSettings(({ settings }) => taken(settings.profiles, name, !!create));
 
   function save() {
-    const { settings, set } = useSettings.getState();
-    const { activeId, saved } = settings.profiles;
-    const id = create || !activeId ? randomUUID() : activeId;
-    const next = { id, name, ...profileSlots(settings) };
-
-    if (saved.some((item) => item.id !== id && item.name === name)) {
-      setFailed(true);
-
-      return;
-    }
-
-    if (
-      set("profiles", { activeId: id, saved: [...saved.filter((item) => item.id !== id), next] })
-    ) {
-      back();
-
-      return;
-    }
-
-    setFailed(true);
+    if (saveProfile(name, !!create)) back();
+    else setFailed(true);
   }
 
   return (
@@ -65,28 +96,16 @@ export function Profile() {
       }
     >
       <Section>
-        <View style={{ paddingVertical: 10, paddingHorizontal: 16 }}>
-          <Text kind="caption">{t("assistant.profileName")}</Text>
-
-          <TextInput
-            style={layout.input}
-            accessibilityLabel={t("assistant.profileName")}
-            value={draft}
-            onChangeText={(value) => {
-              rename(value);
-              setFailed(false);
-            }}
-          />
-
-          {(duplicate || failed) && (
-            <Text accessibilityRole="alert" kind="caption" color={colors.red}>
-              {t(duplicate ? "assistant.thisNameIsAlreadyTaken" : "assistant.profileSaveFailed")}
-            </Text>
-          )}
-        </View>
+        <NameField
+          value={draft}
+          duplicate={duplicate}
+          failed={failed}
+          onChange={(value) => {
+            rename(value);
+            setFailed(false);
+          }}
+        />
       </Section>
-
-      <CurrentSlots />
     </Page>
   );
 }

@@ -7,5 +7,4 @@ export interface ILookFrame {
 
 export interface IVisionOptions {
   resolution: "720p" | "1080p" | "full";
-  streamOverWifi: boolean;
 }

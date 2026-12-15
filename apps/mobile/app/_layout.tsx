@@ -10,13 +10,20 @@ import { useKeepAlive } from "../src/state/native/keep-alive.ts";
 import { useMic } from "../src/state/native/mic.ts";
 import { useRegistration } from "../src/state/native/registration.ts";
 import { useGlassesSession } from "../src/state/native/session.ts";
-import { useTriggers } from "../src/state/native/triggers.ts";
+import { useTriggers } from "../src/state/speech/triggers.ts";
+import { useGlassesTurn } from "../src/state/speech/turn.ts";
 import { Provider } from "../src/state/t3/Provider.tsx";
 import { GlassProvider } from "../src/ui/glass/Provider.tsx";
 import { useReduced } from "../src/ui/motion/use-reduced.ts";
 import { SHEET_ROUTES } from "../src/ui/navigation/sheets.ts";
 import { Toast } from "../src/ui/navigation/Toast.tsx";
 import { colors } from "../src/ui/theme/tokens.ts";
+
+function Turn() {
+  useGlassesTurn();
+
+  return null;
+}
 
 export default function RootLayout() {
   const reduced = useReduced();
@@ -31,6 +38,8 @@ export default function RootLayout() {
     <GestureHandlerRootView>
       <KeyboardProvider>
         <Provider>
+          <Turn />
+
           <GlassProvider>
             <StatusBar style="light" />
 
@@ -58,16 +67,6 @@ export default function RootLayout() {
                     }}
                   />
                 ))}
-
-                <Stack.Screen
-                  name="(main)/voice"
-                  options={{
-                    presentation: "transparentModal",
-                    animation: "none",
-                    gestureEnabled: false,
-                    contentStyle: { backgroundColor: colors.clear },
-                  }}
-                />
               </Stack>
             </Shell>
 

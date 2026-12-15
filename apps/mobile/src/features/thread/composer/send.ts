@@ -1,10 +1,9 @@
-export type TSend = "idle" | "voice" | "ready" | "sending" | "stop";
+export type TSend = "idle" | "ready" | "sending" | "stop";
 
 interface ISendInput {
   draft: boolean;
   sending: boolean;
   running: boolean;
-  voice: boolean;
 }
 
 export function deriveSend(input: ISendInput): TSend {
@@ -14,5 +13,5 @@ export function deriveSend(input: ISendInput): TSend {
 
   if (input.running) return "stop";
 
-  return input.voice ? "voice" : "idle";
+  return "idle";
 }

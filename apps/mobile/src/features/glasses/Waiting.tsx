@@ -11,6 +11,8 @@ import type { deriveStatus } from "./status.ts";
 
 type TWaitingStatus = Exclude<ReturnType<typeof deriveStatus>["status"], "connected">;
 
+type TActionStatus = Exclude<TWaitingStatus, "connecting" | "pairing">;
+
 interface IWaiting {
   status: TWaitingStatus;
   pair: () => void;
@@ -26,12 +28,12 @@ const copy = {
 } satisfies Record<TWaitingStatus, Parameters<TTranslate>[0]>;
 
 const action = {
-  connecting: "glasses.connecting",
-  pairing: "glasses.pairing",
   disconnected: "glasses.glassesSettings",
   unpaired: "glasses.connectGlasses",
   unavailable: "glasses.connectGlasses",
-} satisfies Record<TWaitingStatus, Parameters<TTranslate>[0]>;
+} satisfies Record<TActionStatus, Parameters<TTranslate>[0]>;
+
+const actionable = (status: TWaitingStatus): status is TActionStatus => status in action;
 
 const fadeIn = FadeIn.duration(motion.SMALL);
 const fadeOut = FadeOut.duration(motion.EXIT);
@@ -53,11 +55,9 @@ export function Waiting(props: IWaiting) {
         {t(copy[status])}
       </Text>
 
-      <Button
-        disabled={status === "connecting" || status === "pairing"}
-        label={t(action[status])}
-        onPress={status === "disconnected" ? settings : pair}
-      />
+      {actionable(status) && (
+        <Button label={t(action[status])} onPress={status === "disconnected" ? settings : pair} />
+      )}
     </Animated.View>
   );
 }

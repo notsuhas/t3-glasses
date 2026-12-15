@@ -7,8 +7,9 @@ import { createPressDebouncer, glasses, type TInputSource } from "@repo/native-g
 
 import { schedule } from "../../platform/clock.ts";
 import { useSettings } from "../preferences.ts";
+import { hush } from "../speech/speech.ts";
+import { startTurn } from "../speech/turn.ts";
 import { useDevice, useWearable, wearableError } from "./device.ts";
-import { hush } from "./speech.ts";
 
 export function useGlassesSession() {
   const { active, session } = useWearable();
@@ -52,7 +53,8 @@ export function useGlassesSession() {
           return;
         }
 
-        router.push(press === "doublePress" ? "/glasses" : "/voice");
+        if (press === "doublePress") router.push("/glasses");
+        else startTurn();
       },
     });
 

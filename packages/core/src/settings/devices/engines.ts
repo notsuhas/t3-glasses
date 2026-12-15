@@ -17,7 +17,6 @@ interface IEngineSettings {
   triggers: Pick<TSettings["triggers"], "wakeWord" | "wakeWordEngine">;
 }
 
-// T3 options fall back to the phone until the app has a JS frame source and T3 playback.
 const STT: Partial<Record<string, TSttEngine>> = {
   "whisper-on-device": "whisper",
   glassesSpeech: "glasses",

@@ -2,6 +2,5 @@
   "allowFullAccess": "Allow full access?",
   "providerCouldDeleteFilesRunCommandsAnd": "{{provider}} could delete files, run commands and change your system without asking. This applies to new launches on {{host}}.",
   "keepCurrentMode": "Keep current mode",
-  "turnOn": "Turn on full access",
-  "confirmations": "Confirmations"
+  "turnOn": "Turn on full access"
 }

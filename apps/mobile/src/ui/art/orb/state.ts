@@ -10,8 +10,6 @@ interface ILegacyOrb {
   thinking?: boolean;
 }
 
-export const ORB_STATES = ["idle", "listening", "thinking", "speaking"] as const;
-
 export const MOTION_KEYS = [
   "scale",
   "speed",

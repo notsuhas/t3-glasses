@@ -2,7 +2,6 @@ import { Platform } from "react-native";
 
 import { useTranslation } from "../../../../i18n/setup.ts";
 import { useSettings } from "../../../../state/preferences.ts";
-import { useServer } from "../../../../state/t3/server.ts";
 import { Page } from "../../../../ui/navigation/Page.tsx";
 import { Options } from "../../controls/Options.tsx";
 import { usePreference } from "../../controls/preference.ts";
@@ -17,7 +16,6 @@ export function Voices() {
   const speed = usePreference("speech", "speed");
   const voiceId = usePreference("speech", "voiceId");
   const language = useSettings((state) => state.settings.speech.language);
-  const { host } = useServer();
   const { data = [] } = usePhoneVoices();
   const preview = useVoicePreview(speed.value, language);
   const selected = findPhoneVoice(data, voiceId.value)?.identifier;
@@ -34,8 +32,6 @@ export function Voices() {
             t("speech.offline"),
           ],
           ["kokoro", t("speech.downloadAModelAndUseMoreBattery"), t("speech.offline")],
-          ["t3Local", t("speech.generateAudioOnHost", { host }), t("speech.free")],
-          ["t3CloudVoices", t("speech.sendReplyTextToAVoiceService"), t("speech.paid")],
         ]}
       />
 

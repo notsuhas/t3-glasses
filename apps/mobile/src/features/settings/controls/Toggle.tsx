@@ -3,7 +3,7 @@ import { Row } from "../layout/Row.tsx";
 
 interface IToggle {
   label: string;
-  detail: string;
+  detail?: string;
   value: boolean;
   onChange: (value: boolean) => void;
 }

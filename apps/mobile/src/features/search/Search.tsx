@@ -60,7 +60,7 @@ export function Search() {
       behavior="padding"
       style={[layout.page, { paddingTop: top, paddingLeft: left, paddingRight: right }]}
     >
-      <Field query={term} onChange={setTerm} project={selected} period={period} />
+      <Field query={term} onChange={setTerm} />
 
       <View style={[layout.row, layout.pad, styles.filters]}>
         <Filter

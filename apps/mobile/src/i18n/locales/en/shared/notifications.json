@@ -1,21 +1,8 @@
 {
-  "mondayDecember14": "Monday, December 14",
-  "sampleTime": "9:41",
-  "now": "now",
-  "claudeCodeFinishedTheLoginFixTwo": "Claude Code finished the login fix. Two files changed.",
-  "oneMinuteAgo": "1m ago",
-  "deletePrompt": "Run rm -rf build?",
-  "twelveMinutesAgo": "12m ago",
-  "restartAssistant": "{{appName}} stopped. Tap to restart.",
-  "closeExample": "Close example",
-  "recentLooks": "Recent looks",
   "runFinished": "Run finished.",
   "runFailed": "Run failed.",
   "needsApproval": "Needs approval.",
   "approvalPrompt": "Needs approval. {{prompt}}",
-  "lockPreview": "Lock screen preview",
-  "runFinishedTitle": "Run finished",
-  "approvalTitle": "Approval needed",
   "listeningStoppedTitle": "Listening stopped",
   "assistantStoppedPreview": "{{appName}} stopped listening."
 }

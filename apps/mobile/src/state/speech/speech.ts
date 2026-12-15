@@ -1,7 +1,8 @@
-import type { ISpeechEngines } from "@repo/core/settings";
+import { deriveSpeechEngines, type ISpeechEngines } from "@repo/core/settings";
 import type { IPcmFrame, IVoiceOptions, IWakeWordOptions, TTranscript } from "@repo/core/slots";
 
 import { sttAdapter, ttsAdapter, vad, wakeWordAdapter } from "../../adapters.ts";
+import { useSettings } from "../preferences.ts";
 
 type TEngine<K extends keyof ISpeechEngines> = NonNullable<ISpeechEngines[K]>;
 
@@ -14,7 +15,7 @@ export function hush() {
   speaking?.abort();
 }
 
-export async function say(
+async function say(
   engine: TEngine<"tts">,
   text: string,
   voice: IVoiceOptions,
@@ -33,9 +34,26 @@ export async function say(
   }
 }
 
-export async function interruptOnSpeech(signal: AbortSignal) {
+async function interruptOnSpeech(signal: AbortSignal) {
   for await (const event of vad.watch({}, signal)) {
     if (event.kind === "start") hush();
+  }
+}
+
+// Speaks in the chosen voice; talking over it cuts it off when barge-in is on.
+export async function reply(text: string) {
+  const { settings } = useSettings.getState();
+  const { language, speed, voiceId, bargeIn } = settings.speech;
+  const controller = new AbortController();
+
+  if (bargeIn) void interruptOnSpeech(controller.signal).catch(() => undefined);
+
+  try {
+    const voice = { language, speed, ...(voiceId ? { voiceId } : {}) };
+
+    await say(deriveSpeechEngines(settings).tts, text, voice, controller.signal);
+  } finally {
+    controller.abort();
   }
 }
 

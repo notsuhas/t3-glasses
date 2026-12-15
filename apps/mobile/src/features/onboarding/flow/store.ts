@@ -6,7 +6,7 @@ import { createStore, useStore, type StoreApi } from "zustand";
 import { useSettings } from "../../../state/preferences.ts";
 import { back } from "../../../ui/navigation/actions.ts";
 import { steps } from "../steps.ts";
-import { deriveExit, type TStatus } from "./model.ts";
+import { deriveExit, deriveStep, type TStatus } from "./model.ts";
 
 interface IActions {
   label: string;
@@ -26,6 +26,7 @@ interface IHandlers {
   primary: () => void;
   links: (() => void)[];
   celebrate: () => void;
+  skipped: number[];
 }
 
 interface IFlowApi {
@@ -52,7 +53,7 @@ function same(a: IActions, b: IActions) {
 
 export function createFlow(index: number, repeat: boolean, axis: SharedValue<number>): IFlowApi {
   const store = createStore<IFlow>()(() => ({ index, repeat, actions: idle }));
-  const handlers: IHandlers = { primary: () => {}, links: [], celebrate: () => {} };
+  const handlers: IHandlers = { primary: () => {}, links: [], celebrate: () => {}, skipped: [] };
 
   function go(to: number) {
     axis.set(to > store.getState().index ? 1 : -1);
@@ -73,14 +74,14 @@ export function createFlow(index: number, repeat: boolean, axis: SharedValue<num
 
     if (exit === "leave") back();
     else if (exit === "finish") finish();
-    else go(state.index + 1);
+    else go(deriveStep(state.index, 1, handlers.skipped));
   }
 
   function retreat() {
     const state = store.getState();
 
     if (state.repeat) back();
-    else if (state.index > 0) go(state.index - 1);
+    else if (state.index > 0) go(deriveStep(state.index, -1, handlers.skipped));
   }
 
   function bind(patch: Partial<IHandlers>) {

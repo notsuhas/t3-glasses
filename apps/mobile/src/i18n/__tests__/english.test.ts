@@ -17,7 +17,7 @@ test("device locale fallback, brand interpolation and spoken approval preserve a
   expect(t("glasses.usingPhone", { context: "android" })).toBe("Using phone");
   expect(t("glasses.usingPhone", { context: "other" })).toBe("Using phone");
   expect(t("common.appName")).toBe("Echo");
-  expect(t("notifications.restartAssistant")).toBe("Echo stopped. Tap to restart.");
+  expect(t("notifications.assistantStoppedPreview")).toBe("Echo stopped listening.");
   expect(t("approvals.secondsLeft", { count: 1 })).toBe("1 second left");
   expect(t("approvals.secondsLeft", { count: 8 })).toBe("8 seconds left");
   expect(announcement({ id: "needs-approval", prompt }, t)).toBe("Needs approval. " + prompt);

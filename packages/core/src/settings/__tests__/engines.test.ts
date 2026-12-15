@@ -19,12 +19,12 @@ test.each<[string, string, boolean, string, ISpeechEngines]>([
   ],
   [
     "glassesSpeech",
-    "t3Local",
+    "unknown",
     true,
     "unknown",
     { stt: "glasses", tts: "system", wakeWord: "open-wake-word" },
   ],
-  ["t3Server", "t3CloudVoices", false, "phrase", { stt: "system", tts: "system" }],
+  ["unknown", "phone", false, "phrase", { stt: "system", tts: "system" }],
 ])("stt %s, tts %s, wake %s %s", (stt, tts, wakeWord, wakeWordEngine, expected) => {
   const settings = { speech: { stt, tts }, triggers: { wakeWord, wakeWordEngine } };
 

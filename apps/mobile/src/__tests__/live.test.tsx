@@ -17,17 +17,13 @@ const { Search } = await import("../features/search/Search.tsx");
 const { Provider } = await import("../state/t3/Provider.tsx");
 const { Context } = await import("../state/t3/context.ts");
 
-const { Voice } = await import("../features/voice/Voice.tsx");
-const { Actions } = await import("../features/thread/actions/Actions.tsx");
 const { Cancel } = await import("../features/tasks/Cancel.tsx");
 const { Settings } = await import("../features/settings/Settings.tsx");
-const { Profile } = await import("../features/settings/assistant/Profile.tsx");
+const { Brain } = await import("../features/settings/brain/Brain.tsx");
 const { Events } = await import("../features/settings/system/events/Events.tsx");
 const { Add } = await import("../features/settings/connection/Add.tsx");
-const { Realtime } = await import("../features/settings/speech/Realtime.tsx");
 const { Glasses } = await import("../features/glasses/Glasses.tsx");
 const { Setup } = await import("../features/onboarding/Setup.tsx");
-const { Choose } = await import("../features/search/choose/Choose.tsx");
 
 function render(children: ReactNode, threads = [row]) {
   const cache = new QueryClient();
@@ -78,12 +74,7 @@ test("live thread and approval sharing a demo id never render the sample command
 });
 
 test("the shell feeds the sidebar, tasks and search without demo rows", () => {
-  for (const page of [
-    <Choose key="choose" />,
-    <Sidebar key="sidebar" />,
-    <Tasks key="tasks" />,
-    <Search key="search" />,
-  ]) {
+  for (const page of [<Sidebar key="sidebar" />, <Tasks key="tasks" />, <Search key="search" />]) {
     const content = render(page);
 
     expect(content).toContain(row.title);
@@ -108,11 +99,9 @@ test("the live picker shows only advertised models and omits simulated effort", 
   expect(content).not.toContain("Spend more time");
 });
 
-test("pending and running shells expose different actions for the same thread", () => {
+test("the cancel sheet names the running thread", () => {
   const running = { ...row, pendingRuntimeRequest: null, status: "running" } satisfies typeof row;
 
-  expect(render(<Actions />)).toContain("Approvals");
-  expect(render(<Actions />, [running])).not.toContain("Approvals");
   expect(render(<Cancel />, [running])).toContain(row.title);
 });
 
@@ -128,8 +117,7 @@ test("unpaired setup offers credentials, never a sample connection", () => {
     ),
   ).toContain("Disconnected");
 
-  expect(render(<Profile />)).toContain("premium");
-  expect(render(<Realtime />)).toContain("OpenAI");
+  expect(render(<Brain />)).toContain("premium");
 });
 
 test("real device pages do not show simulated hardware, prompts or diagnostics", () => {
@@ -137,10 +125,8 @@ test("real device pages do not show simulated hardware, prompts or diagnostics",
     <>
       <Events />
       <Glasses />
-      <Voice />
     </>,
   );
 
-  expect(content).toContain("Waiting on files");
   expect(content).not.toMatch(/82%|login.e2e|Alex|flaky login/u);
 });

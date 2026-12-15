@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { useEffect } from "react";
 import { useShallow } from "zustand/react/shallow";
 
@@ -7,23 +6,20 @@ import type { ITriggerEvent } from "@repo/core/slots";
 
 import { triggers } from "../../adapters.ts";
 import { t } from "../../i18n/setup.ts";
+import { useDevice } from "../native/device.ts";
 import { useSettings } from "../preferences.ts";
 import { useSession } from "../session.ts";
-import { useDevice } from "./device.ts";
 import { awaitWakeWord, hush } from "./speech.ts";
+import { startTurn } from "./turn.ts";
 
 function unavailable(signal: AbortSignal) {
   if (!signal.aborted) useSession.getState().notify(t("glasses.audioUnavailable"));
 }
 
-function openVoice() {
-  if (!useDevice.getState().talking) router.push("/voice");
-}
-
-// Cancel needs a confirmed run choice, which the voice turn doesn't make yet.
+// Cancel needs a confirmed run choice, which the glasses turn doesn't make yet.
 const actions: Record<ITriggerEvent["kind"], () => void> = {
-  talk: openVoice,
-  look: openVoice,
+  talk: () => startTurn(),
+  look: () => startTurn(true),
   stop: hush,
   cancel: () => undefined,
 };
@@ -66,9 +62,9 @@ export function useTriggers() {
     const controller = new AbortController();
     const options = { phrase, sensitivity, ...(modelId ? { modelId } : {}) };
 
-    void awaitWakeWord({ stt, wakeWord }, language, options, controller.signal, openVoice).catch(
-      () => unavailable(controller.signal),
-    );
+    void awaitWakeWord({ stt, wakeWord }, language, options, controller.signal, () =>
+      startTurn(),
+    ).catch(() => unavailable(controller.signal));
 
     return () => controller.abort();
   }, [stt, wakeWord, listening, language, phrase, sensitivity, modelId]);

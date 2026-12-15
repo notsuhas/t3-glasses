@@ -1,8 +1,8 @@
-import { router } from "expo-router";
 import { Platform } from "react-native";
 
 import { useTranslation } from "../../../i18n/setup.ts";
 import { useSettings } from "../../../state/preferences.ts";
+import { startTurn } from "../../../state/speech/turn.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Amount } from "../controls/Amount.tsx";
 import { usePreference } from "../controls/preference.ts";
@@ -13,14 +13,11 @@ import { Section } from "../layout/Section.tsx";
 export function Triggers() {
   const wakeWord = usePreference("triggers", "wakeWord");
   const wakeSensitivity = usePreference("triggers", "wakeSensitivity");
-  const heyMeta = usePreference("triggers", "heyMeta");
   const captureButton = usePreference("triggers", "captureButton");
   const touchpadDoubleTap = usePreference("triggers", "touchpadDoubleTap");
-  const inApp = usePreference("triggers", "inApp");
   const { t } = useTranslation();
 
   const wakePhrase = useSettings((state) => state.settings.assistant.wakePhrase);
-  const launchName = useSettings((state) => state.settings.assistant.heyMetaAppName);
 
   return (
     <Page title={t("speech.triggers")}>
@@ -45,14 +42,6 @@ export function Triggers() {
             slider
           />
         )}
-
-        <Toggle
-          {...heyMeta}
-          label={t("speech.voiceLaunch")}
-          detail={t("speech.sayStartLaunchToTheGlassesAssistant", {
-            launch: launchName,
-          })}
-        />
       </Section>
 
       <Section title={t("common.glasses")} note={t("speech.enablingCaptureTakesTheButtonFromThe")}>
@@ -74,13 +63,7 @@ export function Triggers() {
           label={t("speech.actionButtonShortcut")}
           detail={t("speech.holdToStartListening")}
           value={t("speech.try")}
-          onPress={() => router.push("/voice")}
-        />
-
-        <Toggle
-          {...inApp}
-          label={t("speech.inAppButton")}
-          detail={t("speech.showTheBlueVoiceButton")}
+          onPress={() => startTurn()}
         />
       </Section>
     </Page>

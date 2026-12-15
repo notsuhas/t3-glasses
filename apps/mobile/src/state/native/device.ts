@@ -19,7 +19,6 @@ interface IDevice {
   session: TSessionState;
   looking: boolean;
   talking: boolean;
-  voiceMuted: boolean;
   silent: boolean;
 }
 
@@ -29,7 +28,6 @@ export const useDevice = create<IDevice>(() => ({
   session: "idle",
   looking: false,
   talking: false,
-  voiceMuted: false,
   silent: false,
 }));
 

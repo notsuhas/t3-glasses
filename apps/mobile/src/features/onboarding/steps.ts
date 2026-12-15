@@ -7,7 +7,6 @@ export const steps = [
   t("onboarding.connectT3"),
   t("onboarding.connectGlasses"),
   t("common.permissions"),
-  t("onboarding.defaults"),
   t("onboarding.assistantProject"),
   t("common.done"),
 ];

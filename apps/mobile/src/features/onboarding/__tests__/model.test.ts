@@ -6,6 +6,7 @@ import {
   deriveEntry,
   deriveExit,
   deriveProjectReady,
+  deriveStep,
   deriveSwipeCommit,
 } from "../flow/model.ts";
 
@@ -21,6 +22,12 @@ test("the primary action leaves a revisit, finishes on the last step, else moves
   expect(deriveExit(2, true, 7)).toBe("leave");
   expect(deriveExit(6, false, 7)).toBe("finish");
   expect(deriveExit(0, false, 7)).toBe("next");
+});
+
+test("moving between steps hops over skipped ones", () => {
+  expect(deriveStep(3, 1, [])).toBe(4);
+  expect(deriveStep(3, 1, [4])).toBe(5);
+  expect(deriveStep(5, -1, [4])).toBe(3);
 });
 
 test("swipe back commits on distance or on a flick", () => {
@@ -41,6 +48,6 @@ test("step actions", () => {
 
   expect(deriveProjectReady(false, ["id-1", "mobile-app"], "mobile-app")).toBe(true);
   expect(deriveProjectReady(false, ["id-1", "mobile-app"], "T3 Glasses")).toBe(false);
-  expect(deriveProjectReady(false, [], "T3 Glasses")).toBe(true);
+  expect(deriveProjectReady(false, [], "")).toBe(true);
   expect(deriveProjectReady(true, [], " ")).toBe(false);
 });

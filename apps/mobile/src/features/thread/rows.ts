@@ -13,7 +13,6 @@ export type TRow =
   | { kind: "result"; key: string }
   | { kind: "approval"; key: string }
   | { kind: "feedback"; key: string }
-  | { kind: "steer"; key: string }
   | { kind: "turn"; key: string; index: number };
 
 interface IRows {
@@ -48,8 +47,6 @@ export function deriveRows(input: IRows): TRow[] {
   else if (demo) rows.push({ kind: "result", key: "result" });
 
   if (!approval) rows.push({ kind: "feedback", key: "feedback" });
-
-  if (status === "running") rows.push({ kind: "steer", key: "steer" });
 
   for (let index = 0; index < turns; index += 1)
     rows.push({ kind: "turn", key: `turn-${index}`, index });

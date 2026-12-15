@@ -60,6 +60,14 @@ export function Glasses() {
     error: t("onboarding.glassesNotConnected"),
   };
 
+  const mock = {
+    label: t("onboarding.useMockGlasses"),
+    onPress: () => {
+      useSettings.getState().set("glasses", { mock: true });
+      advance();
+    },
+  };
+
   useActions({
     label: t(registered ? "common.continue" : "onboarding.openCompanionApp"),
     onPress: () => {
@@ -74,16 +82,7 @@ export function Glasses() {
     },
     links: registered
       ? []
-      : [
-          {
-            label: t("onboarding.useMockGlasses"),
-            onPress: () => {
-              useSettings.getState().set("glasses", { mock: true });
-              advance();
-            },
-          },
-          { label: t("common.skip"), onPress: advance },
-        ],
+      : [...(__DEV__ ? [mock] : []), { label: t("common.skip"), onPress: advance }],
   });
 
   return (

@@ -50,12 +50,6 @@ export const defaultAgent: ISelection = {
   effort: "medium",
 };
 
-export const direct: ISelection = {
-  provider: "directModel",
-  model: "GPT-5.4 mini",
-  effort: "low",
-};
-
 const codex = { provider: "Codex", model: "GPT-5.4", effort: "high" };
 
 export const initialReply = "On it. I’ll let you know when it’s done.";
