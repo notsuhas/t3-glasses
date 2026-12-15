@@ -104,6 +104,7 @@ await mock.module("react-native-reanimated", () =>
         .filter((name) => LAYOUT_ANIMATION.test(name))
         .map((name) => [name, chain]),
     ),
+    css: { create: (styles: unknown) => styles },
     Easing: namespace({ bezier: () => () => 0 }),
     FlatList: list,
     interpolate: () => 0,

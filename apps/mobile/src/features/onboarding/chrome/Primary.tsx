@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import Animated, { LayoutAnimationConfig } from "react-native-reanimated";
+import Animated, { css, LayoutAnimationConfig } from "react-native-reanimated";
 
 import { Press } from "../../../ui/motion/Press.tsx";
 import { motion } from "../../../ui/motion/tokens.ts";
@@ -14,7 +14,7 @@ interface IPrimary {
   onPress: () => void;
 }
 
-const styles = StyleSheet.create({
+const styles = css.create({
   button: {
     height: 54,
     borderRadius: radius.pill,

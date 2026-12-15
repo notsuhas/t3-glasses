@@ -1,6 +1,6 @@
 import type { SFSymbol } from "expo-symbols";
 import { StyleSheet, View } from "react-native";
-import Animated, { FadeOut, Keyframe, LayoutAnimationConfig } from "react-native-reanimated";
+import Animated, { css, FadeOut, Keyframe, LayoutAnimationConfig } from "react-native-reanimated";
 
 import { motion } from "../../../ui/motion/tokens.ts";
 import { Icon } from "../../../ui/primitives/Icon.tsx";
@@ -46,7 +46,7 @@ const pop = new Keyframe({
   100: { opacity: 1, transform: [{ scale: 1 }], easing: motion.EASE_OUT },
 }).duration(motion.ENTER);
 
-const styles = StyleSheet.create({
+const styles = css.create({
   frame: { width: SIZE * 1.8, height: SIZE * 1.8 },
   disc: { width: SIZE, height: SIZE, borderRadius: SIZE / 2 },
   tone: {

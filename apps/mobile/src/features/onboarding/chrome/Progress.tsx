@@ -1,6 +1,11 @@
 import { useEffect } from "react";
 import { StyleSheet, type LayoutChangeEvent } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, {
+  css,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 
 import { motion } from "../../../ui/motion/tokens.ts";
 import { colors, radius } from "../../../ui/theme/tokens.ts";
@@ -11,7 +16,7 @@ interface IProgress {
   label: string;
 }
 
-const styles = StyleSheet.create({
+const styles = css.create({
   track: {
     width: "100%",
     maxWidth: 168,

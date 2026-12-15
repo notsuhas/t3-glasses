@@ -1,6 +1,6 @@
 import { memo } from "react";
-import { StyleSheet, View } from "react-native";
-import Animated from "react-native-reanimated";
+import { View } from "react-native";
+import Animated, { css } from "react-native-reanimated";
 
 import { useTranslation } from "../../../i18n/setup.ts";
 import { motion } from "../../../ui/motion/tokens.ts";
@@ -11,7 +11,7 @@ import { useFlow, useFlowApi } from "../flow/store.ts";
 import { steps } from "../steps.ts";
 import { Progress } from "./Progress.tsx";
 
-const styles = StyleSheet.create({
+const styles = css.create({
   bar: { height: 56, paddingHorizontal: space.lg, gap: space.lg },
   slot: { width: 48, height: 48, transitionProperty: "opacity", transitionDuration: motion.SMALL },
 });

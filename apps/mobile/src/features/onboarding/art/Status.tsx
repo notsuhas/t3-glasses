@@ -1,5 +1,5 @@
 import { StyleSheet, View } from "react-native";
-import Animated, { FadeIn, FadeOut, LayoutAnimationConfig } from "react-native-reanimated";
+import Animated, { css, FadeIn, FadeOut, LayoutAnimationConfig } from "react-native-reanimated";
 
 import { motion } from "../../../ui/motion/tokens.ts";
 import { useReduced } from "../../../ui/motion/use-reduced.ts";
@@ -16,7 +16,7 @@ const pulse = { from: { opacity: 1 }, "50%": { opacity: 0.3 }, to: { opacity: 1 
 
 const dots = { idle: colors.sub, busy: colors.blue, done: colors.ok, error: colors.red };
 
-const styles = StyleSheet.create({
+const styles = css.create({
   pill: {
     alignSelf: "center",
     height: 34,
