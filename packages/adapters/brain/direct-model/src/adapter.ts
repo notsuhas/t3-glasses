@@ -26,11 +26,18 @@ const completion = z.object({
   ),
 });
 
+interface IModelRequest {
+  method: "POST";
+  headers: Record<string, string>;
+  body: string;
+  signal: AbortSignal;
+}
+
 interface IDirectModelOptions {
   baseUrl: string;
   model: string;
   getApiKey(): string | Promise<string>;
-  fetch?: (url: string, init: RequestInit) => Promise<Response>;
+  fetch?: (url: string, init: IModelRequest) => Promise<Pick<Response, "ok" | "body">>;
 }
 
 export function createDirectModelAdapter(options: IDirectModelOptions): IDirectModelAdapter {
