@@ -39,6 +39,7 @@ function reset() {
           useSettings.getState().reset(false);
           setHapticPreference(true);
           clearEventLog();
+          useSession.getState().notify(t("system.settingsReset"));
         },
       },
     ],

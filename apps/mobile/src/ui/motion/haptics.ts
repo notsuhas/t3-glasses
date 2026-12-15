@@ -7,7 +7,7 @@ export const haptics = {
   runFinished: Presets.System.notificationSuccess,
   approvalNeeded: Presets.System.notificationWarning,
   runFailed: Presets.System.notificationError,
-  destructiveConfirm: Presets.System.notificationError,
+  destructiveConfirm: Presets.System.impactHeavy,
 };
 
 export const setHapticsEnabled = Settings.enableHaptics;

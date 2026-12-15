@@ -62,6 +62,7 @@
   "settingsJSON": "Settings JSON",
   "applySettings": "Apply settings",
   "resetToDefaults": "Reset to defaults",
+  "settingsReset": "Settings reset to defaults.",
   "dataLocation": "Settings and keys stay on this phone. Threads stay on {{host}}.",
   "dataLocation_ios": "Settings and keys stay on this iPhone. Threads stay on {{host}}.",
   "dataLocation_android": "Settings and keys stay on this phone. Threads stay on {{host}}.",
