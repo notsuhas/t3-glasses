@@ -129,8 +129,6 @@ export function Composer(props: IComposer) {
 
         <View style={layout.grow} />
 
-        <IconButton name="mic" label={t("thread.listen")} onPress={listen} />
-
         <Send state={state} onPress={actions[state]} />
       </Group>
     </Glass>
