@@ -13,6 +13,7 @@ const styles = StyleSheet.create({
   footer: {
     paddingHorizontal: 20,
     paddingTop: space.xxl,
+    gap: space.sm,
     backgroundImage: `linear-gradient(to bottom, ${colors.fade}, ${colors.paper} ${space.xxl}px)`,
   },
 });
