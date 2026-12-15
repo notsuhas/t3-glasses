@@ -109,12 +109,14 @@ export function Composer(props: IComposer) {
           />
         </Animated.View>
 
-        <Mode
-          id={thread?.id}
-          provider={selection.provider}
-          model={selection.model}
-          effort={selection.effort}
-        />
+        {selection.model ? (
+          <Mode
+            id={thread?.id}
+            provider={selection.provider}
+            model={selection.model}
+            effort={selection.effort}
+          />
+        ) : null}
 
         <View style={layout.grow} />
 

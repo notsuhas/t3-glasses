@@ -31,7 +31,7 @@ export const radius = {
   control: 14,
   group: 20,
   card: 20,
-  glass: 32,
+  glass: 22,
   pill: 999,
   screen: Platform.select({ ios: 55, default: 0 }),
 };
