@@ -13,6 +13,8 @@ export const haptics = {
 
 export const setHapticsEnabled = Settings.enableHaptics;
 
+Settings.enableSound(false);
+
 function constant(value: number, duration: number) {
   return [
     { time: 0, value },
