@@ -2,7 +2,7 @@
 
 ## Where things are
 
-- **Spec:** `docs/DESIGN.md` (architecture and, under Decisions, what was chosen and rejected). Short version: `docs/TLDR.md`. Terms: `docs/CONTEXT.md`.
+- **Architecture:** `docs/ARCHITECTURE.md` (shape, layout, decisions, risks). Setup: `docs/SETUP.md`. Terms: `docs/CONTEXT.md`.
 - **Control plane:** the user's T3 Code server. T3 Glasses is a client; it has no server. Don't build what T3 already does (threads, history, providers, permissions).
 - **Packages:** `packages/core` holds slot interfaces, settings schema and pure derivations. `packages/t3-client` is the only code that speaks T3's protocol. Adapters live in `packages/adapters/<kind>/<impl>`. Native code lives in `packages/native/glasses`, `packages/native/audio`, and adapter packages that need it; all audio goes through `native-audio`'s PCM plugin host. App: `apps/mobile` (Expo).
 - **Packages are source-only** (`"exports": {".": "./src/index.ts"}`). Relative imports use the `.ts` extension.
@@ -82,5 +82,5 @@ Use Bun for everything. No npm, npx, yarn or pnpm. Run `bun run fix` and `bun ru
 
 ## Docs
 
-- Docs hold decisions and constraints the code can't show. When a decision changes, update `docs/DESIGN.md` § Decisions and say what it replaced.
+- Docs hold decisions and constraints the code can't show. When a decision changes, update `docs/ARCHITECTURE.md` § Decisions.
 - Don't commit plans, research notes or scratch files.
