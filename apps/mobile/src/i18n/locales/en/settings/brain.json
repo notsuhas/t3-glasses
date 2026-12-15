@@ -25,5 +25,9 @@
   "approvals": "Approvals",
   "ifYouDontAnswer": "If you don’t answer",
   "autoDeclineAfter": "Auto-decline after",
-  "s": " s"
+  "s": " s",
+  "spokenAnswers": "Spoken answers",
+  "sendToAThread": "Send each request to a T3 thread.",
+  "answerWithYourModel": "Answer with an OpenAI-compatible model. Looks still go to T3.",
+  "baseUrl": "Base URL"
 }

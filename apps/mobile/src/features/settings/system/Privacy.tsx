@@ -4,6 +4,7 @@ import { Platform, Alert } from "react-native";
 
 import { t } from "../../../i18n/setup.ts";
 import { useSettings } from "../../../state/preferences.ts";
+import { clearSecrets } from "../../../state/secrets.ts";
 import { useSession } from "../../../state/session.ts";
 import { tokenKey } from "../../../state/t3/pair.ts";
 import { useServer } from "../../../state/t3/server.ts";
@@ -17,17 +18,14 @@ import { Toggle } from "../controls/Toggle.tsx";
 import { Section } from "../layout/Section.tsx";
 import { clearEventLog } from "./event-log.ts";
 
-// Keys from removed direct-model and realtime settings; still wiped for older installs.
-const legacyKeys = ["app.direct", "app.gemini", "app.openai"];
-
 async function clear() {
   try {
-    await Promise.all(
-      [
-        ...legacyKeys,
-        ...useSettings.getState().settings.connection.servers.map((item) => tokenKey(item.id)),
-      ].map((key) => deleteItemAsync(key)),
-    );
+    await Promise.all([
+      clearSecrets(),
+      ...useSettings
+        .getState()
+        .settings.connection.servers.map((item) => deleteItemAsync(tokenKey(item.id))),
+    ]);
 
     useSession.getState().setAccess(null);
 

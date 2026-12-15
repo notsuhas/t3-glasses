@@ -4,12 +4,15 @@ import { useTranslation, optionLabel } from "../../../i18n/setup.ts";
 import { useAgent } from "../../../state/t3/agents.ts";
 import { Page } from "../../../ui/navigation/Page.tsx";
 import { Field } from "../controls/Field.tsx";
+import { Options } from "../controls/Options.tsx";
 import { usePreference } from "../controls/preference.ts";
 import { Row } from "../layout/Row.tsx";
 import { Section } from "../layout/Section.tsx";
+import { Direct } from "./Direct.tsx";
 
 export function Brain() {
   const project = usePreference("brain", "project");
+  const answers = usePreference("brain", "answers");
   const { t } = useTranslation();
 
   const { provider, model, effort } = useAgent();
@@ -33,6 +36,17 @@ export function Brain() {
 
         <Field label={t("brain.newThreadProject")} {...project} />
       </Section>
+
+      <Options
+        title={t("brain.spokenAnswers")}
+        {...answers}
+        options={[
+          ["t3", t("brain.sendToAThread")],
+          ["direct", t("brain.answerWithYourModel")],
+        ]}
+      >
+        {answers.value === "direct" && <Direct />}
+      </Options>
     </Page>
   );
 }

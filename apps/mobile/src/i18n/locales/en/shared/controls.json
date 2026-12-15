@@ -1,3 +1,7 @@
 {
-  "invalid": "Check the value and try again."
+  "invalid": "Check the value and try again.",
+  "apiKey": "API key",
+  "pasteKey": "Paste a key",
+  "keySaved": "Saved on this phone",
+  "keyNotSaved": "Couldn’t save this key."
 }

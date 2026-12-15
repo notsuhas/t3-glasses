@@ -17,4 +17,5 @@ export const speechSchema = z.object({
   speed: z.number().min(MIN_VOICE_SPEED).max(MAX_VOICE_SPEED).default(1),
   bargeIn: z.boolean().default(true),
   readCodeAloud: z.boolean().default(false),
+  realtime: z.enum(["off", "openai", "gemini-live"]).default("off"),
 });

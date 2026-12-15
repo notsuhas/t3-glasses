@@ -10,6 +10,13 @@ import { PhoneVoiceList } from "./PhoneVoiceList.tsx";
 import { Playback } from "./Playback.tsx";
 import { useVoicePreview } from "./use-voice-preview.ts";
 
+// A voice belongs to its engine, so switching engines starts from that engine's default.
+function selectEngine(tts: string) {
+  const { settings, set } = useSettings.getState();
+
+  return settings.speech.tts === tts || set("speech", { tts, voiceId: null });
+}
+
 export function Voices() {
   const { t } = useTranslation();
   const tts = usePreference("speech", "tts");
@@ -24,7 +31,8 @@ export function Voices() {
     <Page title={t("speech.voiceSpeed")}>
       <Options
         title={t("speech.voiceEngine")}
-        {...tts}
+        value={tts.value}
+        onChange={selectEngine}
         options={[
           [
             "phone",
@@ -32,6 +40,7 @@ export function Voices() {
             t("speech.offline"),
           ],
           ["kokoro", t("speech.downloadAModelAndUseMoreBattery"), t("speech.offline")],
+          ["t3", t("speech.speakWithT3")],
         ]}
       />
 

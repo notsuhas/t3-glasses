@@ -25,7 +25,7 @@ test("negotiates Live audio, sends look and T3 tool results, and drops interrupt
     height: 1,
   }));
 
-  const askT3 = mock<IRealtimeTools["askT3"]>(async () => ({ threadId: "thread", runId: "run" }));
+  const askT3 = mock<IRealtimeTools["askT3"]>(async () => ({ threadId: "thread" }));
   const cancellation = new AbortController();
 
   let replies = 0;
@@ -111,9 +111,7 @@ test("negotiates Live audio, sends look and T3 tool results, and drops interrupt
 
   expect(sent).toContainEqual({
     toolResponse: {
-      functionResponses: [
-        { id: "task", name: "ask_t3", response: { threadId: "thread", runId: "run" } },
-      ],
+      functionResponses: [{ id: "task", name: "ask_t3", response: { threadId: "thread" } }],
     },
   });
 

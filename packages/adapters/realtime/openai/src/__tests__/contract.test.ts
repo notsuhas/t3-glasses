@@ -23,7 +23,7 @@ test("uses the GA WebSocket, submits tool outputs together, and truncates at the
     height: 1,
   }));
 
-  const askT3 = mock<IRealtimeTools["askT3"]>(async () => ({ threadId: "thread", runId: "run" }));
+  const askT3 = mock<IRealtimeTools["askT3"]>(async () => ({ threadId: "thread" }));
 
   const adapter = createOpenAiRealtimeAdapter({
     getApiKey: () => "test-key",
@@ -107,7 +107,7 @@ test("uses the GA WebSocket, submits tool outputs together, and truncates at the
     item: {
       type: "function_call_output",
       call_id: "agent",
-      output: '{"threadId":"thread","runId":"run"}',
+      output: '{"threadId":"thread"}',
     },
   });
 

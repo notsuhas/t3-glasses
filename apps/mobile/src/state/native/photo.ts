@@ -34,7 +34,7 @@ const resolution = { "720p": "low", "1080p": "medium", full: "high" } satisfies 
   TCameraResolution
 >;
 
-export async function photo(api: IT3Client) {
+export async function capture() {
   const { photoResolution } = useSettings.getState().settings.glasses;
 
   if ((await glasses.requestPermission("camera")) !== "granted")
@@ -53,16 +53,25 @@ export async function photo(api: IT3Client) {
     const file = new File(image.uri);
 
     try {
-      return await api.uploadAttachment({
-        type: "image",
+      const { width, height } = image;
+
+      return {
         name: file.name,
         mimeType: file.type || "image/jpeg",
         bytes: await file.bytes(),
-      });
+        width,
+        height,
+      };
     } finally {
       file.delete();
     }
   } finally {
     useDevice.setState({ looking: false });
   }
+}
+
+export async function photo(api: IT3Client) {
+  const { name, mimeType, bytes } = await capture();
+
+  return api.uploadAttachment({ type: "image", name, mimeType, bytes });
 }

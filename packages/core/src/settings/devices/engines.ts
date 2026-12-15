@@ -1,8 +1,8 @@
 import type { TSettings } from "../schema.ts";
 
-type TSttEngine = "system" | "whisper" | "glasses";
+type TSttEngine = "system" | "whisper" | "glasses" | "t3";
 
-type TTtsEngine = "system" | "kokoro";
+type TTtsEngine = "system" | "kokoro" | "t3";
 
 type TWakeWordEngine = "open-wake-word" | "phrase";
 
@@ -20,9 +20,10 @@ interface IEngineSettings {
 const STT: Partial<Record<string, TSttEngine>> = {
   "whisper-on-device": "whisper",
   glassesSpeech: "glasses",
+  t3: "t3",
 };
 
-const TTS: Partial<Record<string, TTtsEngine>> = { kokoro: "kokoro" };
+const TTS: Partial<Record<string, TTtsEngine>> = { kokoro: "kokoro", t3: "t3" };
 
 const WAKE_WORD: Partial<Record<string, TWakeWordEngine>> = { phrase: "phrase" };
 

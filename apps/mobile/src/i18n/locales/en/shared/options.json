@@ -65,5 +65,8 @@
   "parallel": "Parallel",
   "failed": "Failed",
   "idle": "Idle",
-  "unknown": "Unavailable"
+  "unknown": "Unavailable",
+  "openai": "OpenAI Realtime",
+  "gemini-live": "Gemini Live",
+  "direct": "Direct model"
 }

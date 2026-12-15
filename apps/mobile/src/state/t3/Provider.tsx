@@ -6,6 +6,7 @@ import { useShallow } from "zustand/react/shallow";
 import { AppError } from "@repo/core/errors";
 import type { IT3Client, TConnectionState } from "@repo/t3-client";
 
+import { connectT3Voice } from "../../adapters.ts";
 import { connect } from "../../platform/transport.ts";
 import { useSettings } from "../preferences.ts";
 import { useSession } from "../session.ts";
@@ -68,6 +69,7 @@ export function Provider(props: IProvider) {
     let disposed = false;
     let client: IT3Client | undefined;
     let unsubscribe: (() => void) | undefined;
+    let disconnectVoice: (() => void) | undefined;
 
     async function open(serverId: string, url: string) {
       const token = await getItemAsync(tokenKey(serverId));
@@ -80,6 +82,7 @@ export function Provider(props: IProvider) {
       });
 
       setLive({ api: client, session, status: "connecting" });
+      disconnectVoice = connectT3Voice(url, token);
 
       const subscription = client.subscribeShell({
         onItem: (item) => {
@@ -114,6 +117,7 @@ export function Provider(props: IProvider) {
     return () => {
       disposed = true;
       unsubscribe?.();
+      disconnectVoice?.();
       client?.close();
       cache.removeQueries({ queryKey: [scope] });
     };

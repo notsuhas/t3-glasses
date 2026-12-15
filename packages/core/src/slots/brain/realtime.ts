@@ -5,7 +5,7 @@ import type { IDispatchReceipt } from "./brain.ts";
 
 export interface IRealtimeTools {
   look(signal: AbortSignal): Promise<ILookFrame>;
-  askT3(text: string, signal: AbortSignal): Promise<IDispatchReceipt>;
+  askT3(text: string, signal: AbortSignal): Promise<Pick<IDispatchReceipt, "threadId">>;
 }
 
 export interface IRealtimeAdapter {

@@ -28,5 +28,6 @@
   "onIt": "On it.",
   "didntCatchThat": "I didn't catch that.",
   "cantReachT3": "I can't reach T3 right now.",
-  "couldntSend": "That didn't send. Try again."
+  "couldntSend": "That didn't send. Try again.",
+  "checkSettings": "Check the voice settings on your phone."
 }

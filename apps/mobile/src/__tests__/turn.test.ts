@@ -18,6 +18,7 @@ await mock.module("../state/speech/speech.ts", () => ({
   listen: async (
     _engine: string,
     _language: string,
+    _mic: AbortSignal,
     signal: AbortSignal,
     onTranscript: (transcript: TTranscript) => void,
   ) => {
@@ -27,6 +28,10 @@ await mock.module("../state/speech/speech.ts", () => ({
       await new Promise((resolve) => signal.addEventListener("abort", resolve));
   },
 }));
+
+await mock.module("../state/speech/realtime.ts", () => ({ converse: async () => undefined }));
+
+await mock.module("../state/speech/direct.ts", () => ({ answer: async () => "" }));
 
 const { runTurn } = await import("../state/speech/turn.ts");
 const { useDevice } = await import("../state/native/device.ts");

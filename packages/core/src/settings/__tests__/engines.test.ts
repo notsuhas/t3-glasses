@@ -24,6 +24,7 @@ test.each<[string, string, boolean, string, ISpeechEngines]>([
     "unknown",
     { stt: "glasses", tts: "system", wakeWord: "open-wake-word" },
   ],
+  ["t3", "t3", false, "phrase", { stt: "t3", tts: "t3" }],
   ["unknown", "phone", false, "phrase", { stt: "system", tts: "system" }],
 ])("stt %s, tts %s, wake %s %s", (stt, tts, wakeWord, wakeWordEngine, expected) => {
   const settings = { speech: { stt, tts }, triggers: { wakeWord, wakeWordEngine } };

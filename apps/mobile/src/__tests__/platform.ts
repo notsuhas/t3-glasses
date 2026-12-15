@@ -192,6 +192,8 @@ await mock.module("expo", () =>
   }),
 );
 
+await mock.module("expo/fetch", () => ({ fetch: empty }));
+
 await mock.module("expo-file-system", () => stub("expo-file-system", { File: empty }));
 
 await mock.module("expo-camera", () =>

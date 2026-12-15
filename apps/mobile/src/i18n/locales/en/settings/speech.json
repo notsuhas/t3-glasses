@@ -57,5 +57,11 @@
   "transcribeOnThisPhone_android": "Transcribe on this phone.",
   "speakDirectlyOnPhone": "Speak directly on phone.",
   "speakDirectlyOnPhone_ios": "Speak directly on iPhone.",
-  "speakDirectlyOnPhone_android": "Speak directly on phone."
+  "speakDirectlyOnPhone_android": "Speak directly on phone.",
+  "transcribeOnT3": "Transcribe on your T3 server.",
+  "speakWithT3": "Use your T3 server’s voice.",
+  "liveConversation": "Live conversation",
+  "hearThenAnswer": "Transcribe, then answer.",
+  "streamToOpenAI": "Stream your voice to OpenAI.",
+  "streamToGoogle": "Stream your voice to Google."
 }

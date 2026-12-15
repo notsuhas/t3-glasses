@@ -1,5 +1,6 @@
 import { deriveSpeechEngines, type ISpeechEngines } from "@repo/core/settings";
-import type { IPcmFrame, IVoiceOptions, IWakeWordOptions, TTranscript } from "@repo/core/slots";
+import type { IVoiceOptions, IWakeWordOptions, TTranscript } from "@repo/core/slots";
+import { pcmFrames } from "@repo/native-audio";
 
 import { sttAdapter, ttsAdapter, vad, wakeWordAdapter } from "../../adapters.ts";
 import { useSettings } from "../preferences.ts";
@@ -7,9 +8,6 @@ import { useSettings } from "../preferences.ts";
 type TEngine<K extends keyof ISpeechEngines> = NonNullable<ISpeechEngines[K]>;
 
 let speaking: AbortController | undefined;
-
-// PCM reaches the selected engines through the native audio host, not JS.
-async function* nativeFrames(): AsyncGenerator<IPcmFrame> {}
 
 export function hush() {
   speaking?.abort();
@@ -57,13 +55,17 @@ export async function reply(text: string) {
   }
 }
 
+// Mic frames stop with `mic`; the engine may still finish transcribing until `signal`.
 export async function listen(
   engine: TEngine<"stt">,
   language: string,
+  mic: AbortSignal,
   signal: AbortSignal,
   onTranscript: (transcript: TTranscript) => void,
 ) {
-  for await (const transcript of sttAdapter(engine).transcribe(nativeFrames(), language, signal)) {
+  const frames = pcmFrames(AbortSignal.any([mic, signal]));
+
+  for await (const transcript of sttAdapter(engine).transcribe(frames, language, signal)) {
     onTranscript(transcript);
   }
 }
@@ -77,5 +79,5 @@ export async function awaitWakeWord(
 ) {
   const adapter = wakeWordAdapter(engines.wakeWord, engines.stt, language);
 
-  for await (const _ of adapter.detect(nativeFrames(), options, signal)) onWake();
+  for await (const _ of adapter.detect(pcmFrames(signal), options, signal)) onWake();
 }
