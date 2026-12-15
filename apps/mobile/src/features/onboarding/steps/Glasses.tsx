@@ -4,7 +4,7 @@ import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "../../../i18n/setup.ts";
 import { register, useDevice } from "../../../state/native/device.ts";
 import { useSettings } from "../../../state/preferences.ts";
-import { Shades } from "../../../ui/art/Shades.tsx";
+import { GlassesArt } from "../../../ui/art/GlassesArt.tsx";
 import { haptics } from "../../../ui/motion/haptics.ts";
 import { layout } from "../../../ui/theme/tokens.ts";
 import { Float } from "../art/Float.tsx";
@@ -93,7 +93,7 @@ export function Glasses() {
           {status === "busy" && <Rings size={hero * 0.6} />}
 
           <Float>
-            <Shades width={Math.min(hero * 1.2, 300)} />
+            <GlassesArt width={Math.min(hero * 1.2, 300)} />
           </Float>
         </View>
       }

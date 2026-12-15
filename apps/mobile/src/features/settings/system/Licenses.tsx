@@ -16,6 +16,13 @@ const libraries = [
   [t("system.reactNativeSVG"), "software-mansion/react-native-svg"],
 ] satisfies [string, string][];
 
+const MODEL_URL =
+  "https://sketchfab.com/3d-models/ray-ban-meta-smart-glasses-3d-model-4da6290830774000bdab675a5663d666";
+
+function open(url: string) {
+  void Linking.openURL(url).catch(() => useSession.getState().notify(t("system.couldntOpenLink")));
+}
+
 export function Licenses() {
   return (
     <Page title={t("system.licenses")}>
@@ -25,13 +32,18 @@ export function Licenses() {
             key={repo}
             label={label}
             value={t("system.mit")}
-            onPress={() => {
-              void Linking.openURL("https://github.com/" + repo + "/blob/HEAD/LICENSE").catch(() =>
-                useSession.getState().notify(t("system.couldntOpenLink")),
-              );
-            }}
+            onPress={() => open("https://github.com/" + repo + "/blob/HEAD/LICENSE")}
           />
         ))}
+      </Section>
+
+      <Section title={t("system.artwork")}>
+        <Row
+          label={t("system.glassesModel")}
+          detail={t("system.glassesModelAuthor")}
+          value={t("system.ccBy")}
+          onPress={() => open(MODEL_URL)}
+        />
       </Section>
     </Page>
   );

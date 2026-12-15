@@ -9,6 +9,8 @@ public final class GlassesModule: Module {
 
     Events(GlassesEvent.all)
 
+    View(GlassesModelView.self) {}
+
     OnCreate {
       let owner = ObjectIdentifier(self)
 

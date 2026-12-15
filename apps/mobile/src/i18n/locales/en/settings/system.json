@@ -87,5 +87,9 @@
   "writeDiagnosticEventsToThisPhone_android": "Write diagnostic events to this phone.",
   "thisRemovesYourSettingsProfilesAndSaved": "This removes your settings, profiles and saved keys from this phone.",
   "thisRemovesYourSettingsProfilesAndSaved_ios": "This removes your settings, profiles and saved keys from this iPhone.",
-  "thisRemovesYourSettingsProfilesAndSaved_android": "This removes your settings, profiles and saved keys from this phone."
+  "thisRemovesYourSettingsProfilesAndSaved_android": "This removes your settings, profiles and saved keys from this phone.",
+  "artwork": "Artwork",
+  "glassesModel": "Ray-Ban Meta Smart Glasses 3D Model",
+  "glassesModelAuthor": "By mminharali on Sketchfab",
+  "ccBy": "CC BY 4.0"
 }

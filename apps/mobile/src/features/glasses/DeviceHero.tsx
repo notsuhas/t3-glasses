@@ -6,7 +6,7 @@ import type { TTranslate } from "../../i18n/keys.ts";
 import { useTranslation } from "../../i18n/setup.ts";
 import { useDevice } from "../../state/native/device.ts";
 import { useSettings } from "../../state/preferences.ts";
-import { Shades } from "../../ui/art/Shades.tsx";
+import { GlassesArt } from "../../ui/art/GlassesArt.tsx";
 import { motion } from "../../ui/motion/tokens.ts";
 import { Text } from "../../ui/primitives/Text.tsx";
 import { layout } from "../../ui/theme/tokens.ts";
@@ -78,7 +78,7 @@ export function DeviceHero(props: IDeviceHero) {
       </View>
 
       <View style={{ alignItems: "center", paddingVertical: 12 }} accessible={false}>
-        <Shades width={278} />
+        <GlassesArt width={300} />
       </View>
 
       {status !== "connected" && <Waiting status={status} pair={pair} settings={settings} />}
