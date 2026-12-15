@@ -20,7 +20,7 @@ function localize(strings: Record<string, string>) {
   );
 }
 
-const PAPER = nativeColor("rgba(14,15,18,1)");
+const PAPER = nativeColor("rgba(8,9,11,1)");
 
 const en = { ios: localize(english.ios), android: localize(english.android) };
 

@@ -2,11 +2,11 @@ import { Platform, StyleSheet } from "react-native";
 
 export const colors = {
   ink: "rgba(248,250,255,1)",
-  sub: "rgba(163,170,174,1)",
-  paper: "rgba(10,19,23,1)",
-  sidebar: "rgba(6,12,15,1)",
-  chrome: "rgba(10,19,23,0.92)",
-  fog: "rgba(35,43,46,1)",
+  sub: "rgba(160,162,168,1)",
+  paper: "rgba(8,9,11,1)",
+  sidebar: "rgba(4,4,6,1)",
+  chrome: "rgba(8,9,11,0.92)",
+  fog: "rgba(30,31,35,1)",
   blue: "rgba(38,148,254,1)",
   ice: "rgba(18,42,74,1)",
   rose: "rgba(51,20,29,1)",
@@ -14,14 +14,14 @@ export const colors = {
   ok: "rgba(70,200,140,1)",
   line: "rgba(255,255,255,0.08)",
   highlight: "rgba(255,255,255,0.11)",
-  panel: "rgba(25,33,37,1)",
+  panel: "rgba(20,21,24,1)",
   active: "rgba(0,100,224,1)",
   violet: "rgba(151,110,255,1)",
-  dim: "rgba(10,19,23,0.45)",
-  track: "rgba(53,72,85,1)",
+  dim: "rgba(8,9,11,0.45)",
+  track: "rgba(48,50,56,1)",
   clear: "rgba(0,0,0,0)",
   // Paper at zero alpha, so fades into the page never pass through black.
-  fade: "rgba(10,19,23,0)",
+  fade: "rgba(8,9,11,0)",
   shadow: "0 6px 30px rgba(0,0,0,0.4)",
 };
 
