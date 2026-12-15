@@ -16,6 +16,9 @@ final class DeviceObserver {
     listToken = Wearables.shared.addDevicesListener { ids in
       Task { @MainActor in DeviceObserver.shared.update(ids) }
     }
+
+    // Seed now so getDevices right after configure isn't an empty snapshot that overwrites the first event.
+    update(Wearables.shared.devices)
   }
 
   func devices() -> [[String: Any?]] {

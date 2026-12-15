@@ -18,7 +18,8 @@ function ask({ requestId }: IRegistrationRequest) {
   ]);
 }
 
-async function configure() {
+// The startup snapshot can resolve after the first onDevices event; never let it replace newer devices.
+async function configure(heard: () => boolean) {
   await glasses.configure();
 
   const [devices, registration, session, requests] = await Promise.all([
@@ -28,7 +29,7 @@ async function configure() {
     glasses.getPendingRegistrationRequests(),
   ]);
 
-  useDevice.setState({ devices, registration, session });
+  useDevice.setState(heard() ? { registration, session } : { devices, registration, session });
   requests.forEach(ask);
 }
 
@@ -40,13 +41,18 @@ export function useRegistration() {
   const mock = useSettings((state) => state.settings.glasses.mock);
 
   useEffect(() => {
+    let heard = false;
+
     const subscriptions = [
       Linking.addEventListener("url", (event) => handle(event.url)),
       glasses.addListener("onRegistrationRequest", ask),
       glasses.addListener("onRegistrationState", (event) =>
         useDevice.setState({ registration: event.state }),
       ),
-      glasses.addListener("onDevices", (event) => useDevice.setState({ devices: event.devices })),
+      glasses.addListener("onDevices", (event) => {
+        heard = true;
+        useDevice.setState({ devices: event.devices });
+      }),
       glasses.addListener("onDeviceState", (device) =>
         useDevice.setState(({ devices }) => ({
           devices: [...devices.filter((item) => item.deviceId !== device.deviceId), device],
@@ -59,7 +65,7 @@ export function useRegistration() {
     ];
 
     void Linking.getInitialURL().then(handle).catch(wearableError);
-    void configure().catch(() => useDevice.setState({ registration: "unavailable" }));
+    void configure(() => heard).catch(() => useDevice.setState({ registration: "unavailable" }));
 
     return () => subscriptions.forEach((subscription) => subscription.remove());
   }, []);
